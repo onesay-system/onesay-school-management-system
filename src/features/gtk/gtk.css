@@ -1731,3 +1731,378 @@
     gap: 5px;
   }
 }
+
+
+
+/* =========================================================
+   ONESAY GTK — EMERALD AURORA DESIGN SYSTEM
+   Selaras dengan portal ONESAY.
+   Ukuran dasar, tipografi, dan breakpoint dipertahankan.
+========================================================= */
+
+.gtk-page {
+  --gtk-blue: #087b59;
+  --gtk-dark: #123b30;
+  --gtk-muted: #617b70;
+  --gtk-border: #dcebe3;
+  --gtk-emerald: #087b59;
+  --gtk-emerald-deep: #075344;
+  --gtk-mint: #20bd8b;
+  --gtk-gold: #c99a27;
+  position: relative;
+  isolation: isolate;
+  color: var(--gtk-dark);
+  background:
+    radial-gradient(ellipse 34% 28% at 5% 0%, rgba(39, 198, 139, .13), transparent 74%),
+    radial-gradient(ellipse 32% 30% at 96% 8%, rgba(102, 225, 177, .16), transparent 74%),
+    radial-gradient(ellipse 40% 34% at 52% 100%, rgba(229, 197, 111, .09), transparent 76%),
+    linear-gradient(145deg, #f5faf7 0%, #eff7f2 52%, #f8faf6 100%);
+}
+
+.gtk-page::before,
+.gtk-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.gtk-page::before {
+  opacity: .72;
+  background:
+    radial-gradient(ellipse 26% 18% at 18% 28%, rgba(48, 204, 147, .10), transparent 75%),
+    radial-gradient(ellipse 28% 20% at 83% 56%, rgba(119, 226, 183, .12), transparent 76%);
+  animation: gtkAuroraDrift 18s ease-in-out infinite alternate;
+}
+
+.gtk-page::after {
+  opacity: .48;
+  background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.35) 48%, transparent 76%);
+}
+
+@keyframes gtkAuroraDrift {
+  from { transform: translate3d(-1.2%, -0.5%, 0) scale(1); }
+  to { transform: translate3d(1.2%, 1%, 0) scale(1.035); }
+}
+
+/* Heading */
+.gtk-back-button {
+  color: #527366;
+  transition: color .2s ease, transform .2s ease;
+}
+.gtk-back-button:hover {
+  color: var(--gtk-emerald);
+  transform: translateX(-2px);
+}
+.gtk-eyebrow { color: #638477; }
+.gtk-eyebrow span {
+  background: #18ad7a;
+  box-shadow: 0 0 0 4px rgba(24,173,122,.11), 0 0 14px rgba(24,173,122,.42);
+}
+.gtk-top-heading h1 {
+  color: #103d30;
+  text-shadow: 0 1px 0 rgba(255,255,255,.65);
+}
+.gtk-top-heading p { color: #617b70; }
+.gtk-heading-icon {
+  color: #fff;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,255,255,.32), transparent 43%),
+    linear-gradient(135deg, #075344 0%, #0b8b68 54%, #20bd8b 100%);
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: 0 12px 28px rgba(7,123,89,.20), inset 0 1px 0 rgba(255,255,255,.28);
+}
+
+/* Notices and statistic cards */
+.gtk-notice {
+  border-color: #b8e4d0;
+  background: linear-gradient(120deg, rgba(239,251,245,.98), rgba(229,247,238,.96));
+  color: #08734e;
+  box-shadow: 0 6px 18px rgba(13,112,76,.055);
+}
+.gtk-stat-card,
+.gtk-content-panel,
+.gtk-info-card {
+  border-color: rgba(196,220,207,.82);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(224,247,235,.52), transparent 48%),
+    rgba(255,255,255,.94);
+  box-shadow: 0 7px 22px rgba(20,67,49,.055), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(10px);
+}
+.gtk-stat-card:hover {
+  border-color: #b4d9c5;
+  box-shadow: 0 13px 28px rgba(20,100,69,.10);
+}
+.gtk-stat-icon.blue {
+  color: #087b59;
+  background: linear-gradient(145deg, #e0f7eb, #c9efdc);
+}
+.gtk-stat-icon.purple {
+  color: #9a7620;
+  background: linear-gradient(145deg, #fff5d8, #f8e9b8);
+}
+.gtk-stat-icon.cyan {
+  color: #16866d;
+  background: linear-gradient(145deg, #def7ef, #c8eee2);
+}
+.gtk-stat-icon.orange {
+  color: #a87516;
+  background: linear-gradient(145deg, #fff2d7, #f8e6bd);
+}
+.gtk-stat-card span,
+.gtk-stat-card small { color: #668276; }
+.gtk-stat-card strong { color: #103f30; }
+.gtk-panel-heading h2 { color: #123f31; }
+.gtk-panel-heading p { color: #688176; }
+
+/* Buttons */
+.gtk-button {
+  border-radius: 11px;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+}
+.gtk-button.primary {
+  color: #fff;
+  border-color: rgba(7,123,89,.2);
+  background: linear-gradient(112deg, #075344 0%, #0b8b68 58%, #20ad7e 100%);
+  box-shadow: 0 5px 14px rgba(7,123,89,.19), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.gtk-button.primary:hover:not(:disabled) {
+  background: linear-gradient(112deg, #064638 0%, #087b59 58%, #159b70 100%);
+  box-shadow: 0 9px 20px rgba(7,123,89,.25);
+  transform: translateY(-1px);
+}
+.gtk-button.secondary {
+  color: #356554;
+  border-color: #d4e6dc;
+  background: linear-gradient(145deg, #fff, #f1f8f3);
+  box-shadow: 0 3px 9px rgba(28,83,58,.035);
+}
+.gtk-button.secondary:hover:not(:disabled) {
+  color: #075c43;
+  border-color: #9dcdb4;
+  background: linear-gradient(120deg, #eaf8f0, #f8f8eb);
+  transform: translateY(-1px);
+}
+.gtk-button:focus-visible,
+.gtk-edit-button:focus-visible,
+.gtk-modal-close:focus-visible,
+.gtk-back-button:focus-visible {
+  outline: 3px solid rgba(23,166,115,.25);
+  outline-offset: 2px;
+}
+.gtk-button:disabled { opacity: .58; cursor: not-allowed; }
+
+/* Search, filters, and table */
+.gtk-search-box {
+  color: #648778;
+  border-color: #d8e8de;
+  background: rgba(250,253,251,.96);
+}
+.gtk-search-box:focus-within,
+.gtk-filter-row select:focus,
+.gtk-modal select:focus,
+.gtk-modal input:focus {
+  border-color: #79bd9d;
+  box-shadow: 0 0 0 3px rgba(24,154,104,.10);
+}
+.gtk-search-box input { color: #244f3e; }
+.gtk-search-box input::placeholder { color: #91a99d; }
+.gtk-filter-row select,
+.gtk-modal select,
+.gtk-modal input {
+  color: #315d4b;
+  border-color: #d8e8de;
+  background-color: #fff;
+}
+.gtk-table-wrap {
+  border-color: #dcebe2;
+  background: rgba(255,255,255,.88);
+}
+.gtk-table th {
+  color: #527666;
+  background: linear-gradient(180deg, #edf7f1, #e7f2eb);
+}
+.gtk-table td {
+  color: #496b5a;
+  border-top-color: #e8f1eb;
+}
+.gtk-table tbody tr { transition: background .18s ease; }
+.gtk-table tbody tr:hover { background: #f1faf4; }
+.gtk-person-name { color: #174a37; }
+.gtk-person-education { color: #829b8e; }
+.gtk-status-badge.pns {
+  color: #08734e;
+  background: #e2f5e9;
+}
+.gtk-status-badge.pppk {
+  color: #806018;
+  background: #fbf1d4;
+}
+.gtk-status-badge.nonasn {
+  color: #99631a;
+  background: #fff2d9;
+}
+.gtk-source-label {
+  color: #527566;
+  background: #edf5ef;
+}
+.gtk-sync-label.synced { color: #08734e; background: #e3f6eb; }
+.gtk-sync-label.review { color: #956817; background: #fff4d9; }
+.gtk-sync-label.pending { color: #667f72; background: #edf3ef; }
+.gtk-edit-button {
+  color: #087b59;
+  border-color: #d2e6da;
+  background: linear-gradient(145deg, #f5fbf7, #e9f5ed);
+  transition: .2s ease;
+}
+.gtk-edit-button:hover {
+  color: #fff;
+  border-color: #087b59;
+  background: linear-gradient(135deg, #075344, #0e9b70);
+  box-shadow: 0 5px 12px rgba(7,123,89,.18);
+}
+.gtk-empty-state { color: #718b7e !important; }
+.gtk-table-footer { color: #718b7e; }
+.gtk-table-footer strong { color: #315f4a; }
+.gtk-demo-label { color: #9b7627; }
+
+/* Supporting information cards */
+.gtk-info-icon {
+  color: #087b59;
+  border: 1px solid #d8eee1;
+  background: linear-gradient(145deg, #e7f8ee, #d7f1e2);
+}
+.gtk-info-card h3 { color: #174a37; }
+.gtk-info-card p { color: #6f897c; }
+.gtk-info-card span { color: #96701f; }
+.gtk-footer {
+  color: #718b7e;
+  border-top-color: rgba(135,184,155,.38);
+}
+
+/* Modal surfaces — retain current modal dimensions */
+.gtk-modal-backdrop {
+  background: rgba(7,38,29,.54);
+  backdrop-filter: blur(7px);
+}
+.gtk-modal {
+  border-color: rgba(255,255,255,.88);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(190,239,211,.26), transparent 38%),
+    radial-gradient(circle at 0% 100%, rgba(243,224,164,.14), transparent 34%),
+    linear-gradient(145deg, #fff 0%, #f8fcf9 100%);
+  box-shadow: 0 28px 80px rgba(5,45,30,.22), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.gtk-modal-heading h2 { color: #123f31; }
+.gtk-modal-heading p { color: #718b7e; }
+.gtk-modal-close {
+  color: #587b69;
+  background: #edf5ef;
+}
+.gtk-modal-close:hover {
+  color: #075344;
+  background: #dff1e6;
+}
+.gtk-modal form > label,
+.gtk-form-row label,
+.gtk-dapodik-modal form label { color: #426b57; }
+.gtk-import-notice {
+  color: #946b1d;
+  border-color: #f0dfb5;
+  background: linear-gradient(120deg, #fff9e9, #fff5dc);
+}
+.gtk-import-notice p { color: #88734a; }
+
+/* Dapodik modal — same green/gold identity as portal */
+.gtk-dapodik-title-icon {
+  color: #087b59;
+  background: linear-gradient(135deg, #e1f6e9, #d1f0df);
+}
+.gtk-dapodik-section-heading { color: #628477; }
+.gtk-token-input {
+  color: #638778;
+  border-color: #d8e8de;
+  background: #fff;
+}
+.gtk-token-input:focus-within {
+  border-color: #79bd9d;
+  box-shadow: 0 0 0 3px rgba(24,154,104,.10);
+}
+.gtk-token-input button { color: #718e80; }
+.gtk-token-input button:hover { color: #087b59; }
+.gtk-dapodik-security-note {
+  color: #087b59;
+  border-color: #cfe9d9;
+  background: linear-gradient(120deg, #f0faf4, #e8f6ed);
+}
+.gtk-dapodik-security-note strong { color: #236047; }
+.gtk-dapodik-security-note p { color: #668575; }
+.gtk-connector-status {
+  border-color: #dcebe2;
+  background: linear-gradient(120deg, #fff, #f3f9f5);
+}
+.gtk-connector-status-icon {
+  color: #087b59;
+  background: linear-gradient(145deg, #e2f6e9, #d2efdf);
+}
+.gtk-connector-status-text strong { color: #315d49; }
+.gtk-connector-status-text small { color: #718b7e; }
+.gtk-connector-indicator.online {
+  background: #18ad7a;
+  box-shadow: 0 0 0 4px rgba(24,173,122,.13), 0 0 12px rgba(24,173,122,.35);
+}
+.gtk-connector-indicator.offline {
+  background: #dc5965;
+  box-shadow: 0 0 0 4px rgba(220,89,101,.11);
+}
+.gtk-connector-indicator.checking {
+  background: #d6a02e;
+  box-shadow: 0 0 0 4px rgba(214,160,46,.13);
+}
+.gtk-dapodik-modal .gtk-button.primary {
+  background: linear-gradient(112deg, #075344, #0b8b68 58%, #20ad7e);
+  box-shadow: 0 6px 15px rgba(7,123,89,.20), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.gtk-dapodik-modal .gtk-button.primary:hover:not(:disabled) {
+  background: linear-gradient(112deg, #064638, #087b59 58%, #159b70);
+  box-shadow: 0 9px 20px rgba(7,123,89,.25);
+}
+.gtk-dapodik-modal .gtk-button.secondary {
+  color: #356554;
+  border-color: #d4e6dc;
+  background: linear-gradient(145deg, #fff, #f1f8f3);
+}
+.gtk-dapodik-modal .gtk-button.secondary:hover:not(:disabled) {
+  color: #075c43;
+  border-color: #9dcdb4;
+  background: linear-gradient(120deg, #eaf8f0, #f8f8eb);
+}
+
+/* Scrollbars */
+.gtk-table-wrap,
+.gtk-modal {
+  scrollbar-color: #a8cdb8 #edf5ef;
+  scrollbar-width: thin;
+}
+.gtk-table-wrap::-webkit-scrollbar,
+.gtk-modal::-webkit-scrollbar { height: 8px; width: 8px; }
+.gtk-table-wrap::-webkit-scrollbar-thumb,
+.gtk-modal::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: #a8cdb8;
+}
+.gtk-table-wrap::-webkit-scrollbar-track,
+.gtk-modal::-webkit-scrollbar-track { background: #edf5ef; }
+
+/* Motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .gtk-page::before { animation: none !important; }
+  .gtk-page *,
+  .gtk-page *::before,
+  .gtk-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -3036,3 +3036,1981 @@ a:focus-visible {
   .account-photo-guidance { padding-left: 18px; padding-right: 18px; }
   .account-photo-feedback { margin-left: 18px; margin-right: 18px; }
 }
+
+/* FIX: Batasi foto profil pada avatar header ONESAY */
+.user-avatar {
+  width: 39px;
+  height: 39px;
+  min-width: 39px;
+  min-height: 39px;
+  flex: 0 0 39px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.user-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+
+/* FINAL FIX: Penyatuan foto dan lingkaran avatar Profil Saya */
+.account-large-avatar {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  border: 3px solid #253a94;
+  border-radius: 50%;
+  isolation: isolate;
+}
+
+.account-large-avatar img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+  border: 0;
+  border-radius: 50%;
+}
+
+/* Avatar header tetap konsisten */
+.user-avatar {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.user-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+}
+
+/* ==========================================================
+   ONESAY DESIGN SYSTEM — EMERALD LIGHT PREMIUM
+   Global visual layer — layout and application logic retained
+   ========================================================== */
+
+:root {
+  color-scheme: light;
+
+  --os-emerald-950: #063b32;
+  --os-emerald-900: #075344;
+  --os-emerald-800: #08745a;
+  --os-emerald-700: #0b8b68;
+  --os-emerald-600: #0eaa7c;
+  --os-emerald-500: #19bd8c;
+  --os-mint-300: #9be8d0;
+  --os-mint-200: #c9f2e5;
+  --os-mint-100: #e8f8f2;
+  --os-gold-500: #d9a928;
+  --os-gold-300: #f3d778;
+
+  --os-page: #edf7f3;
+  --os-surface: #ffffff;
+  --os-surface-soft: #f6fbf8;
+  --os-text: #123b32;
+  --os-text-muted: #58736b;
+  --os-border: #cfe4da;
+  --os-shadow: 0 8px 24px rgba(8, 72, 55, 0.10);
+
+  --navy: var(--os-emerald-950);
+  --cyan: var(--os-emerald-500);
+  --purple: var(--os-emerald-700);
+  --text-muted: var(--os-text-muted);
+  --panel-border: var(--os-border);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--os-page);
+  color: var(--os-text);
+}
+
+body {
+  color: var(--os-text);
+  background:
+    radial-gradient(ellipse at 0% 10%, rgba(151, 232, 204, .35), transparent 34%),
+    radial-gradient(ellipse at 100% 78%, rgba(188, 239, 220, .34), transparent 36%),
+    linear-gradient(135deg, #f4fbf8 0%, #eaf6f1 52%, #f7fbf8 100%);
+  background-attachment: fixed;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(25, 189, 140, .45);
+  outline-offset: 2px;
+}
+
+.onesay-app {
+  color: var(--os-text);
+  background:
+    radial-gradient(ellipse at 0% 65%, rgba(174, 237, 214, .25), transparent 34%),
+    radial-gradient(ellipse at 100% 90%, rgba(198, 241, 224, .28), transparent 32%),
+    linear-gradient(135deg, #f1faf6 0%, #eaf6f1 54%, #f7fbf9 100%);
+}
+
+/* Header and primary navigation */
+.topbar {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(34, 220, 158, .42), transparent 34%),
+    linear-gradient(105deg, #063b32 0%, #075344 48%, #08745a 100%);
+  border-bottom: 2px solid var(--os-gold-500);
+  box-shadow: 0 5px 22px rgba(4, 62, 47, .20);
+}
+
+.brand-mark img {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .22));
+}
+
+.nav-item {
+  color: rgba(255,255,255,.92);
+}
+
+.nav-item:hover {
+  color: #fff;
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.18);
+}
+
+.nav-item.active {
+  color: #fff;
+  background: linear-gradient(120deg, #0c9d72, #16bd89);
+  border-color: var(--os-gold-300);
+  box-shadow: 0 0 0 1px rgba(243,215,120,.18), 0 4px 14px rgba(0,0,0,.16);
+}
+
+.header-icon {
+  color: #fff;
+  background: rgba(0, 39, 31, .24);
+  border-color: rgba(255,255,255,.22);
+}
+
+.header-icon:hover {
+  background: rgba(25, 189, 140, .34);
+  border-color: rgba(255,255,255,.42);
+}
+
+.notification-badge {
+  background: #f2c84b;
+  box-shadow: 0 0 8px rgba(242,200,75,.55);
+}
+
+.user-profile {
+  color: #fff;
+  background: rgba(0, 39, 31, .24);
+  border-color: rgba(255,255,255,.2);
+}
+
+.user-avatar {
+  color: var(--os-emerald-900);
+  background: linear-gradient(145deg, #fff, #d9f4e9);
+}
+
+.header-popover,
+.activity-dropdown {
+  color: var(--os-text);
+  background: #fff;
+  border: 1px solid var(--os-border);
+  box-shadow: 0 16px 38px rgba(8,72,55,.18);
+}
+
+.header-popover p {
+  color: var(--os-text-muted);
+}
+
+.profile-popover button,
+.activity-dropdown button {
+  color: var(--os-text);
+}
+
+.profile-popover button:hover,
+.activity-dropdown button:hover {
+  background: var(--os-mint-100);
+}
+
+/* Hero banner — retain the existing hero-beground.png asset */
+.hero {
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(24, 190, 139, .28), transparent 44%),
+    linear-gradient(110deg, #06483b 0%, #08745a 60%, #0b8b68 100%);
+}
+
+.hero-shade {
+  background:
+    linear-gradient(90deg,
+      #063b32 0%,
+      rgba(6, 59, 50, .98) 28%,
+      rgba(6, 72, 58, .88) 40%,
+      rgba(7, 91, 68, .56) 51%,
+      rgba(7, 91, 68, .08) 68%,
+      transparent 86%),
+    linear-gradient(0deg, rgba(3, 46, 38, .20), transparent 60%);
+}
+
+.hero-tag {
+  color: #173b2e;
+  background: linear-gradient(100deg, #f7df8b, #fff0b9);
+  border: 1px solid rgba(255,255,255,.6);
+  box-shadow: 0 3px 12px rgba(0,0,0,.14);
+}
+
+.hero-content h2 {
+  color: #f4d778;
+}
+
+.hero-content p {
+  color: rgba(255,255,255,.94);
+}
+
+.primary-hero-button {
+  color: #fff;
+  background: linear-gradient(105deg, #0da878, #16c28e);
+  border: 1px solid #b9f3df;
+  box-shadow: 0 5px 16px rgba(0, 65, 47, .25);
+}
+
+.secondary-hero-button {
+  color: #fff;
+  background: rgba(3, 55, 44, .38);
+  border: 1px solid rgba(255,255,255,.68);
+}
+
+.primary-hero-button:hover,
+.secondary-hero-button:hover {
+  filter: brightness(1.08);
+}
+
+.hero-light-one {
+  border-bottom-color: #43e4b0;
+  box-shadow: 0 12px 22px rgba(35, 224, 164, .40), 0 24px 32px rgba(10, 143, 102, .22);
+}
+
+.hero-light-two {
+  border-bottom-color: #f0d16c;
+  box-shadow: 0 12px 22px rgba(240, 209, 108, .22);
+}
+
+/* Dashboard surface */
+.notice-banner {
+  color: var(--os-emerald-900);
+  background: #e4f7ef;
+  border-color: #a9dfc9;
+}
+
+.dashboard {
+  color: var(--os-text);
+}
+
+.module-section-heading h2,
+.module-section-heading,
+.module-section-heading p {
+  color: var(--os-text);
+}
+
+.module-section-heading p {
+  color: var(--os-text-muted);
+}
+
+.section-stack-icon {
+  color: var(--os-emerald-800);
+  filter: none;
+}
+
+/* Statistics — calm white/mint cards */
+.stat-card {
+  color: var(--os-text);
+  background: linear-gradient(135deg, #fff 0%, #effaf5 100%) !important;
+  border: 1px solid var(--os-border);
+  box-shadow: 0 5px 15px rgba(8,72,55,.08);
+  backdrop-filter: blur(10px);
+}
+
+.stat-card::after {
+  background: linear-gradient(135deg, rgba(255,255,255,.65), transparent 65%);
+}
+
+.stat-icon {
+  color: #fff;
+  background: linear-gradient(145deg, #0eaa7c, #08745a);
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow: 0 3px 10px rgba(8,72,55,.16);
+}
+
+.stat-copy > span {
+  color: var(--os-text-muted);
+}
+
+.stat-copy > strong {
+  color: var(--os-emerald-950);
+}
+
+.stat-growth {
+  color: #12805d;
+}
+
+.stat-growth.neutral {
+  color: #a8750b;
+}
+
+/* Module cards — consistent emerald identity, subtle gold highlights */
+.module-card,
+.module-card.blue,
+.module-card.teal,
+.module-card.purple,
+.module-card.orange {
+  --module-border: #b9dfcf;
+  --module-glow: rgba(17, 166, 119, .18);
+  color: var(--os-text);
+  background: linear-gradient(145deg, #fff 0%, #f0faf5 68%, #e3f6ed 100%);
+  border: 1px solid var(--module-border);
+  box-shadow: 0 6px 18px rgba(8,72,55,.10);
+}
+
+.module-card:hover {
+  box-shadow: 0 12px 24px rgba(8,72,55,.14), 0 0 0 1px rgba(25,189,140,.14);
+}
+
+.module-art {
+  opacity: .62;
+}
+
+.module-art-circle {
+  border-color: rgba(14, 170, 124, .18);
+  box-shadow: 0 0 30px rgba(14,170,124,.08);
+}
+
+.module-art-wave {
+  border-top-color: rgba(14,170,124,.28);
+  background: linear-gradient(140deg, rgba(25,189,140,.12), transparent);
+}
+
+.module-card-icon {
+  color: #fff;
+  background: linear-gradient(140deg, #19bd8c, #08745a);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 3px 12px rgba(8,72,55,.15);
+}
+
+.module-card-content h3 {
+  color: var(--os-emerald-950);
+}
+
+.module-card-content p {
+  color: var(--os-text-muted);
+}
+
+.module-role,
+.module-card.teal .module-role,
+.module-card.orange .module-role {
+  color: #075344;
+  background: #d9f4e8;
+  border: 1px solid #b8e5d2;
+}
+
+.module-arrow {
+  color: #08745a;
+  background: rgba(255,255,255,.92);
+  border: 1px solid #b9dfcf;
+  box-shadow: 0 3px 9px rgba(8,72,55,.12);
+}
+
+/* Dapodik integration banner */
+.dapodik-banner {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 65% 100%, rgba(37, 221, 161, .32), transparent 38%),
+    linear-gradient(105deg, #075344 0%, #08745a 55%, #0b9b70 100%);
+  border: 1px solid #58cda5;
+  box-shadow: 0 7px 20px rgba(8,72,55,.16), inset 0 0 18px rgba(255,255,255,.08);
+}
+
+.dapodik-database {
+  color: #f3d778;
+  filter: drop-shadow(0 0 8px rgba(243,215,120,.32));
+}
+
+.server-platform {
+  border-color: #55e1b5;
+  background: rgba(25,189,140,.14);
+  box-shadow: 0 0 16px rgba(25,189,140,.28);
+}
+
+.server-stack span {
+  background: linear-gradient(110deg, #35d9a5, #0b9870);
+  border-color: #b4f4dc;
+  box-shadow: 0 0 10px rgba(47,211,160,.35);
+}
+
+.server-orbit {
+  border-color: #65e5bb;
+}
+
+.orbit-b {
+  border-color: #f0d16c;
+}
+
+.dapodik-button {
+  color: #fff;
+  background: linear-gradient(100deg, #0b8b68, #13b982);
+  border: 1px solid #f3d778;
+  box-shadow: 0 4px 13px rgba(0,45,33,.20);
+}
+
+/* Right-side panels */
+.side-panel {
+  color: var(--os-text);
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(239,250,245,.98));
+  border: 1px solid var(--os-border);
+  box-shadow: var(--os-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.side-panel-heading > div {
+  color: var(--os-emerald-800);
+}
+
+.side-panel-heading h3 {
+  color: var(--os-emerald-950);
+}
+
+.more-button {
+  color: var(--os-text-muted);
+}
+
+.activity-row {
+  border-bottom-color: #e2eee8;
+}
+
+.activity-icon.success {
+  background: #159b70;
+}
+
+.activity-icon.blue {
+  background: #0eaa7c;
+}
+
+.activity-icon.purple {
+  background: #168b70;
+}
+
+.activity-icon.orange {
+  background: #d5a52c;
+}
+
+.activity-description strong {
+  color: var(--os-text);
+}
+
+.activity-time {
+  color: var(--os-text-muted);
+}
+
+.integration-card {
+  color: var(--os-text);
+  background: linear-gradient(135deg, #f7fcf9, #e9f7f0);
+  border: 1px solid #c6e5d6;
+  box-shadow: inset 0 0 12px rgba(14,170,124,.05);
+}
+
+.connected-status {
+  color: #075344;
+  background: #b9efd8;
+}
+
+.integration-demo-note {
+  color: var(--os-text-muted);
+}
+
+/* Footer */
+.dashboard-footer {
+  color: var(--os-text-muted);
+  border-top: 1px solid rgba(150,190,173,.35);
+}
+
+.footer-brand strong {
+  color: var(--os-emerald-900);
+}
+
+.footer-brand span {
+  color: var(--os-text-muted);
+}
+
+/* Shared module surfaces and controls: palette only, retain component geometry */
+.kurikulum-page,
+.gtk-page,
+.sarpras-page,
+.peserta-didik-page,
+.module-page {
+  color: var(--os-text);
+}
+
+.kurikulum-panel,
+.kurikulum-stat-card,
+.kurikulum-modal,
+.kurikulum-confirm-modal,
+.kurikulum-semester-card,
+.kurikulum-year-row,
+.kurikulum-archive-row {
+  color: var(--os-text);
+  background-color: var(--os-surface);
+  border-color: var(--os-border);
+  box-shadow: 0 5px 16px rgba(8,72,55,.07);
+}
+
+.kurikulum-header,
+.kurikulum-heading,
+.kurikulum-section-heading,
+.kurikulum-panel-heading {
+  color: var(--os-emerald-950);
+}
+
+.kurikulum-subtitle,
+.kurikulum-field label,
+.kurikulum-info,
+.kurikulum-footer {
+  color: var(--os-text-muted);
+}
+
+.kurikulum-button.primary,
+.kurikulum-modal-actions .primary,
+.kurikulum-button:not(.secondary) {
+  color: #fff;
+  background: linear-gradient(105deg, #08745a, #13aa7c);
+  border-color: #0b8b68;
+}
+
+.kurikulum-button.secondary {
+  color: var(--os-emerald-900);
+  background: #edf8f2;
+  border-color: #c6e5d6;
+}
+
+.kurikulum-tabs {
+  border-bottom-color: var(--os-border);
+}
+
+.kurikulum-tabs button.active,
+.kurikulum-tabs .active {
+  color: var(--os-emerald-900);
+  border-color: var(--os-emerald-600);
+}
+
+.kurikulum-badge.active,
+.kurikulum-active-status .status-active {
+  color: #075344;
+  background: #d8f4e7;
+}
+
+.kurikulum-badge.inactive,
+.kurikulum-active-status .status-empty {
+  color: #7b5b13;
+  background: #fff3ce;
+}
+
+.kurikulum-alert.success {
+  color: #075344;
+  background: #e2f7ed;
+  border-color: #b8e5d2;
+}
+
+.kurikulum-alert.error,
+.kurikulum-warning {
+  color: #8a3d25;
+  background: #fff0e9;
+  border-color: #f1c7b6;
+}
+
+.kurikulum-field input,
+.kurikulum-field select,
+.kurikulum-field textarea,
+.kurikulum-search input,
+input,
+select,
+textarea {
+  accent-color: var(--os-emerald-700);
+}
+
+.kurikulum-field input,
+.kurikulum-field select,
+.kurikulum-field textarea {
+  color: var(--os-text);
+  background: #fff;
+  border-color: var(--os-border);
+}
+
+.kurikulum-modal-overlay {
+  background: rgba(4, 39, 31, .55);
+  backdrop-filter: blur(4px);
+}
+
+/* Generic form and table consistency */
+table {
+  border-color: var(--os-border);
+}
+
+th {
+  color: var(--os-emerald-950);
+  background: #edf8f2;
+}
+
+td {
+  color: var(--os-text);
+  border-color: #e2eee8;
+}
+
+input,
+select,
+textarea {
+  color: var(--os-text);
+  background-color: #fff;
+  border-color: var(--os-border);
+}
+
+::selection {
+  color: #fff;
+  background: #0b8b68;
+}
+
+/* Responsive layout rules from the original stylesheet remain in force. */
+@media (max-width: 900px) {
+  .topbar {
+    background: linear-gradient(105deg, #063b32, #08745a);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ==========================================================
+   ONESAY — EMERALD AURORA GLOW ENHANCEMENT
+   Lapisan intensitas cahaya tambahan untuk tema Light Premium
+   Tidak mengubah layout, ukuran, struktur, atau logika komponen.
+   ========================================================== */
+
+:root {
+  --os-aurora-bright: #20dca5;
+  --os-aurora-soft: #8cf5d0;
+  --os-gold-glow: #f2d36f;
+  --os-glow-emerald: rgba(17, 190, 132, .34);
+  --os-glow-mint: rgba(102, 235, 190, .38);
+}
+
+/* Global ambient aurora: brighter, but still light and readable */
+body {
+  background:
+    radial-gradient(ellipse 48% 34% at 4% 8%, rgba(104, 226, 177, .42), transparent 72%),
+    radial-gradient(ellipse 42% 38% at 96% 18%, rgba(71, 218, 169, .30), transparent 72%),
+    radial-gradient(ellipse 55% 42% at 50% 100%, rgba(151, 235, 203, .38), transparent 72%),
+    linear-gradient(128deg, #f3fff9 0%, #e4f7ee 48%, #f8fffb 100%);
+  background-attachment: fixed;
+}
+
+.onesay-app {
+  background:
+    radial-gradient(ellipse 42% 32% at 0% 60%, rgba(68, 221, 164, .28), transparent 75%),
+    radial-gradient(ellipse 40% 34% at 100% 74%, rgba(53, 211, 159, .25), transparent 75%),
+    linear-gradient(135deg, rgba(240, 255, 248, .68), rgba(228, 248, 239, .42) 55%, rgba(250, 255, 252, .7));
+}
+
+.onesay-app::before {
+  background:
+    radial-gradient(ellipse at 12% 42%, rgba(43, 218, 157, .18), transparent 30%),
+    radial-gradient(ellipse at 88% 18%, rgba(105, 237, 190, .20), transparent 28%),
+    radial-gradient(ellipse at 72% 88%, rgba(242, 211, 111, .10), transparent 22%);
+}
+
+/* Navigation: luminous emerald sweep and restrained gold edge */
+.topbar {
+  background:
+    radial-gradient(ellipse 34% 150% at 78% 0%, rgba(40, 236, 168, .48), transparent 72%),
+    radial-gradient(ellipse 24% 120% at 42% 100%, rgba(19, 173, 121, .30), transparent 75%),
+    linear-gradient(105deg, #043b30 0%, #075b45 42%, #07805d 76%, #064c3d 100%);
+  border-bottom: 2px solid rgba(226, 190, 83, .95);
+  box-shadow:
+    0 5px 22px rgba(4, 62, 47, .22),
+    0 0 24px rgba(28, 209, 145, .22),
+    inset 0 -1px 0 rgba(255,255,255,.22);
+}
+
+.nav-item.active {
+  background:
+    radial-gradient(circle at 28% 0%, rgba(255,255,255,.38), transparent 58%),
+    linear-gradient(120deg, #0eb783, #21d49b);
+  border-color: #f2d36f;
+  box-shadow:
+    0 0 8px rgba(242,211,111,.52),
+    0 0 20px rgba(31,220,157,.42),
+    inset 0 1px 0 rgba(255,255,255,.48);
+}
+
+.header-icon:hover,
+.user-profile:hover {
+  box-shadow: 0 0 16px rgba(54, 226, 166, .30);
+}
+
+/* Hero: stronger emerald atmosphere without washing out the photo */
+.hero {
+  background:
+    radial-gradient(ellipse at 70% 20%, rgba(38, 221, 157, .38), transparent 48%),
+    linear-gradient(110deg, #043d32 0%, #08785a 60%, #0b9a70 100%);
+  box-shadow: 0 12px 30px rgba(8, 104, 75, .14);
+}
+
+.hero-shade {
+  background:
+    radial-gradient(ellipse at 18% 85%, rgba(24, 207, 145, .18), transparent 42%),
+    linear-gradient(90deg,
+      #043d32 0%,
+      rgba(4, 61, 50, .97) 27%,
+      rgba(5, 77, 58, .83) 40%,
+      rgba(7, 101, 72, .44) 53%,
+      rgba(7, 101, 72, .04) 70%,
+      transparent 86%),
+    linear-gradient(0deg, rgba(3, 46, 38, .12), transparent 62%);
+}
+
+.hero-tag {
+  background: linear-gradient(100deg, #f8e69d, #fff5d1 55%, #f1d77d);
+  box-shadow: 0 0 16px rgba(244, 218, 131, .28), 0 3px 12px rgba(0,0,0,.12);
+}
+
+.primary-hero-button {
+  background:
+    radial-gradient(circle at 25% 0%, rgba(255,255,255,.35), transparent 58%),
+    linear-gradient(105deg, #0ab982, #1bd69d);
+  box-shadow:
+    0 0 12px rgba(31, 220, 157, .42),
+    0 5px 17px rgba(0, 65, 47, .22),
+    inset 0 1px 0 rgba(255,255,255,.38);
+}
+
+.hero-light-one {
+  border-bottom: 5px solid #4cf0b9;
+  filter: blur(3px);
+  box-shadow:
+    0 12px 25px rgba(43, 238, 174, .70),
+    0 22px 42px rgba(18, 185, 128, .34);
+}
+
+.hero-light-two {
+  border-bottom: 3px solid #f2d36f;
+  filter: blur(5px);
+  box-shadow: 0 10px 24px rgba(242, 211, 111, .36);
+}
+
+/* Stat cards: brighter glass sheen and soft emerald edge */
+.stat-card {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(255,255,255,.98), transparent 58%),
+    linear-gradient(135deg, #ffffff 0%, #f0fff8 58%, #ddf7eb 100%) !important;
+  border-color: rgba(111, 190, 157, .72);
+  box-shadow:
+    0 7px 18px rgba(8,72,55,.09),
+    0 0 13px rgba(39, 205, 145, .10),
+    inset 0 1px 0 rgba(255,255,255,.95);
+}
+
+.stat-icon {
+  background:
+    radial-gradient(circle at 28% 15%, rgba(255,255,255,.48), transparent 55%),
+    linear-gradient(145deg, #19c991, #087454);
+  box-shadow:
+    0 0 13px rgba(25, 201, 145, .25),
+    0 3px 10px rgba(8,72,55,.14);
+}
+
+/* Module cards: subtle aurora waves become more visible */
+.module-card,
+.module-card.blue,
+.module-card.teal,
+.module-card.purple,
+.module-card.orange {
+  background:
+    radial-gradient(ellipse at 100% 100%, rgba(28, 204, 145, .17), transparent 48%),
+    radial-gradient(ellipse at 0% 0%, rgba(255,255,255,.98), transparent 55%),
+    linear-gradient(145deg, #ffffff 0%, #f1fff8 58%, #e2f8ed 100%);
+  border-color: rgba(104, 187, 151, .78);
+  box-shadow:
+    0 7px 18px rgba(8,72,55,.10),
+    inset 0 1px 0 rgba(255,255,255,.96);
+}
+
+.module-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -12% -48% 24%;
+  height: 72%;
+  pointer-events: none;
+  border-radius: 50%;
+  background: linear-gradient(110deg, rgba(27, 203, 143, .02), rgba(27, 203, 143, .24), rgba(242, 211, 111, .16));
+  filter: blur(8px);
+}
+
+.module-art {
+  opacity: .95;
+}
+
+.module-art-circle {
+  border-color: rgba(14, 170, 124, .24);
+  box-shadow: 0 0 28px rgba(14,170,124,.13);
+}
+
+.module-art-wave {
+  border-top: 2px solid rgba(25, 189, 140, .42);
+  background: linear-gradient(140deg, rgba(25,189,140,.22), rgba(255,255,255,0));
+  box-shadow: 0 -5px 18px rgba(25,189,140,.12);
+}
+
+.module-card-icon {
+  background:
+    radial-gradient(circle at 25% 10%, rgba(255,255,255,.48), transparent 55%),
+    linear-gradient(140deg, #20c991, #087454);
+  box-shadow: 0 0 14px rgba(25,189,140,.20), 0 3px 12px rgba(8,72,55,.14);
+}
+
+.module-arrow {
+  box-shadow: 0 0 12px rgba(25,189,140,.18), 0 3px 9px rgba(8,72,55,.10);
+}
+
+/* Dapodik banner: signature aurora and light streaks */
+.dapodik-banner {
+  background:
+    radial-gradient(ellipse at 68% 115%, rgba(46, 239, 176, .50), transparent 42%),
+    radial-gradient(ellipse at 5% 0%, rgba(24, 190, 139, .30), transparent 38%),
+    linear-gradient(105deg, #064d3d 0%, #08795a 52%, #0ba979 100%);
+  border-color: rgba(98, 222, 177, .92);
+  box-shadow:
+    0 8px 22px rgba(8,72,55,.16),
+    0 0 20px rgba(25,189,140,.18),
+    inset 0 0 22px rgba(255,255,255,.10);
+}
+
+.dapodik-database {
+  color: #ffe28a;
+  filter: drop-shadow(0 0 8px rgba(255, 220, 112, .55));
+}
+
+.dapodik-button {
+  background:
+    radial-gradient(circle at 22% 0%, rgba(255,255,255,.30), transparent 60%),
+    linear-gradient(100deg, #0ca878, #18c98e);
+  box-shadow:
+    0 0 14px rgba(35, 225, 164, .30),
+    0 4px 13px rgba(0,45,33,.20),
+    inset 0 1px 0 rgba(255,255,255,.34);
+}
+
+/* Sidebar panels: light glass with brighter emerald details */
+.side-panel {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(172, 240, 213, .28), transparent 48%),
+    linear-gradient(145deg, rgba(255,255,255,.99), rgba(235,250,243,.98));
+  border-color: rgba(178, 218, 199, .92);
+  box-shadow:
+    0 8px 22px rgba(8,72,55,.09),
+    0 0 14px rgba(25,189,140,.08),
+    inset 0 1px 0 rgba(255,255,255,.98);
+}
+
+.integration-card {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(179, 241, 215, .30), transparent 50%),
+    linear-gradient(135deg, #fbfffd, #e7f8ef);
+  border-color: #b5dfcb;
+}
+
+/* Gold is a fine highlight, not a dominant fill */
+.stat-card:nth-child(1),
+.stat-card:nth-child(4) {
+  border-bottom-color: rgba(217, 169, 40, .68);
+}
+
+.module-role {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+.dashboard-footer {
+  border-top-color: rgba(132, 190, 162, .42);
+}
+
+/* Keep readable contrast and avoid glow on all text */
+.hero-content h1,
+.hero-content h1 span,
+.hero-content p,
+.dapodik-copy,
+.dapodik-copy h2,
+.dapodik-copy p {
+  text-shadow: 0 1px 2px rgba(0, 35, 25, .18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .module-card,
+  .nav-item,
+  .primary-hero-button,
+  .secondary-hero-button,
+  .dapodik-button {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================
+   ONESAY — EMERALD LIGHT PREMIUM / AURORA SIGNATURE V3
+   Refined from the supplied portal reference image.
+   Scope: color, gradients, highlights, aurora and glow only.
+   Existing layout, dimensions, component structure and logic
+   are intentionally preserved.
+   ========================================================== */
+
+:root {
+  --os-gold-bright: #f4d36f;
+  --os-gold-metal: #c99a27;
+  --os-gold-light: #fff0ad;
+  --os-emerald-deep: #034b3b;
+  --os-emerald-rich: #087c59;
+  --os-emerald-live: #12b982;
+  --os-aurora-cyan: #58edc2;
+  --os-aurora-mint: #a8f5d9;
+  --os-glass-white: rgba(255, 255, 255, .82);
+}
+
+/* 1. Overall light canvas: visible but soft emerald aurora */
+body {
+  background-color: #effaf5;
+  background-image:
+    radial-gradient(ellipse 42% 30% at 0% 8%, rgba(93, 230, 178, .38), transparent 72%),
+    radial-gradient(ellipse 38% 32% at 100% 24%, rgba(60, 214, 159, .27), transparent 72%),
+    radial-gradient(ellipse 55% 38% at 52% 100%, rgba(158, 241, 207, .34), transparent 74%),
+    linear-gradient(132deg, #f8fffb 0%, #e9f8f0 48%, #f5fcf8 100%);
+  background-attachment: fixed;
+}
+
+.onesay-app {
+  background:
+    radial-gradient(ellipse 35% 26% at 0% 48%, rgba(65, 224, 165, .20), transparent 75%),
+    radial-gradient(ellipse 38% 30% at 100% 76%, rgba(67, 222, 169, .20), transparent 75%),
+    linear-gradient(135deg, rgba(248,255,251,.60), rgba(229,248,239,.30) 52%, rgba(250,255,252,.62));
+}
+
+/* 2. Navigation: deep green glass, emerald aurora ribbon, metallic gold edge */
+.topbar {
+  background:
+    radial-gradient(ellipse 32% 165% at 77% 0%, rgba(51, 237, 173, .55), transparent 72%),
+    radial-gradient(ellipse 25% 130% at 48% 115%, rgba(12, 183, 128, .34), transparent 74%),
+    linear-gradient(105deg, #033d32 0%, #065541 38%, #087b5b 72%, #034638 100%);
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, #a97817 0%, #ffe99a 18%, #c89a2e 42%, #fff0ad 62%, #bd8c20 82%, #f7df8b 100%) 1;
+  box-shadow:
+    0 5px 22px rgba(3, 65, 47, .22),
+    0 0 22px rgba(29, 211, 148, .25),
+    inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+.nav-item.active {
+  color: #fff;
+  background:
+    linear-gradient(120deg, rgba(255,255,255,.26), transparent 48%),
+    linear-gradient(110deg, #0b9d70, #19cb91 62%, #0da979);
+  border: 1px solid #f3d778;
+  box-shadow:
+    0 0 0 1px rgba(255, 239, 170, .22),
+    0 0 9px rgba(246, 216, 119, .62),
+    0 0 21px rgba(30, 220, 157, .42),
+    inset 0 1px 0 rgba(255,255,255,.48);
+}
+
+.header-icon:hover,
+.user-profile:hover {
+  border-color: rgba(255, 226, 139, .78);
+  box-shadow: 0 0 13px rgba(43, 223, 163, .30), 0 0 7px rgba(242,211,111,.18);
+}
+
+/* 3. Hero: saturated emerald shade + distinct mint and gold light trails */
+.hero {
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(31, 218, 153, .42), transparent 48%),
+    linear-gradient(110deg, #034536 0%, #08795a 58%, #0aa477 100%);
+  box-shadow: 0 12px 30px rgba(4, 93, 65, .18);
+}
+
+.hero-shade {
+  background:
+    radial-gradient(ellipse 48% 38% at 8% 100%, rgba(16, 195, 137, .22), transparent 72%),
+    linear-gradient(90deg,
+      #034536 0%,
+      rgba(3, 69, 53, .97) 27%,
+      rgba(4, 83, 61, .86) 40%,
+      rgba(6, 111, 77, .48) 53%,
+      rgba(7, 113, 79, .06) 69%,
+      transparent 86%),
+    linear-gradient(0deg, rgba(3, 54, 40, .20), transparent 60%);
+}
+
+.hero-tag {
+  color: #4e3a0a;
+  background: linear-gradient(105deg, #f4d36f 0%, #fff1b4 44%, #e6bd4c 100%);
+  border: 1px solid #fff2b8;
+  box-shadow:
+    0 0 0 1px rgba(174, 126, 24, .28),
+    0 0 14px rgba(246, 216, 119, .38),
+    inset 0 1px 0 rgba(255,255,255,.75);
+}
+
+.hero-content h2 {
+  color: #ffe28a;
+  text-shadow: 0 1px 8px rgba(246, 207, 91, .18);
+}
+
+.primary-hero-button {
+  color: #fff;
+  background:
+    linear-gradient(110deg, rgba(255,255,255,.28), transparent 52%),
+    linear-gradient(105deg, #08a977 0%, #18ca91 55%, #0ca979 100%);
+  border: 1px solid #ffe28a;
+  box-shadow:
+    0 0 0 1px rgba(255, 237, 165, .18),
+    0 0 11px rgba(41, 229, 166, .52),
+    0 0 18px rgba(243, 211, 111, .20),
+    inset 0 1px 0 rgba(255,255,255,.52);
+}
+
+.secondary-hero-button {
+  color: #fff;
+  background: rgba(3, 67, 51, .44);
+  border: 1px solid rgba(220, 247, 232, .84);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+}
+
+.hero-light {
+  opacity: .98;
+}
+
+.hero-light-one {
+  border-bottom: 4px solid #5af0bd;
+  filter: blur(2px);
+  box-shadow:
+    0 8px 18px rgba(54, 241, 181, .78),
+    0 18px 34px rgba(19, 194, 135, .46),
+    0 0 18px rgba(92, 255, 207, .52);
+}
+
+.hero-light-two {
+  border-bottom: 3px solid #f4d36f;
+  filter: blur(3px);
+  box-shadow:
+    0 7px 18px rgba(244, 211, 111, .62),
+    0 15px 30px rgba(196, 151, 39, .26);
+}
+
+/* 4. Stat cards: individually tuned gradients, crisp metallic lower edge */
+.stat-card {
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.96) 0%, rgba(246,255,250,.94) 46%, rgba(218,246,233,.94) 100%) !important;
+  border: 1px solid rgba(142, 204, 174, .88);
+  border-bottom: 2px solid rgba(203, 159, 48, .68);
+  box-shadow:
+    0 6px 17px rgba(5, 83, 59, .10),
+    0 0 12px rgba(36, 204, 145, .12),
+    inset 0 1px 0 rgba(255,255,255,.98);
+}
+
+.stat-card:nth-child(2) {
+  background: linear-gradient(115deg, #fff 0%, #f2fcf7 54%, #e1f7ed 100%) !important;
+}
+
+.stat-card:nth-child(3) {
+  background: linear-gradient(115deg, #fff 0%, #effbf6 54%, #d8f4e8 100%) !important;
+}
+
+.stat-card:nth-child(4) {
+  background: linear-gradient(115deg, #fff 0%, #fbfcf3 54%, #f7f0d9 100%) !important;
+  border-bottom-color: rgba(207, 164, 56, .82);
+}
+
+.stat-icon {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.32), transparent 54%),
+    linear-gradient(145deg, #18c78e 0%, #0b956b 58%, #056348 100%);
+  border: 1px solid rgba(255,255,255,.86);
+  box-shadow:
+    0 0 0 1px rgba(7, 120, 83, .12),
+    0 4px 12px rgba(5, 100, 70, .22),
+    0 0 13px rgba(32, 207, 147, .22);
+}
+
+/* 5. Module cards: white glass face + clearly visible emerald aurora ribbon.
+      Keep all four modules within one brand family, with nuanced gradients. */
+.module-card,
+.module-card.blue,
+.module-card.teal,
+.module-card.purple,
+.module-card.orange {
+  --module-border: rgba(126, 194, 158, .94);
+  --module-glow: rgba(28, 205, 143, .28);
+  color: #103c30;
+  background:
+    radial-gradient(ellipse 85% 60% at 100% 100%, rgba(21, 190, 132, .20), transparent 72%),
+    linear-gradient(145deg, #ffffff 0%, #f8fffb 48%, #e7f8ef 100%);
+  border: 1px solid var(--module-border);
+  box-shadow:
+    0 7px 18px rgba(5, 79, 57, .12),
+    0 0 12px rgba(25, 194, 136, .10),
+    inset 0 1px 0 rgba(255,255,255,.98);
+}
+
+.module-card.blue {
+  background:
+    radial-gradient(ellipse 75% 62% at 100% 100%, rgba(19, 184, 131, .25), transparent 72%),
+    linear-gradient(145deg, #ffffff 0%, #f3fcf7 52%, #dff5e9 100%);
+}
+
+.module-card.teal {
+  background:
+    radial-gradient(ellipse 82% 64% at 100% 100%, rgba(15, 180, 126, .29), transparent 72%),
+    linear-gradient(145deg, #ffffff 0%, #f1fcf7 48%, #d9f4e8 100%);
+}
+
+.module-card.purple {
+  background:
+    radial-gradient(ellipse 82% 64% at 100% 100%, rgba(18, 167, 120, .22), transparent 72%),
+    linear-gradient(145deg, #ffffff 0%, #f8fcf8 48%, #e5f4e9 100%);
+}
+
+.module-card.orange {
+  background:
+    radial-gradient(ellipse 82% 64% at 100% 100%, rgba(17, 177, 125, .20), transparent 72%),
+    linear-gradient(145deg, #fffefa 0%, #fffdf5 50%, #f8f1dc 100%);
+  border-color: rgba(207, 173, 93, .78);
+}
+
+/* Gloss layer: subtle highlight on upper surface */
+.module-card::before {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.30) 26%, transparent 56%),
+    linear-gradient(320deg, rgba(7, 105, 73, .07), transparent 52%);
+}
+
+/* Re-purpose the existing decorative glow as a broad aurora bloom */
+.module-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -12% -42% 22%;
+  width: auto;
+  height: 78%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 55% 45%, rgba(30, 211, 148, .42), rgba(69, 224, 169, .16) 42%, transparent 72%);
+  filter: blur(17px);
+  pointer-events: none;
+}
+
+.module-card-content h3 {
+  color: #073e30;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+}
+
+.module-card-content p {
+  color: #4c6b60;
+}
+
+.module-card-icon {
+  color: #fff;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.40), transparent 52%),
+    linear-gradient(145deg, #20cb95, #087653 72%, #05583f);
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow:
+    0 0 0 1px rgba(8, 112, 78, .12),
+    0 4px 12px rgba(4, 100, 69, .20),
+    0 0 13px rgba(26, 205, 145, .22);
+}
+
+.module-role,
+.module-card.teal .module-role,
+.module-card.orange .module-role {
+  color: #07513b;
+  background: linear-gradient(100deg, #e3f8ed, #c9efdc);
+  border: 1px solid rgba(137, 202, 165, .78);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92);
+}
+
+.module-card.orange .module-role {
+  background: linear-gradient(100deg, #fff6d9, #f8edc5);
+  border-color: rgba(218, 187, 105, .78);
+}
+
+.module-arrow {
+  color: #087653;
+  background: linear-gradient(145deg, #fff, #e5f8ee);
+  border: 1px solid rgba(123, 190, 153, .90);
+  box-shadow:
+    0 3px 10px rgba(5, 89, 62, .13),
+    0 0 10px rgba(33, 204, 145, .18);
+}
+
+/* Decorative wave inside each module: green aurora with a thin gold crest */
+.module-art {
+  opacity: 1;
+}
+
+.module-art-circle {
+  border-color: rgba(16, 174, 123, .18);
+  box-shadow: 0 0 28px rgba(20, 194, 137, .12);
+}
+
+.module-art-wave {
+  border-top: 2px solid rgba(34, 208, 148, .66);
+  background:
+    linear-gradient(155deg, rgba(35, 213, 151, .34), rgba(13, 142, 100, .12) 55%, transparent 82%);
+  box-shadow:
+    0 -5px 15px rgba(33, 207, 146, .20),
+    0 -1px 0 rgba(255,255,255,.62);
+}
+
+.module-card.orange .module-art-wave {
+  border-top-color: rgba(211, 165, 53, .78);
+  background: linear-gradient(155deg, rgba(238, 204, 113, .34), rgba(30, 185, 131, .14) 60%, transparent 85%);
+}
+
+/* 6. Dapodik integration: emerald glass with luminous center and gold hardware */
+.dapodik-banner {
+  background:
+    radial-gradient(ellipse 38% 120% at 62% 110%, rgba(50, 239, 177, .55), transparent 70%),
+    radial-gradient(ellipse 30% 100% at 8% 0%, rgba(19, 187, 132, .34), transparent 72%),
+    linear-gradient(105deg, #034b3a 0%, #087b59 48%, #0ba878 100%);
+  border: 1px solid rgba(111, 231, 183, .94);
+  box-shadow:
+    0 8px 22px rgba(4, 86, 60, .17),
+    0 0 18px rgba(24, 207, 145, .22),
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 0 22px rgba(255,255,255,.09);
+}
+
+.dapodik-database {
+  color: #ffe38a;
+  filter:
+    drop-shadow(0 0 3px #fff0a9)
+    drop-shadow(0 0 9px rgba(255, 207, 72, .62));
+}
+
+.server-platform {
+  border-color: rgba(105, 255, 205, .95);
+  background: rgba(42, 225, 164, .20);
+  box-shadow: 0 0 19px rgba(51, 239, 177, .42), inset 0 0 12px rgba(255,255,255,.16);
+}
+
+.server-stack span {
+  background: linear-gradient(110deg, #54efbd, #0caa79);
+  border-color: #c2ffe6;
+  box-shadow: 0 0 8px rgba(77, 245, 188, .65), 0 0 17px rgba(37, 209, 150, .42);
+}
+
+.server-orbit {
+  border-color: #69f0c1;
+  box-shadow: 0 0 8px rgba(71, 234, 177, .30);
+}
+
+.orbit-b {
+  border-color: #f4d36f;
+  box-shadow: 0 0 9px rgba(244, 211, 111, .30);
+}
+
+.dapodik-button {
+  color: #fff;
+  background:
+    linear-gradient(110deg, rgba(255,255,255,.26), transparent 55%),
+    linear-gradient(100deg, #0b9c70, #16c58d 58%, #0a986d);
+  border: 1px solid #f4d36f;
+  box-shadow:
+    0 0 0 1px rgba(255, 238, 165, .16),
+    0 0 13px rgba(42, 227, 164, .34),
+    0 0 8px rgba(242, 211, 111, .18),
+    inset 0 1px 0 rgba(255,255,255,.45);
+}
+
+/* 7. Activity and integration side panels: premium white glass */
+.side-panel {
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(174, 242, 214, .34), transparent 74%),
+    linear-gradient(145deg, rgba(255,255,255,.98), rgba(235,250,243,.98));
+  border: 1px solid rgba(177, 218, 197, .96);
+  box-shadow:
+    0 8px 22px rgba(5, 79, 57, .10),
+    0 0 13px rgba(31, 195, 139, .10),
+    inset 0 1px 0 rgba(255,255,255,.98);
+}
+
+.side-panel-heading > div,
+.section-stack-icon {
+  color: #087653;
+  filter: drop-shadow(0 0 5px rgba(25, 190, 133, .18));
+}
+
+.side-panel-heading h3 {
+  color: #073e30;
+}
+
+.activity-row {
+  border-bottom-color: rgba(185, 218, 200, .58);
+}
+
+.activity-icon.success,
+.activity-icon.blue,
+.activity-icon.purple {
+  background: linear-gradient(145deg, #20c990, #087653);
+  box-shadow: 0 0 9px rgba(26, 193, 137, .18);
+}
+
+.activity-icon.orange {
+  background: linear-gradient(145deg, #f4d36f, #c79828);
+  box-shadow: 0 0 8px rgba(220, 176, 62, .22);
+}
+
+.connected-status {
+  color: #07513b;
+  background: linear-gradient(100deg, #c8f4dc, #9fe9c5);
+  border: 1px solid #8dd8b2;
+  box-shadow: 0 0 9px rgba(48, 200, 133, .18);
+}
+
+/* 8. Fine gold signature: use thin metallic accents, not large yellow fills */
+.stat-card,
+.module-card,
+.side-panel,
+.integration-card {
+  outline: 0;
+}
+
+.module-card:hover {
+  border-color: rgba(207, 164, 56, .76);
+  box-shadow:
+    0 12px 25px rgba(5, 79, 57, .14),
+    0 0 15px rgba(32, 207, 146, .20),
+    0 0 5px rgba(242, 211, 111, .16),
+    inset 0 1px 0 rgba(255,255,255,.98);
+}
+
+.primary-hero-button:hover,
+.dapodik-button:hover {
+  filter: brightness(1.07) saturate(1.08);
+  box-shadow:
+    0 0 16px rgba(42, 227, 164, .46),
+    0 0 10px rgba(242, 211, 111, .24),
+    inset 0 1px 0 rgba(255,255,255,.52);
+}
+
+/* Preserve legibility: light effects stay behind content */
+.module-card-content,
+.module-card-icon,
+.module-role,
+.module-arrow,
+.hero-content,
+.dapodik-copy,
+.dapodik-button {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .module-card:hover,
+  .primary-hero-button:hover,
+  .dapodik-button:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================
+   ONESAY — TYPOGRAPHY COLOR BALANCE V4
+   Text color hierarchy tuned for Emerald Light Premium.
+   Text colors only; no layout, spacing, sizing or behavior changes.
+   ========================================================== */
+
+:root {
+  --os-ink: #123b30;
+  --os-ink-strong: #073b2d;
+  --os-ink-soft: #355c4e;
+  --os-muted: #617b70;
+  --os-muted-light: #789087;
+  --os-white-text: #ffffff;
+  --os-gold-text: #f4d36f;
+  --os-gold-ink: #76550d;
+}
+
+/* Global text defaults */
+html,
+body,
+#root,
+.onesay-app {
+  color: var(--os-ink);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  color: var(--os-ink);
+}
+
+/* Brand and navigation: white text remains crisp on deep emerald */
+.brand,
+.brand-name,
+.brand-text,
+.brand-title,
+.brand-subtitle,
+.topbar .brand,
+.topbar .brand *,
+.topbar nav,
+.topbar nav a,
+.topbar nav button,
+.nav-item,
+.nav-item span,
+.nav-item svg,
+.header-icon,
+.user-profile,
+.user-profile *,
+.user-profile strong,
+.user-profile small {
+  color: #fff;
+}
+
+.nav-item.active,
+.nav-item.active span,
+.nav-item.active svg {
+  color: #fff;
+}
+
+.nav-item:not(.active) {
+  color: rgba(255,255,255,.94);
+}
+
+.nav-item:not(.active):hover {
+  color: #fff;
+}
+
+/* Hero: high contrast white headline; gold only for the tagline */
+.hero-content h1,
+.hero-content h1 span {
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 28, 20, .32);
+}
+
+.hero-content h2 {
+  color: #f8df88;
+  text-shadow: 0 1px 3px rgba(0, 28, 20, .36), 0 0 10px rgba(244,211,111,.18);
+}
+
+.hero-content p {
+  color: rgba(255,255,255,.96);
+  text-shadow: 0 1px 3px rgba(0, 28, 20, .42);
+}
+
+.hero-tag {
+  color: #57400b;
+}
+
+.primary-hero-button,
+.primary-hero-button *,
+.secondary-hero-button,
+.secondary-hero-button * {
+  color: #fff;
+}
+
+/* Main dashboard headings */
+.module-section-heading,
+.module-section-heading h1,
+.module-section-heading h2,
+.module-section-heading h3,
+.module-section-heading strong {
+  color: var(--os-ink-strong);
+}
+
+.module-section-heading p,
+.section-description,
+.dashboard-subtitle {
+  color: var(--os-muted);
+}
+
+/* Statistic cards */
+.stat-copy > span,
+.stat-label,
+.stat-card .label {
+  color: #58756a;
+}
+
+.stat-copy > strong,
+.stat-value,
+.stat-card strong {
+  color: #073b2d;
+}
+
+.stat-growth {
+  color: #087b55;
+}
+
+.stat-growth.neutral {
+  color: #8a650f;
+}
+
+/* Module cards: strong titles, softer descriptions */
+.module-card-content h1,
+.module-card-content h2,
+.module-card-content h3,
+.module-card-content strong {
+  color: #073b2d;
+  text-shadow: 0 1px 0 rgba(255,255,255,.95);
+}
+
+.module-card-content p,
+.module-description {
+  color: #4d6d60;
+}
+
+.module-role,
+.module-role *,
+.module-card .module-role {
+  color: #07513b;
+}
+
+.module-card.orange .module-role,
+.module-card.orange .module-role * {
+  color: #70520d;
+}
+
+.module-arrow,
+.module-arrow svg {
+  color: #087653;
+}
+
+/* Right-side panels */
+.side-panel,
+.side-panel p,
+.side-panel span {
+  color: #355c4e;
+}
+
+.side-panel-heading h1,
+.side-panel-heading h2,
+.side-panel-heading h3,
+.side-panel-heading strong {
+  color: #073b2d;
+}
+
+.activity-description strong,
+.activity-row strong {
+  color: #173f32;
+}
+
+.activity-time,
+.activity-description small,
+.activity-row small {
+  color: #71877e;
+}
+
+.more-button,
+.more-button svg {
+  color: #557267;
+}
+
+/* Integration card and Dapodik */
+.dapodik-banner,
+.dapodik-banner h1,
+.dapodik-banner h2,
+.dapodik-banner h3,
+.dapodik-banner p,
+.dapodik-banner span,
+.dapodik-banner strong,
+.dapodik-banner svg {
+  color: #fff;
+}
+
+.dapodik-banner .dapodik-database {
+  color: #ffe28a;
+}
+
+.dapodik-button,
+.dapodik-button * {
+  color: #fff;
+}
+
+.integration-card,
+.integration-card p,
+.integration-card span,
+.integration-card label {
+  color: #355c4e;
+}
+
+.integration-card h1,
+.integration-card h2,
+.integration-card h3,
+.integration-card strong {
+  color: #103e30;
+}
+
+.connected-status,
+.connected-status * {
+  color: #07513b;
+}
+
+/* Footer: quiet but readable */
+.dashboard-footer,
+.dashboard-footer span,
+.dashboard-footer small {
+  color: #617b70;
+}
+
+.footer-brand strong {
+  color: #075344;
+}
+
+/* Generic forms, tables and modal text */
+label,
+.form-label {
+  color: #355c4e;
+}
+
+input,
+select,
+textarea {
+  color: #173f32;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8a9e95;
+  opacity: 1;
+}
+
+th,
+.table thead th {
+  color: #0b4b38;
+}
+
+td,
+.table tbody td {
+  color: #355c4e;
+}
+
+.modal,
+.modal h1,
+.modal h2,
+.modal h3,
+.modal strong {
+  color: #123b30;
+}
+
+.modal p,
+.modal small,
+.modal .description {
+  color: #617b70;
+}
+
+/* Kurikulum text hierarchy */
+.kurikulum-page,
+.kurikulum-page p,
+.kurikulum-page span,
+.kurikulum-page label {
+  color: #355c4e;
+}
+
+.kurikulum-heading,
+.kurikulum-heading h1,
+.kurikulum-heading h2,
+.kurikulum-section-heading,
+.kurikulum-section-heading h2,
+.kurikulum-panel-heading,
+.kurikulum-panel-heading h3 {
+  color: #073b2d;
+}
+
+.kurikulum-subtitle,
+.kurikulum-footer,
+.kurikulum-info {
+  color: #617b70;
+}
+
+.kurikulum-button.primary,
+.kurikulum-button.primary *,
+.kurikulum-button:not(.secondary),
+.kurikulum-button:not(.secondary) * {
+  color: #fff;
+}
+
+.kurikulum-button.secondary,
+.kurikulum-button.secondary * {
+  color: #075344;
+}
+
+.kurikulum-alert.success,
+.kurikulum-alert.success * {
+  color: #07513b;
+}
+
+.kurikulum-alert.error,
+.kurikulum-alert.error * {
+  color: #8a3d25;
+}
+
+/* Status colors remain semantically distinct */
+.status-active,
+.badge-success,
+.text-success {
+  color: #08784f;
+}
+
+.status-warning,
+.badge-warning,
+.text-warning {
+  color: #8a650f;
+}
+
+.status-danger,
+.badge-danger,
+.text-danger {
+  color: #b42318;
+}
+
+/* Prevent inherited white text on light cards */
+.stat-card,
+.stat-card p,
+.stat-card span,
+.stat-card small,
+.module-card,
+.module-card p,
+.module-card span,
+.side-panel,
+.side-panel p,
+.side-panel span,
+.integration-card,
+.integration-card p,
+.integration-card span {
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Selection stays readable */
+::selection {
+  color: #fff;
+  background: #087b59;
+}
+
+/* ==========================================================
+   ONESAY — FOOTER EMERALD AURORA GOLD
+   Safe contrast revision: solid text colors, no transparent text.
+   Footer dimensions, typography sizes, spacing and layout retained.
+   ========================================================== */
+
+.dashboard-footer {
+  position: relative;
+  isolation: isolate;
+  color: #315b49;
+  background:
+    radial-gradient(ellipse 30% 150% at 8% 110%,
+      rgba(31, 190, 127, 0.19), transparent 72%),
+    radial-gradient(ellipse 32% 155% at 52% 120%,
+      rgba(112, 224, 174, 0.17), transparent 72%),
+    radial-gradient(ellipse 27% 150% at 92% 0%,
+      rgba(20, 153, 102, 0.15), transparent 72%),
+    linear-gradient(105deg,
+      rgba(225, 247, 235, 0.98) 0%,
+      rgba(250, 255, 252, 0.99) 48%,
+      rgba(225, 246, 234, 0.98) 100%);
+  border-top-color: rgba(190, 153, 63, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 -3px 18px rgba(13, 143, 94, 0.08);
+}
+
+/* Ambient aurora overlay; does not cover footer content */
+.dashboard-footer::before,
+.dashboard-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.dashboard-footer::before {
+  background:
+    radial-gradient(ellipse 28% 135% at 18% 110%,
+      rgba(23, 190, 125, 0.16), transparent 72%),
+    radial-gradient(ellipse 26% 140% at 78% 0%,
+      rgba(65, 207, 148, 0.13), transparent 72%);
+  opacity: 0.9;
+  animation: onesay-footer-aurora 16s ease-in-out infinite alternate;
+}
+
+.dashboard-footer::after {
+  background:
+    radial-gradient(ellipse 22% 100% at 74% 0%,
+      rgba(222, 183, 82, 0.13), transparent 75%),
+    linear-gradient(90deg,
+      transparent 0%,
+      rgba(215, 180, 91, 0.055) 50%,
+      transparent 100%);
+  opacity: 0.9;
+}
+
+@keyframes onesay-footer-aurora {
+  from {
+    opacity: 0.72;
+    background-position: 0% 50%;
+  }
+  to {
+    opacity: 1;
+    background-position: 100% 50%;
+  }
+}
+
+/* Keep every footer element above the decorative layers */
+.dashboard-footer > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Explicit solid text colors: prevents faded/transparent lettering */
+.dashboard-footer,
+.dashboard-footer span,
+.dashboard-footer small,
+.dashboard-footer strong,
+.dashboard-footer p,
+.dashboard-footer a {
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+
+.dashboard-footer {
+  color: #315b49;
+}
+
+.footer-brand {
+  color: #315b49;
+}
+
+.footer-brand strong,
+.footer-brand .footer-brand-name {
+  color: #08734e !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #08734e !important;
+  filter: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.footer-brand span {
+  color: #58786a !important;
+  -webkit-text-fill-color: #58786a !important;
+}
+
+.footer-brand img {
+  filter:
+    drop-shadow(0 1px 2px rgba(4, 75, 49, 0.20))
+    drop-shadow(0 0 5px rgba(207, 169, 69, 0.24));
+}
+
+.footer-center,
+.footer-center span,
+.footer-center small {
+  color: #355f4d !important;
+  -webkit-text-fill-color: #355f4d !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.footer-center svg {
+  color: #07885b !important;
+  stroke: currentColor;
+  filter: drop-shadow(0 0 4px rgba(23, 184, 123, 0.25));
+}
+
+.footer-separator {
+  color: #b58a2c !important;
+  -webkit-text-fill-color: #b58a2c !important;
+  opacity: 1;
+  text-shadow: 0 0 4px rgba(218, 180, 83, 0.18);
+}
+
+.footer-copyright,
+.footer-copyright span {
+  color: #496b5b !important;
+  -webkit-text-fill-color: #496b5b !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.footer-copyright strong {
+  color: #08734e !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #08734e !important;
+  filter: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.footer-copyright a {
+  color: #087b54 !important;
+  -webkit-text-fill-color: #087b54 !important;
+  text-decoration-color: rgba(190, 148, 47, 0.65);
+  text-underline-offset: 2px;
+  text-shadow: none;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.footer-copyright a:hover {
+  color: #8a681e !important;
+  -webkit-text-fill-color: #8a681e !important;
+  text-shadow: 0 0 7px rgba(225, 184, 83, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-footer::before {
+    animation: none;
+  }
+}

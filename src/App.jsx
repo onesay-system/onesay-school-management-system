@@ -1,4 +1,6 @@
 import GtkModule from "./features/gtk/GtkModule";
+import SarprasModule from "./features/sarpras/SarprasModule";
+import KurikulumModule from "./features/kurikulum/KurikulumModule";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
 import {
@@ -6,9 +8,6 @@ import {
   reauthenticateWithCredential,
   updatePassword,
 } from "firebase/auth";
-import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { db, storage } from "./config/firebase";
 import {
   Activity,
   Camera,
@@ -42,6 +41,9 @@ import {
   Clock3,
   Layers3,
 } from "lucide-react";
+
+const ONESAY_DRIVE_API =
+  import.meta.env.VITE_ONESAY_DRIVE_API_URL || "http://localhost:8080";
 
 const ROLE_LABELS = {
   admin_induk: "Administrator Induk",
@@ -137,7 +139,8 @@ const navigation = [
 
 function App() {
   const { user, profile, claims, logout } = useAuth();
-
+  const [profilePhotoURL, setProfilePhotoURL] = useState("");
+  const [photoRefresh, setPhotoRefresh] = useState(0);
   const role = claims?.role;
   const modulesAccess = claims?.modules || {};
 
@@ -225,6 +228,83 @@ function App() {
   const handleSearch = () => {
     setNotice("Fitur pencarian global akan dihubungkan dengan data ONESAY.");
   };
+
+    useEffect(() => {
+    let active = true;
+    let objectURL = "";
+
+    const loadProfilePhoto = async () => {
+      if (!user?.uid) {
+        setProfilePhotoURL("");
+        return;
+      }
+
+      try {
+        const token = await user.getIdToken();
+
+        const response = await fetch(
+          `${ONESAY_DRIVE_API}/profile/photo`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+          }
+        );
+
+        if (!response.ok) {
+          // Akun yang belum bermigrasi tetap memakai foto lama.
+          if (response.status !== 404) {
+            throw new Error(
+              `Gagal mengambil foto profil. HTTP ${response.status}`
+            );
+          }
+
+          if (active) {
+            setProfilePhotoURL(
+              profile?.photoURL || user?.photoURL || ""
+            );
+          }
+          return;
+        }
+
+        const imageBlob = await response.blob();
+
+        if (!imageBlob.type.startsWith("image/")) {
+          throw new Error("Respons API bukan file gambar.");
+        }
+
+        objectURL = URL.createObjectURL(imageBlob);
+
+        if (active) {
+          setProfilePhotoURL(objectURL);
+        } else {
+          URL.revokeObjectURL(objectURL);
+        }
+      } catch (error) {
+        console.error("Gagal memuat foto profil Google Drive:", error);
+
+        if (active) {
+          setProfilePhotoURL(
+            profile?.photoURL || user?.photoURL || ""
+          );
+        }
+      }
+    };
+
+    loadProfilePhoto();
+
+    return () => {
+      active = false;
+      if (objectURL) URL.revokeObjectURL(objectURL);
+    };
+  }, [
+    user?.uid,
+    profile?.photoURL,
+    user?.photoURL,
+    photoRefresh,
+  ]);
 
   return (
     <div className="onesay-app">
@@ -315,7 +395,14 @@ function App() {
               }}
             >
               <div className="user-avatar">
-                <UserRound size={26} />
+                {profilePhotoURL ? (
+                  <img
+                    src={profilePhotoURL}
+                    alt="Foto profil pengguna"
+                  />
+                ) : (
+                  <UserRound size={26} />
+                )}
               </div>
               <div className="user-details">
                 <strong>{displayName}</strong>
@@ -348,6 +435,11 @@ function App() {
             user={user}
             profile={profile}
             roleLabel={displayRole}
+            schoolId={claims?.schoolId || profile?.schoolId}
+            photoURL={profilePhotoURL}
+            onPhotoUpdated={() =>
+              setPhotoRefresh((current) => current + 1)
+            }
             onBack={() => setActiveMenu("portal")}
           />
         ) : activeMenu === "account" ? (
@@ -357,6 +449,10 @@ function App() {
           />
         ) : activeMenu === "gtk" ? (
           <GtkModule onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "sarpras" ? (
+          <SarprasModule onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "kurikulum" ? (
+          <KurikulumModule onBack={() => setActiveMenu("portal")} />
         ) : (
           <>
             {notice && (
@@ -650,69 +746,108 @@ function formatAccountDate(value, fallback) {
   }).format(date);
 }
 
-function ProfilePage({ user, profile, roleLabel, onBack }) {
-  const [photoURL, setPhotoURL] = useState(profile?.photoURL || user?.photoURL || "");
+function ProfilePage({
+  user,
+  profile,
+  roleLabel,
+  schoolId,
+  photoURL,
+  onPhotoUpdated,
+  onBack,
+}) {
   const [photoBusy, setPhotoBusy] = useState(false);
-  const [photoMessage, setPhotoMessage] = useState({ type: "", text: "" });
+  const [photoMessage, setPhotoMessage] = useState({
+    type: "",
+    text: "",
+  });
   const photoInputRef = useRef(null);
-
-  useEffect(() => {
-    let active = true;
-    if (user?.uid) {
-      getDoc(doc(db, "pengguna", user.uid))
-        .then((snapshot) => {
-          if (active && snapshot.exists()) {
-            setPhotoURL(snapshot.data()?.photoURL || user?.photoURL || "");
-          }
-        })
-        .catch((error) => console.error("Gagal memuat foto profil:", error));
-    }
-    return () => { active = false; };
-  }, [user?.uid, user?.photoURL]);
 
   const handlePhotoUpload = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
+
     if (!file) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
     if (!allowedTypes.includes(file.type)) {
-      setPhotoMessage({ type: "error", text: "Gunakan file JPG, PNG, atau WEBP." });
+      setPhotoMessage({
+        type: "error",
+        text: "Gunakan file JPG, PNG, atau WEBP.",
+      });
       return;
     }
+
     if (file.size > 2 * 1024 * 1024) {
-      setPhotoMessage({ type: "error", text: "Ukuran foto maksimal 2 MB." });
+      setPhotoMessage({
+        type: "error",
+        text: "Ukuran foto maksimal 2 MB.",
+      });
       return;
     }
-    if (!user?.uid) {
-      setPhotoMessage({ type: "error", text: "Sesi pengguna tidak valid. Silakan login ulang." });
+
+    if (!user?.uid || !schoolId) {
+      setPhotoMessage({
+        type: "error",
+        text: "Identitas pengguna atau sekolah tidak ditemukan. Silakan login ulang.",
+      });
       return;
     }
 
     setPhotoBusy(true);
     setPhotoMessage({ type: "", text: "" });
-    const previousPath = profile?.photoPath;
-    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const nextPath = `profile-photos/${user.uid}/avatar-${Date.now()}.${extension}`;
 
     try {
-      const targetRef = storageRef(storage, nextPath);
-      await uploadBytes(targetRef, file, { contentType: file.type });
-      const nextURL = await getDownloadURL(targetRef);
-      await updateDoc(doc(db, "pengguna", user.uid), {
-        photoURL: nextURL,
-        photoPath: nextPath,
-        updatedAt: serverTimestamp(),
-      });
-      setPhotoURL(nextURL);
-      setPhotoMessage({ type: "success", text: "Foto profil berhasil diperbarui." });
+      const token = await user.getIdToken();
+      const formData = new FormData();
+      formData.append("file", file);
 
-      if (previousPath && previousPath !== nextPath) {
-        deleteObject(storageRef(storage, previousPath)).catch(() => {});
+      const response = await fetch(
+        `${ONESAY_DRIVE_API}/profile/photo`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      );
+
+      let result = {};
+
+      try {
+        result = await response.json();
+      } catch {
+        // Respons non-JSON akan ditangani melalui status HTTP.
       }
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message ||
+          `Gagal menyimpan foto profil. HTTP ${response.status}`
+        );
+      }
+
+      setPhotoMessage({
+        type: "success",
+        text: "Foto profil berhasil diperbarui.",
+      });
+
+      // App akan mengambil ulang foto privat dari Google Drive.
+      onPhotoUpdated?.();
     } catch (error) {
       console.error("Gagal memperbarui foto profil:", error);
-      setPhotoMessage({ type: "error", text: "Foto gagal diunggah. Periksa koneksi dan aturan Firebase Storage/Firestore." });
+
+      setPhotoMessage({
+        type: "error",
+        text:
+          error.message ||
+          "Foto gagal disimpan. Periksa koneksi dan layanan ONESAY Drive API.",
+      });
     } finally {
       setPhotoBusy(false);
     }
@@ -729,7 +864,9 @@ function ProfilePage({ user, profile, roleLabel, onBack }) {
         <div>
           <span className="account-eyebrow">AKUN PENGGUNA</span>
           <h1>Profil Saya</h1>
-          <p>Informasi identitas akun yang sedang digunakan pada ONESAY.</p>
+          <p>
+            Informasi identitas akun yang sedang digunakan pada ONESAY.
+          </p>
         </div>
         <button className="account-back-button" onClick={onBack}>
           <ArrowRight size={16} className="back-arrow-icon" />
@@ -742,7 +879,14 @@ function ProfilePage({ user, profile, roleLabel, onBack }) {
         <div className="account-profile-main">
           <div className="account-avatar-editor">
             <div className="account-large-avatar">
-              {photoURL ? <img src={photoURL} alt="Foto Administrator Induk" /> : <UserRound size={42} />}
+              {photoURL ? (
+                <img
+                  src={photoURL}
+                  alt="Foto Administrator Induk"
+                />
+              ) : (
+                <UserRound size={42} />
+              )}
             </div>
             <button
               type="button"
@@ -750,8 +894,15 @@ function ProfilePage({ user, profile, roleLabel, onBack }) {
               onClick={() => photoInputRef.current?.click()}
               disabled={photoBusy}
             >
-              {photoBusy ? <RefreshCw size={14} className="account-photo-spinner" /> : <Camera size={14} />}
-              {photoBusy ? "Mengunggah..." : "Ganti Foto"}
+              {photoBusy ? (
+                <RefreshCw
+                  size={14}
+                  className="account-photo-spinner"
+                />
+              ) : (
+                <Camera size={14} />
+              )}
+              {photoBusy ? "Menyimpan..." : "Ganti Foto"}
             </button>
             <input
               ref={photoInputRef}
@@ -759,20 +910,29 @@ function ProfilePage({ user, profile, roleLabel, onBack }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handlePhotoUpload}
+              disabled={photoBusy}
             />
           </div>
           <div className="account-profile-name">
-            <h2>{profile?.nama || user?.displayName || "Pengguna ONESAY"}</h2>
+            <h2>
+              {profile?.nama || user?.displayName || "Pengguna ONESAY"}
+            </h2>
             <p>{roleLabel}</p>
-            <span className="account-status"><i /> {profile?.status || "Status tidak tersedia"}</span>
+            <span className="account-status">
+              <i /> {profile?.status || "Status tidak tersedia"}
+            </span>
           </div>
         </div>
 
         <div className="account-photo-guidance">
           Format JPG, PNG, atau WEBP. Ukuran maksimal 2 MB.
         </div>
+
         {photoMessage.text && (
-          <div className={`account-photo-feedback ${photoMessage.type}`} role="status">
+          <div
+            className={`account-photo-feedback ${photoMessage.type}`}
+            role="status"
+          >
             {photoMessage.text}
           </div>
         )}
@@ -780,11 +940,15 @@ function ProfilePage({ user, profile, roleLabel, onBack }) {
         <div className="account-information-grid">
           <div className="account-information-item">
             <span>Nama Lengkap</span>
-            <strong>{profile?.nama || user?.displayName || "Belum diisi"}</strong>
+            <strong>
+              {profile?.nama || user?.displayName || "Belum diisi"}
+            </strong>
           </div>
           <div className="account-information-item">
             <span>Alamat Email</span>
-            <strong>{user?.email || profile?.email || "Belum tersedia"}</strong>
+            <strong>
+              {user?.email || profile?.email || "Belum tersedia"}
+            </strong>
           </div>
           <div className="account-information-item">
             <span>Role Pengguna</span>
@@ -800,7 +964,9 @@ function ProfilePage({ user, profile, roleLabel, onBack }) {
           </div>
           <div className="account-information-item account-uid-item">
             <span>UID Firebase</span>
-            <strong title={user?.uid}>{user?.uid || "Tidak tersedia"}</strong>
+            <strong title={user?.uid}>
+              {user?.uid || "Tidak tersedia"}
+            </strong>
           </div>
         </div>
         <div className="account-readonly-note">

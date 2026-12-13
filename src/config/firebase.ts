@@ -20,6 +20,24 @@ const app = initializeApp(firebaseConfig);
 // Firebase Authentication
 export const auth = getAuth(app);
 
+// DEBUG SEMENTARA: Pengambilan Firebase ID Token
+if (import.meta.env.DEV) {
+  (window as any).getOnesayFirebaseToken = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      console.error("Pengguna belum login.");
+      return null;
+    }
+
+    const token = await user.getIdToken();
+
+    console.log("Firebase ID Token berhasil diperoleh.");
+
+    return token;
+  };
+}
+
 // Cloud Firestore
 export const db = getFirestore(app);
 

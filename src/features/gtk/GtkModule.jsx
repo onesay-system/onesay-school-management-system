@@ -1,5 +1,10 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  getRecords,
+  createRecord,
+  updateRecord,
+} from "../../services/firestoreService";
 import {
   ArrowLeft,
   Users,
@@ -28,39 +33,6 @@ import {
 } from "lucide-react";
 import "./gtk.css";
 
-const initialGtkData = [
-  {
-    id: 1,
-    nama: "Ahmad Fauzi, S.Pd.",
-    nip: "198501012010011001",
-    jabatan: "Guru Matematika",
-    status: "PNS",
-    sumber: "Dapodik",
-    sinkron: "Tersinkron",
-    pendidikan: "S1",
-  },
-  {
-    id: 2,
-    nama: "Siti Rahmawati, S.Pd.",
-    nip: "199203152019032004",
-    jabatan: "Guru Bahasa Indonesia",
-    status: "PPPK",
-    sumber: "Dapodik",
-    sinkron: "Tersinkron",
-    pendidikan: "S1",
-  },
-  {
-    id: 3,
-    nama: "Budi Santoso",
-    nip: "-",
-    jabatan: "Tenaga Administrasi",
-    status: "Non-ASN",
-    sumber: "Manual",
-    sinkron: "Belum disinkronkan",
-    pendidikan: "SMA",
-  },
-];
-
 const emptyForm = {
   nama: "",
   nip: "",
@@ -70,7 +42,9 @@ const emptyForm = {
 };
 
 function GtkModule({ onBack }) {
-  const [gtkData, setGtkData] = useState(initialGtkData);
+  const [gtkData, setGtkData] = useState([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [savingData, setSavingData] = useState(false);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
   const [filterSumber, setFilterSumber] = useState("Semua");
@@ -92,6 +66,38 @@ const [connectorStatus, setConnectorStatus] = useState("unknown");
 const [testingConnector, setTestingConnector] = useState(false);
 const [savingConfig, setSavingConfig] = useState(false);
 const [configLoading, setConfigLoading] = useState(false);
+
+  const loadGtkData = async () => {
+    setLoadingData(true);
+
+    try {
+      const records = await getRecords("gtk");
+
+      const formattedData = records
+        .filter((item) => item.isDeleted !== true)
+        .map((item) => ({
+          ...item,
+          nama: item.nama || "",
+          nip: item.nip || "-",
+          jabatan: item.jabatan || "",
+          status: item.statusKepegawaian || "Non-ASN",
+          pendidikan: item.pendidikanTerakhir || "-",
+          sumber: item.sumberData || "Manual",
+          sinkron: item.syncStatus || "Belum disinkronkan",
+        }));
+
+      setGtkData(formattedData);
+    } catch (error) {
+      console.error("Gagal memuat data GTK:", error);
+      setNotice(error.message || "Gagal mengambil data GTK dari Firestore.");
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
+  useEffect(() => {
+    loadGtkData();
+  }, []);
 
   const filteredData = useMemo(() => {
     return gtkData.filter((item) => {
@@ -127,16 +133,16 @@ const [configLoading, setConfigLoading] = useState(false);
   const openEditForm = (item) => {
     setEditingId(item.id);
     setForm({
-      nama: item.nama,
-      nip: item.nip === "-" ? "" : item.nip,
-      jabatan: item.jabatan,
-      status: item.status,
-      pendidikan: item.pendidikan,
+      nama: item.nama || "",
+      nip: item.nip === "-" ? "" : item.nip || "",
+      jabatan: item.jabatan || "",
+      status: item.status || "PNS",
+      pendidikan: item.pendidikan || "S1",
     });
     setShowForm(true);
   };
 
-  const handleSave = (event) => {
+  const handleSave = async (event) => {
     event.preventDefault();
 
     if (!form.nama.trim() || !form.jabatan.trim()) {
@@ -144,41 +150,45 @@ const [configLoading, setConfigLoading] = useState(false);
       return;
     }
 
-    if (editingId !== null) {
-      setGtkData((previous) =>
-        previous.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                ...form,
-                nip: form.nip.trim() || "-",
-                sumber: item.sumber,
-                sinkron:
-                  item.sumber === "Dapodik"
-                    ? "Perlu diperiksa"
-                    : "Belum disinkronkan",
-              }
-            : item
-        )
-      );
-      setNotice("Data GTK berhasil diperbarui pada tampilan ini.");
-    } else {
-      setGtkData((previous) => [
-        ...previous,
-        {
-          id: Date.now(),
-          ...form,
-          nip: form.nip.trim() || "-",
-          sumber: "Manual",
-          sinkron: "Belum disinkronkan",
-        },
-      ]);
-      setNotice("Data GTK baru berhasil ditambahkan pada tampilan ini.");
-    }
+    setSavingData(true);
 
-    setShowForm(false);
-    setForm(emptyForm);
-    setEditingId(null);
+    try {
+      const existingRecord =
+        editingId !== null
+          ? gtkData.find((item) => item.id === editingId)
+          : null;
+
+      const payload = {
+        nama: form.nama.trim(),
+        nip: form.nip.trim(),
+        jabatan: form.jabatan.trim(),
+        statusKepegawaian: form.status,
+        pendidikanTerakhir: form.pendidikan,
+        sumberData: existingRecord?.sumber || "Manual",
+        syncStatus:
+          existingRecord?.sumber === "Dapodik"
+            ? "Perlu diperiksa"
+            : "Belum disinkronkan",
+      };
+
+      if (editingId !== null) {
+        await updateRecord("gtk", editingId, payload);
+        setNotice("Data GTK berhasil diperbarui di Firestore.");
+      } else {
+        await createRecord("gtk", payload);
+        setNotice("Data GTK berhasil disimpan ke Firestore.");
+      }
+
+      setShowForm(false);
+      setForm(emptyForm);
+      setEditingId(null);
+      await loadGtkData();
+    } catch (error) {
+      console.error("Gagal menyimpan GTK:", error);
+      setNotice(error.message || "Gagal menyimpan data GTK.");
+    } finally {
+      setSavingData(false);
+    }
   };
 
   const handleImportDemo = () => {
@@ -470,7 +480,13 @@ const [configLoading, setConfigLoading] = useState(false);
             </thead>
 
             <tbody>
-              {filteredData.length > 0 ? (
+              {loadingData ? (
+                <tr>
+                  <td colSpan="8" className="gtk-empty-state">
+                    Memuat data GTK dari Firestore...
+                  </td>
+                </tr>
+              ) : filteredData.length > 0 ? (
                 filteredData.map((item, index) => (
                   <tr key={item.id}>
                     <td>{index + 1}</td>
@@ -552,7 +568,7 @@ const [configLoading, setConfigLoading] = useState(false);
             <strong>{gtkData.length}</strong> data GTK
           </span>
           <span className="gtk-demo-label">
-            Data demonstrasi / belum tersimpan ke database
+            Terhubung dengan database ONESAY
           </span>
         </div>
       </section>
@@ -699,9 +715,13 @@ const [configLoading, setConfigLoading] = useState(false);
                 >
                   Batal
                 </button>
-                <button type="submit" className="gtk-button primary">
+                <button
+                  type="submit"
+                  className="gtk-button primary"
+                  disabled={savingData}
+                >
                   <Save size={16} />
-                  Simpan Data
+                  {savingData ? "Menyimpan..." : "Simpan Data"}
                 </button>
               </div>
             </form>
