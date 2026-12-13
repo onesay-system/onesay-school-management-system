@@ -1,0 +1,803 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 1. FUNGSI AUTENTIKASI DAN OTORISASI
+    // ==========================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function currentSchoolId() {
+      return request.auth.token.schoolId;
+    }
+
+    function canAccessGtk() {
+      return signedIn()
+        && request.auth.token.schoolId is string
+        && request.auth.token.schoolId.size() > 0
+        && request.auth.token.modules is map
+        && request.auth.token.modules.get('gtk', false) == true
+        && request.auth.token.role in [
+          'admin_induk',
+          'admin_gtk'
+        ];
+    }
+
+    function sameSchool(data) {
+      return data.schoolId == currentSchoolId();
+    }
+
+    // ==========================================
+    // 2. HELPER OTORISASI SARPRAS
+    // ==========================================
+
+    function canAccessSarpras() {
+      return request.auth != null
+        && request.auth.token.schoolId is string
+        && request.auth.token.schoolId.size() > 0
+        && request.auth.token.modules is map
+        && request.auth.token.modules.get('sarpras', false) == true
+        && request.auth.token.role in [
+          'admin_induk',
+          'waka_sarpras'
+        ];
+    }
+
+    // ==========================================
+    // OTORISASI MODUL KURIKULUM
+    // ==========================================
+
+    function canAccessKurikulum() {
+      return signedIn()
+        && request.auth.token.schoolId is string
+        && request.auth.token.schoolId.size() > 0
+        && request.auth.token.modules is map
+        && request.auth.token.modules.get('kurikulum', false) == true
+        && request.auth.token.role in [
+          'admin_induk',
+          'waka_kurikulum'
+        ];
+    }
+
+    function validKurikulumMeta(data) {
+      return data.schoolId is string
+        && data.schoolId.size() > 0
+        && data.isDeleted is bool
+        && data.createdBy is string
+        && data.updatedBy is string;
+    }
+
+    // Memastikan semester memiliki struktur yang benar.
+    function validKurikulumSemester(data) {
+      return data.semester is list
+        && data.semester.size() == 2
+        && data.semester[0].kode == 'ganjil'
+        && data.semester[0].nama == 'Semester Ganjil'
+        && data.semester[1].kode == 'genap'
+        && data.semester[1].nama == 'Semester Genap'
+        && data.semester[0].tanggalMulai is string
+        && data.semester[0].tanggalSelesai is string
+        && data.semester[1].tanggalMulai is string
+        && data.semester[1].tanggalSelesai is string;
+    }
+
+    function validKurikulumTahun(data) {
+      return data.keys().hasAll([
+          'schoolId',
+          'tahunPelajaran',
+          'tanggalMulai',
+          'tanggalSelesai',
+          'status',
+          'semesterAktif',
+          'semester',
+          'isDeleted',
+          'createdBy',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'schoolId',
+          'tahunPelajaran',
+          'tanggalMulai',
+          'tanggalSelesai',
+          'status',
+          'semesterAktif',
+          'semester',
+          'isDeleted',
+          'createdBy',
+          'updatedBy',
+          'createdAt',
+          'updatedAt',
+          'deletedAt',
+          'deletedBy'
+        ])
+        && data.tahunPelajaran is string
+        && data.tahunPelajaran.size() == 9
+        && data.tanggalMulai is string
+        && data.tanggalSelesai is string
+        && data.status in ['aktif', 'arsip']
+        && data.semesterAktif in ['ganjil', 'genap']
+        && validKurikulumSemester(data)
+        && validKurikulumMeta(data);
+    }
+
+    // Penunjuk tahun aktif harus mengarah ke dokumen
+    // tahun pelajaran yang aktif setelah transaksi.
+    function validActiveYearReference(schoolId, yearId) {
+      let yearPath = /databases/$(database)/documents/kurikulum_tahun_pelajaran/$(yearId);
+      let year = getAfter(yearPath);
+
+      return year.data.schoolId == schoolId
+        && year.data.status == 'aktif'
+        && year.data.isDeleted == false;
+    }
+
+    // Memastikan tahun aktif merupakan satu-satunya
+    // tahun yang ditunjuk konfigurasi sekolah.
+    function validActiveYearConfiguration(schoolId, yearId) {
+      let configPath = /databases/$(database)/documents/kurikulum_konfigurasi/$(schoolId);
+      let config = getAfter(configPath);
+
+      return config.data.schoolId == schoolId
+        && config.data.tahunPelajaranAktifId == yearId
+        && validActiveYearReference(schoolId, yearId);
+    }
+    
+    // Memastikan tahun aktif hanya dapat diarsipkan
+    // bersamaan dengan pemindahan konfigurasi ke tahun baru.
+    function validKurikulumYearArchival(schoolId, yearId) {
+      let configPath = /databases/$(database)/documents/kurikulum_konfigurasi/$(schoolId);
+      let currentConfig = get(configPath);
+      let nextConfig = getAfter(configPath);
+
+      return currentConfig.data.tahunPelajaranAktifId == yearId
+        && nextConfig.data.tahunPelajaranAktifId is string
+        && nextConfig.data.tahunPelajaranAktifId != yearId
+        && validActiveYearReference(
+          schoolId,
+          nextConfig.data.tahunPelajaranAktifId
+        );
+    }
+
+    function validSarprasMeta(data) {
+      return data.schoolId is string
+        && data.schoolId.size() > 0
+        && data.isDeleted is bool
+        && data.createdBy is string
+        && data.updatedBy is string;
+    }
+
+    function validSarprasCreateMeta() {
+      return request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && !request.resource.data.keys().hasAny([
+          'deletedAt',
+          'deletedBy'
+        ]);
+    }
+
+    function validSarprasUpdateMeta() {
+      return resource.data.isDeleted == false
+        && request.resource.data.isDeleted == false
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validSarprasSoftDelete() {
+      return resource.data.isDeleted == false
+        && request.resource.data.isDeleted == true
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.deletedBy == request.auth.uid
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'isDeleted',
+          'deletedAt',
+          'deletedBy',
+          'updatedAt',
+          'updatedBy'
+        ]);
+    }
+
+    // ==========================================
+    // 3. VALIDASI DOKUMEN ASET SARPRAS
+    // ==========================================
+
+    function validSarprasAset(data) {
+      return data.keys().hasAll([
+          'modelPencatatan',
+          'kodeInventaris',
+          'namaAset',
+          'kategori',
+          'jumlah',
+          'satuan',
+          'kondisi',
+          'statusAset',
+          'lokasi',
+          'ruangId',
+          'tanggalPerolehan',
+          'sumberDana',
+          'keterangan',
+          'schoolId',
+          'isDeleted',
+          'createdBy',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'modelPencatatan', 'kodeInventaris', 'namaAset',
+          'kategori', 'jumlah', 'satuan', 'kondisi',
+          'statusAset', 'lokasi', 'ruangId', 'tanggalPerolehan',
+          'sumberDana', 'keterangan', 'schoolId', 'isDeleted',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
+          'deletedAt', 'deletedBy'
+        ])
+        && data.modelPencatatan in ['individual', 'kelompok']
+        && data.kodeInventaris is string
+        && data.namaAset is string
+        && data.namaAset.size() > 0
+        && data.namaAset.size() <= 150
+        && data.kategori is string
+        && data.kategori.size() > 0
+        && data.jumlah is int
+        && data.jumlah >= 1
+        && data.satuan is string
+        && data.kondisi in ['Baik', 'Rusak Ringan', 'Rusak Berat']
+        && data.statusAset in ['Aktif', 'Dipinjam', 'Dalam Perbaikan', 'Tidak Aktif']
+        && data.lokasi is string
+        && data.ruangId is string
+        && data.tanggalPerolehan is string
+        && data.sumberDana is string
+        && data.keterangan is string
+        && validSarprasMeta(data)
+        && (
+          (data.modelPencatatan == 'individual'
+            && data.kodeInventaris.size() > 0
+            && data.jumlah == 1)
+          ||
+          (data.modelPencatatan == 'kelompok'
+            && data.kodeInventaris == '')
+        );
+    }
+
+    // ==========================================
+    // 4. VALIDASI DOKUMEN RUANGAN SARPRAS
+    // ==========================================
+
+    function validSarprasRuang(data) {
+      return data.keys().hasAll([
+          'kodeRuang', 'namaRuang', 'jenisRuang',
+          'luas', 'kapasitas', 'kondisi', 'keterangan',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'kodeRuang', 'namaRuang', 'jenisRuang',
+          'luas', 'kapasitas', 'kondisi', 'keterangan',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt', 'deletedAt', 'deletedBy'
+        ])
+        && data.kodeRuang is string
+        && data.kodeRuang.size() > 0
+        && data.kodeRuang.size() <= 40
+        && data.namaRuang is string
+        && data.namaRuang.size() > 0
+        && data.namaRuang.size() <= 120
+        && data.jenisRuang is string
+        && data.luas is number
+        && data.luas >= 0
+        && data.kapasitas is int
+        && data.kapasitas >= 0
+        && data.kondisi in ['Baik', 'Rusak Ringan', 'Rusak Berat']
+        && data.keterangan is string
+        && validSarprasMeta(data);
+    }
+
+    // ==========================================
+    // 5. VALIDASI PEMELIHARAAN SARPRAS
+    // ==========================================
+
+    function validSarprasPemeliharaan(data) {
+      return data.keys().hasAll([
+          'asetId', 'namaAsetSnapshot', 'kodeInventarisSnapshot',
+          'tanggal', 'jenisPemeliharaan', 'uraian', 'biaya',
+          'statusPemeliharaan', 'schoolId', 'isDeleted',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'asetId', 'namaAsetSnapshot', 'kodeInventarisSnapshot',
+          'tanggal', 'jenisPemeliharaan', 'uraian', 'biaya',
+          'statusPemeliharaan', 'schoolId', 'isDeleted',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
+          'deletedAt', 'deletedBy'
+        ])
+        && data.asetId is string
+        && data.asetId.size() > 0
+        && data.namaAsetSnapshot is string
+        && data.namaAsetSnapshot.size() > 0
+        && data.kodeInventarisSnapshot is string
+        && data.tanggal is string
+        && data.jenisPemeliharaan in ['Perawatan', 'Perbaikan', 'Pemeriksaan', 'Penggantian']
+        && data.uraian is string
+        && data.uraian.size() > 0
+        && data.biaya is number
+        && data.biaya >= 0
+        && data.statusPemeliharaan in ['Diajukan', 'Diproses', 'Selesai', 'Ditunda']
+        && validSarprasMeta(data);
+    }
+
+    // ==========================================
+    // 6. VALIDASI STRUKTUR DOKUMEN GTK
+    // ==========================================
+
+    function validGtkFields(data) {
+      return data.keys().hasAll([
+          'nama',
+          'nip',
+          'jabatan',
+          'statusKepegawaian',
+          'pendidikanTerakhir',
+          'sumberData',
+          'syncStatus',
+          'schoolId',
+          'isDeleted',
+          'createdBy',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'nama',
+          'nip',
+          'jabatan',
+          'statusKepegawaian',
+          'pendidikanTerakhir',
+          'sumberData',
+          'syncStatus',
+          'schoolId',
+          'isDeleted',
+          'createdBy',
+          'updatedBy',
+          'createdAt',
+          'updatedAt',
+          'deletedAt',
+          'deletedBy'
+        ])
+        && data.nama is string
+        && data.nama.size() > 0
+        && data.nama.size() <= 150
+        && data.nip is string
+        && data.nip.size() <= 30
+        && data.jabatan is string
+        && data.jabatan.size() > 0
+        && data.jabatan.size() <= 100
+        && data.statusKepegawaian in [
+          'PNS',
+          'PPPK',
+          'Non-ASN'
+        ]
+        && data.pendidikanTerakhir in [
+          'SMA',
+          'D3',
+          'S1',
+          'S2',
+          'S3'
+        ]
+        && data.sumberData in [
+          'Manual',
+          'Dapodik'
+        ]
+        && data.syncStatus in [
+          'Belum disinkronkan',
+          'Perlu diperiksa',
+          'Tersinkron'
+        ]
+        && data.schoolId is string
+        && data.schoolId.size() > 0
+        && data.isDeleted is bool
+        && data.createdBy is string
+        && data.updatedBy is string;
+    }
+
+    // ==========================================
+    // 7. VALIDASI PEMBUATAN DOKUMEN GTK
+    // ==========================================
+
+    function validGtkCreate() {
+      return validGtkFields(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && !request.resource.data.keys().hasAny([
+          'deletedAt',
+          'deletedBy'
+        ]);
+    }
+
+    // ==========================================
+    // 8. VALIDASI PEMBARUAN DOKUMEN GTK
+    // ==========================================
+
+    function validGtkUpdate() {
+      return resource.data.isDeleted == false
+        && validGtkFields(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'nama',
+            'nip',
+            'jabatan',
+            'statusKepegawaian',
+            'pendidikanTerakhir',
+            'sumberData',
+            'syncStatus',
+            'updatedAt',
+            'updatedBy'
+          ]);
+    }
+
+    // ==========================================
+    // 9. VALIDASI SOFT DELETE GTK
+    // ==========================================
+
+    function validGtkSoftDelete() {
+      return resource.data.isDeleted == false
+        && request.resource.data.isDeleted == true
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.nama == resource.data.nama
+        && request.resource.data.nip == resource.data.nip
+        && request.resource.data.jabatan == resource.data.jabatan
+        && request.resource.data.statusKepegawaian
+          == resource.data.statusKepegawaian
+        && request.resource.data.pendidikanTerakhir
+          == resource.data.pendidikanTerakhir
+        && request.resource.data.sumberData == resource.data.sumberData
+        && request.resource.data.syncStatus == resource.data.syncStatus
+        && request.resource.data.deletedBy == request.auth.uid
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'isDeleted',
+            'deletedAt',
+            'deletedBy',
+            'updatedAt',
+            'updatedBy'
+          ]);
+    }
+
+    // ==========================================
+    // 10. PROFIL PENGGUNA
+    // ==========================================
+
+    match /pengguna/{userId} {
+      allow get: if signedIn()
+        && request.auth.uid == userId;
+
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ==========================================
+    // 11. DATA SEKOLAH
+    // ==========================================
+
+    match /sekolah/{schoolId} {
+      allow get: if signedIn()
+        && currentSchoolId() == schoolId
+        && resource.data.schoolId == schoolId
+        && resource.data.status == 'aktif';
+
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ==========================================
+    // 12. DATA GTK
+    // ==========================================
+
+    match /gtk/{gtkId} {
+
+      // Data aktif dan arsip tetap dapat dibaca.
+      // Daftar aktif disaring oleh frontend.
+      allow get, list: if canAccessGtk()
+        && sameSchool(resource.data);
+
+      // Membuat dokumen GTK baru.
+      allow create: if canAccessGtk()
+        && sameSchool(request.resource.data)
+        && validGtkCreate();
+
+      // Memperbarui data aktif atau melakukan soft delete.
+      allow update: if canAccessGtk()
+        && sameSchool(resource.data)
+        && sameSchool(request.resource.data)
+        && (
+          validGtkUpdate()
+          || validGtkSoftDelete()
+        );
+
+      // Penghapusan permanen selalu dilarang.
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 13. KOLEKSI GTK LAINNYA
+    // ==========================================
+
+    match /gtk_data_pribadi/{docId} {
+      allow read, write: if false;
+    }
+
+    match /gtk_penugasan/{docId} {
+      allow read, write: if false;
+    }
+
+    match /gtk_dokumen/{docId} {
+      allow read, write: if false;
+    }
+
+    match /gtk_riwayat/{docId} {
+      allow read, write: if false;
+    }
+
+    // ==========================================
+    // 14. KOLEKSI SARPRAS - ASET
+    // ==========================================
+
+    match /sarpras_aset/{asetId} {
+      allow get, list: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow create: if canAccessSarpras()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && validSarprasAset(request.resource.data)
+        && validSarprasCreateMeta();
+
+      allow update: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && (
+          (validSarprasAset(request.resource.data)
+            && validSarprasUpdateMeta()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'modelPencatatan', 'kodeInventaris', 'namaAset',
+              'kategori', 'jumlah', 'satuan', 'kondisi',
+              'statusAset', 'lokasi', 'ruangId', 'tanggalPerolehan',
+              'sumberDana', 'keterangan', 'updatedAt', 'updatedBy'
+            ]))
+          || validSarprasSoftDelete()
+        );
+
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 15. KOLEKSI SARPRAS - RUANGAN
+    // ==========================================
+
+    match /sarpras_ruang/{ruangId} {
+      allow get, list: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow create: if canAccessSarpras()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && validSarprasRuang(request.resource.data)
+        && validSarprasCreateMeta();
+
+      allow update: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && (
+          (validSarprasRuang(request.resource.data)
+            && validSarprasUpdateMeta()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'kodeRuang', 'namaRuang', 'jenisRuang',
+              'luas', 'kapasitas', 'kondisi', 'keterangan',
+              'updatedAt', 'updatedBy'
+            ]))
+          || validSarprasSoftDelete()
+        );
+
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 16. KOLEKSI SARPRAS - PEMELIHARAAN
+    // ==========================================
+
+    match /sarpras_pemeliharaan/{pemeliharaanId} {
+      allow get, list: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow create: if canAccessSarpras()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && validSarprasPemeliharaan(request.resource.data)
+        && validSarprasCreateMeta();
+
+      allow update: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && (
+          (validSarprasPemeliharaan(request.resource.data)
+            && validSarprasUpdateMeta()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'asetId', 'namaAsetSnapshot', 'kodeInventarisSnapshot',
+              'tanggal', 'jenisPemeliharaan', 'uraian', 'biaya',
+              'statusPemeliharaan', 'updatedAt', 'updatedBy'
+            ]))
+          || validSarprasSoftDelete()
+        );
+
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // MODUL KURIKULUM
+    // ==========================================
+
+    // ------------------------------------------
+    // TAHUN PELAJARAN
+    // ------------------------------------------
+
+    match /kurikulum_tahun_pelajaran/{tahunId} {
+
+      allow get, list: if canAccessKurikulum()
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow create: if canAccessKurikulum()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && validKurikulumTahun(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && validActiveYearConfiguration(
+          request.resource.data.schoolId,
+          tahunId
+        );
+
+      allow update: if canAccessKurikulum()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && validKurikulumTahun(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.isDeleted == false
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'tahunPelajaran',
+            'tanggalMulai',
+            'tanggalSelesai',
+            'status',
+            'semesterAktif',
+            'semester',
+            'updatedAt',
+            'updatedBy'
+          ])
+        && (
+          (
+            resource.data.status == 'aktif'
+            && request.resource.data.status == 'aktif'
+            && validActiveYearConfiguration(
+              request.resource.data.schoolId,
+              tahunId
+            )
+          )
+          ||
+          (
+            resource.data.status == 'aktif'
+            && request.resource.data.status == 'arsip'
+            && validKurikulumYearArchival(
+              request.resource.data.schoolId,
+              tahunId
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------
+    // KONFIGURASI TAHUN PELAJARAN AKTIF
+    // ------------------------------------------
+
+    match /kurikulum_konfigurasi/{schoolId} {
+
+      allow get: if canAccessKurikulum()
+        && schoolId == request.auth.token.schoolId
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow list: if false;
+
+      allow create: if canAccessKurikulum()
+        && schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasAll([
+          'schoolId',
+          'tahunPelajaranAktifId',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schoolId',
+          'tahunPelajaranAktifId',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && request.resource.data.schoolId == schoolId
+        && request.resource.data.tahunPelajaranAktifId is string
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && validActiveYearReference(
+          schoolId,
+          request.resource.data.tahunPelajaranAktifId
+        );
+
+      allow update: if canAccessKurikulum()
+        && schoolId == request.auth.token.schoolId
+        && resource.data.schoolId == schoolId
+        && request.resource.data.schoolId == schoolId
+        && request.resource.data.tahunPelajaranAktifId is string
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'tahunPelajaranAktifId',
+            'updatedBy',
+            'updatedAt'
+          ])
+        && validActiveYearReference(
+          schoolId,
+          request.resource.data.tahunPelajaranAktifId
+        )
+        // Tahun aktif sebelumnya wajib diarsipkan
+        // dalam transaksi yang sama.
+        && getAfter(
+          /databases/$(database)/documents/kurikulum_tahun_pelajaran/$(resource.data.tahunPelajaranAktifId)
+        ).data.status == 'arsip';
+
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 17. DEFAULT DENY
+    // ==========================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

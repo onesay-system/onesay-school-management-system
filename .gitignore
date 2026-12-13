@@ -1,0 +1,38 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# ONESAY Dapodik Connector
+dapodik-connector/.env
+dapodik-connector/data/
+dapodik-connector/node_modules/
+# ONESAY Environment Files
+.env
+.env.*
+!.env.example
+
+# Local testing and backup files
+firestore.rules.backup-*
+src/debug/
+public/debug/
+src/*.backup-*
