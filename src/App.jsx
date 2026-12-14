@@ -1,6 +1,7 @@
 import GtkModule from "./features/gtk/GtkModule";
 import SarprasModule from "./features/sarpras/SarprasModule";
 import KurikulumModule from "./features/kurikulum/KurikulumModule";
+import AdminAccountsPage from "./features/adminAccounts/AdminAccountsPage";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
 import {
@@ -135,10 +136,94 @@ const navigation = [
   { id: "peserta-didik", label: "Peserta Didik", icon: GraduationCap },
   { id: "laporan", label: "Laporan", icon: ChartNoAxesColumn },
   { id: "pengaturan", label: "Pengaturan", icon: Settings },
+  { id: "accounts", label: "Manajemen Akun", icon: ShieldCheck },
 ];
 
 function App() {
   const { user, profile, claims, logout } = useAuth();
+  useEffect(() => {
+    if (!user) return;
+
+    const testDriveAuth = async () => {
+      try {
+        const token = await user.getIdToken();
+
+        const response = await fetch(
+          `${ONESAY_DRIVE_API}/auth/me`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const result = await response.json();
+
+        console.log("ONESAY AUTH TEST:", {
+          status: response.status,
+          response: result,
+        });
+      } catch (error) {
+        console.error("ONESAY AUTH TEST FAILED:", error.message);
+      }
+    };
+
+    testDriveAuth();
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || claims?.role !== "admin_induk") return;
+
+    const testAllResources = async () => {
+      const resources = [
+        "system_documents",
+        "gtk_documents",
+        "sarpras_documents",
+        "kurikulum_documents",
+        "peserta_didik_documents",
+      ];
+
+      try {
+        const token = await user.getIdToken();
+
+        for (const resource of resources) {
+          try {
+            const response = await fetch(
+              `${ONESAY_DRIVE_API}/files/${resource}`,
+              {
+                method: "GET",
+                cache: "no-store",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            const result = await response.json();
+
+            console.log("ONESAY RESOURCE TEST:", {
+              resource,
+              status: response.status,
+              success: result.success,
+              total: result.total,
+              message: result.message,
+            });
+          } catch (error) {
+            console.error("RESOURCE TEST FAILED:", {
+              resource,
+              error: error.message,
+            });
+          }
+        }
+      } catch (error) {
+        console.error("AUTH TOKEN ERROR:", error.message);
+      }
+    };
+
+    testAllResources();
+  }, [user, claims?.role]);
+
   const [profilePhotoURL, setProfilePhotoURL] = useState("");
   const [photoRefresh, setPhotoRefresh] = useState(0);
   const role = claims?.role;
@@ -177,7 +262,7 @@ function App() {
   );
 
   const visibleNavigation = navigation.filter((item) => {
-    if (["portal", "laporan", "pengaturan"].includes(item.id)) {
+    if (["portal", "laporan", "pengaturan", "accounts"].includes(item.id)) {
       return role === "admin_induk";
     }
 
@@ -214,7 +299,7 @@ function App() {
       return;
     }
 
-    if (id === "laporan" || id === "pengaturan") {
+    if (id === "laporan" || id === "pengaturan" || id === "accounts") {
       if (role !== "admin_induk") {
         setNotice("Anda tidak memiliki izin untuk mengakses halaman ini.");
         return;
@@ -444,6 +529,11 @@ function App() {
           />
         ) : activeMenu === "account" ? (
           <AccountSettingsPage
+            user={user}
+            onBack={() => setActiveMenu("portal")}
+          />
+        ) : activeMenu === "accounts" ? (
+          <AdminAccountsPage
             user={user}
             onBack={() => setActiveMenu("portal")}
           />

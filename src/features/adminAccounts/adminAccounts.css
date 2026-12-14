@@ -1,0 +1,147 @@
+/* ONESAY • Emerald & Gold Aurora — Account Administration */
+.admin-accounts-page{--oa-emerald:#087653;--oa-deep:#062b25;--oa-gold:#e5c66b;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:22px;min-height:78vh;padding:30px clamp(18px,3.2%,48px) 42px;color:#f5fff9;overflow:hidden;background:radial-gradient(ellipse at 8% 8%,rgba(16,185,129,.24),transparent 34%),radial-gradient(ellipse at 92% 14%,rgba(224,190,91,.19),transparent 30%),radial-gradient(ellipse at 68% 88%,rgba(5,130,105,.23),transparent 36%),linear-gradient(145deg,rgba(4,32,27,.96),rgba(8,49,41,.93) 48%,rgba(25,43,36,.96));border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 60px rgba(0,20,15,.18)}
+.admin-accounts-page:before,.admin-accounts-page:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(38px);opacity:.52}
+.admin-accounts-page:before{width:360px;height:360px;top:-190px;left:28%;background:radial-gradient(circle,rgba(40,220,151,.38),rgba(40,220,151,0) 70%);animation:oa-aurora-drift 14s ease-in-out infinite alternate}
+.admin-accounts-page:after{width:420px;height:420px;right:-220px;bottom:-210px;background:radial-gradient(circle,rgba(226,190,87,.28),rgba(226,190,87,0) 70%);animation:oa-aurora-drift 18s ease-in-out infinite alternate-reverse}
+.admin-accounts-page>*{position:relative;z-index:1}
+.admin-accounts-topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:38px}
+.admin-accounts-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-height:40px!important;padding:9px 15px!important;border:1px solid rgba(224,199,119,.62)!important;border-radius:12px!important;background:linear-gradient(115deg,rgba(11,102,73,.88),rgba(15,66,53,.92))!important;color:#fff8dc!important;font-size:12px!important;font-weight:850!important;letter-spacing:.15px;box-shadow:0 7px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.14)!important;visibility:visible!important;opacity:1!important;cursor:pointer!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.admin-accounts-back:hover{transform:translateY(-2px);border-color:#f1d98e!important;box-shadow:0 10px 26px rgba(0,0,0,.26),0 0 20px rgba(222,190,95,.14)!important}
+.admin-accounts-topbar-label{color:rgba(225,239,226,.55);font-size:9px;font-weight:850;letter-spacing:2px}
+.admin-accounts-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:8px 0 6px}
+.admin-accounts-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:2px;color:#f0d783;text-shadow:0 0 18px rgba(236,201,104,.24)}
+.admin-accounts-eyebrow:before{content:"";width:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,#d9b957,#a8e8c4)}
+.admin-accounts-heading h1{margin:9px 0 8px;color:#fffdf4;font-size:clamp(25px,3vw,37px);line-height:1.13;letter-spacing:-.9px;text-shadow:0 3px 22px rgba(0,0,0,.26)}
+.admin-accounts-heading p,.admin-account-form-title p,.admin-accounts-table-heading p{margin:0;color:#d2e5d9;font-size:13px;line-height:1.55}
+.admin-accounts-heading-actions{display:flex;gap:9px;flex-wrap:wrap}
+.admin-accounts-page button{font:inherit;cursor:pointer}
+.admin-accounts-primary,.admin-accounts-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:11px;font-size:12px;font-weight:850;border:1px solid transparent;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.admin-accounts-primary{color:#123b2b;background:linear-gradient(115deg,#c5f3d5 0%,#e8d58b 58%,#d8b957 100%);box-shadow:0 8px 24px rgba(4,23,16,.28),inset 0 1px 0 rgba(255,255,255,.75)}
+.admin-accounts-primary:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 12px 28px rgba(4,23,16,.32)}
+.admin-accounts-primary:disabled,.admin-accounts-secondary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.admin-accounts-secondary{color:#f4f8e9;background:rgba(255,255,255,.075);border-color:rgba(195,224,204,.35)}
+.admin-accounts-summary,.admin-account-form,.admin-account-reset,.admin-accounts-table-card{border:1px solid rgba(174,224,194,.25);background:linear-gradient(135deg,rgba(12,82,61,.84),rgba(9,47,43,.91) 55%,rgba(47,61,43,.83));border-radius:19px;box-shadow:0 16px 40px rgba(0,18,13,.23),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px)}
+.admin-accounts-summary{display:flex;align-items:center;gap:15px;padding:19px 22px}
+.admin-accounts-summary-icon{width:49px;height:49px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#c8f4d8,#e6cc77);color:#10452f;box-shadow:0 7px 22px rgba(0,0,0,.18)}
+.admin-accounts-summary>div:nth-child(2){display:flex;flex-direction:column;gap:4px}
+.admin-accounts-summary span{font-size:12px;color:#d9eadf}
+.admin-accounts-summary strong{font-size:27px;line-height:1.1;color:#fffdf2;font-variant-numeric:tabular-nums}
+.admin-accounts-summary-note{margin-left:auto;display:flex;align-items:center;gap:8px;color:#f0dc9b;font-size:12px;font-weight:800}
+.admin-accounts-feedback{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border-radius:12px;font-size:13px;line-height:1.55;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.admin-accounts-feedback.success{background:rgba(12,104,69,.38);border:1px solid rgba(103,230,165,.55);color:#e0ffeb}
+.admin-accounts-feedback.error{background:rgba(141,41,41,.38);border:1px solid rgba(255,146,146,.55);color:#ffe9e9}
+.admin-account-form{padding:23px}
+.admin-account-form-title,.admin-accounts-table-heading>div{display:flex;align-items:center;gap:12px}
+.admin-account-form-title>svg,.admin-accounts-table-heading>div>svg{color:#efd47e;filter:drop-shadow(0 0 9px rgba(231,198,106,.2))}
+.admin-account-form-title h2,.admin-accounts-table-heading h2{margin:0 0 4px;color:#fffdf4;font-size:17px;letter-spacing:-.2px}
+.admin-account-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:22px}
+.admin-account-form label,.admin-account-reset label{display:flex;flex-direction:column;gap:8px;min-width:0}
+.admin-account-form label>span,.admin-account-reset label>span{font-size:11px;font-weight:850;color:#f0e8c8;letter-spacing:.15px}
+.admin-account-form input,.admin-account-form select,.admin-account-reset input{width:100%;min-height:45px;padding:11px 13px;color:#f7fff9;background:rgba(3,27,23,.72);border:1px solid rgba(190,223,202,.36);border-radius:10px;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.16);transition:border-color .18s ease,box-shadow .18s ease}
+.admin-account-form input::placeholder,.admin-account-reset input::placeholder{color:#a8c4b3}
+.admin-account-form input:focus,.admin-account-form select:focus,.admin-account-reset input:focus{border-color:#e5cb76;box-shadow:0 0 0 3px rgba(229,203,118,.16),0 0 18px rgba(229,203,118,.08)}
+.admin-account-form select option{color:#102b22;background:#fff}
+.admin-account-password-field>div{display:flex;gap:8px}
+.admin-account-password-field button{flex-shrink:0;padding:0 13px;color:#fff1bc;background:rgba(255,255,255,.08);border:1px solid rgba(224,198,109,.52);border-radius:10px;font-size:11px;font-weight:850}
+.admin-account-form-footer{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:21px;padding-top:17px;border-top:1px solid rgba(255,255,255,.15)}
+.admin-account-form-footer>span{font-size:11px;color:#c7ddcf}
+.admin-account-form-footer button{display:flex;align-items:center;gap:8px;padding:11px 17px;color:#123b2b;background:linear-gradient(115deg,#c5f3d5,#e8d58b);border:0;border-radius:10px;font-size:12px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.admin-account-reset{display:flex;align-items:flex-end;gap:12px;padding:19px 21px;flex-wrap:wrap}
+.admin-account-reset>div{display:flex;align-items:center;gap:8px;margin-right:auto;align-self:center;color:#fff8df}
+.admin-account-reset>div svg{color:#efd47e}
+.admin-account-reset label{flex:1;min-width:220px}
+.admin-accounts-table-card{overflow:hidden}
+.admin-accounts-table-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:21px 23px;border-bottom:1px solid rgba(255,255,255,.14)}
+.admin-accounts-table-heading>button{display:flex;align-items:center;gap:7px;padding:9px 12px;color:#f4f8e9;background:rgba(255,255,255,.07);border:1px solid rgba(190,224,202,.34);border-radius:9px;font-size:11px;font-weight:850}
+.admin-accounts-table-wrap{overflow-x:auto}
+.admin-accounts-table{width:100%;border-collapse:collapse;min-width:850px}
+.admin-accounts-table th{text-align:left;padding:14px 15px;color:#f0d991;background:rgba(2,25,21,.34);font-size:10px;text-transform:uppercase;letter-spacing:.85px}
+.admin-accounts-table td{padding:15px;border-top:1px solid rgba(255,255,255,.09);color:#f0f7f1;font-size:12px;vertical-align:middle}
+.admin-accounts-table tbody tr{transition:background .16s ease}
+.admin-accounts-table tbody tr:hover{background:rgba(255,255,255,.035)}
+.admin-accounts-table td:first-child{display:flex;flex-direction:column;gap:4px}
+.admin-accounts-table td:first-child strong{color:#fffdf4}
+.admin-accounts-table td:first-child small{max-width:170px;overflow:hidden;text-overflow:ellipsis;color:#b8d1c0;font-size:9px}
+.admin-account-status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:900;text-transform:capitalize}
+.admin-account-status.is-active{color:#d4ffe3;background:rgba(26,154,91,.27);border:1px solid rgba(113,233,164,.56)}
+.admin-account-status.is-inactive{color:#ffe0e0;background:rgba(168,59,59,.27);border:1px solid rgba(255,156,156,.52)}
+.admin-account-row-actions{display:flex;gap:7px;white-space:nowrap}
+.admin-account-row-actions button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;color:#fff0bb;background:rgba(255,255,255,.07);border:1px solid rgba(227,201,107,.42);border-radius:8px;font-size:10px;font-weight:850}
+.admin-account-row-actions button.deactivate{color:#ffe0e0;border-color:rgba(255,156,156,.48)}
+.admin-account-row-actions button.activate{color:#d4ffe3;border-color:rgba(113,233,164,.48)}
+.admin-accounts-empty{display:flex;justify-content:center;align-items:center;gap:10px;min-height:120px;padding:25px;color:#d5e7db;font-size:13px}
+.admin-accounts-security-note{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;color:#f1e7c2;background:rgba(95,79,27,.2);border:1px solid rgba(216,196,107,.34);border-radius:12px;backdrop-filter:blur(10px)}
+.admin-accounts-security-note svg{flex-shrink:0;color:#efd47e}
+.admin-accounts-security-note p{margin:0;font-size:11px;line-height:1.65}
+.admin-spin{animation:admin-account-spin 1s linear infinite}
+.rotate-plus{transform:rotate(45deg)}
+@keyframes admin-account-spin{to{transform:rotate(360deg)}}
+@keyframes oa-aurora-drift{from{transform:translate3d(-12px,0,0) scale(.94)}to{transform:translate3d(22px,24px,0) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.admin-accounts-page:before,.admin-accounts-page:after{animation:none}.admin-accounts-page *{scroll-behavior:auto;transition:none!important}}
+@media(max-width:760px){.admin-accounts-page{padding:22px 4% 30px;border-radius:17px}.admin-accounts-topbar{align-items:flex-start}.admin-accounts-topbar-label{padding-top:13px;font-size:8px}.admin-accounts-heading{align-items:flex-start;flex-direction:column}.admin-accounts-heading-actions{width:100%}.admin-accounts-heading-actions button{flex:1}.admin-account-form-grid{grid-template-columns:1fr}.admin-accounts-summary{flex-wrap:wrap}.admin-accounts-summary-note{width:100%;margin:4px 0 0 64px}.admin-account-form-footer{align-items:stretch;flex-direction:column}.admin-account-form-footer button{justify-content:center}.admin-account-reset{align-items:stretch;flex-direction:column}.admin-account-reset>div{margin:0}.admin-account-reset label{min-width:0}}
+
+
+/* ONESAY Emerald Light Premium — harmonized with the main Admin Induk portal */
+.admin-accounts-page{
+  --oa-emerald:#078b68;--oa-deep:#075b48;--oa-gold:#d6ad43;
+  color:#123c30;
+  background:
+    radial-gradient(ellipse at 8% 8%,rgba(34,197,142,.24),transparent 34%),
+    radial-gradient(ellipse at 92% 10%,rgba(236,199,91,.25),transparent 30%),
+    radial-gradient(ellipse at 70% 92%,rgba(74,215,174,.22),transparent 38%),
+    linear-gradient(135deg,#f3fff9 0%,#e2f8ef 42%,#fff9e8 100%);
+  border:1px solid rgba(12,133,96,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 22px 55px rgba(13,91,67,.12);
+}
+.admin-accounts-page:before{background:radial-gradient(circle,rgba(25,190,133,.42),rgba(25,190,133,0) 70%);opacity:.62}
+.admin-accounts-page:after{background:radial-gradient(circle,rgba(230,190,75,.42),rgba(230,190,75,0) 70%);opacity:.58}
+.admin-accounts-topbar-label{color:#527568}
+.admin-accounts-back{
+  color:#07583f!important;
+  background:linear-gradient(115deg,#ffffff 0%,#e5f8ec 55%,#fff3ce 100%)!important;
+  border-color:rgba(190,151,54,.62)!important;
+  box-shadow:0 6px 18px rgba(15,93,66,.10),inset 0 1px 0 #fff!important;
+}
+.admin-accounts-back:hover{box-shadow:0 9px 22px rgba(15,93,66,.16),0 0 18px rgba(215,177,68,.2)!important}
+.admin-accounts-eyebrow{color:#96721c;text-shadow:none}
+.admin-accounts-eyebrow:before{background:linear-gradient(90deg,#c99e31,#0b9b70)}
+.admin-accounts-heading h1{color:#07553f;text-shadow:0 2px 14px rgba(15,110,78,.08)}
+.admin-accounts-heading p,.admin-account-form-title p,.admin-accounts-table-heading p{color:#45695b}
+.admin-accounts-primary{color:#073f30;background:linear-gradient(115deg,#c9f5df 0%,#f7e8b2 62%,#e5c66d 100%);box-shadow:0 7px 20px rgba(14,105,74,.15),inset 0 1px 0 rgba(255,255,255,.9)}
+.admin-accounts-secondary{color:#176149;background:rgba(255,255,255,.72);border-color:rgba(12,125,88,.24)}
+.admin-accounts-summary,.admin-account-form,.admin-account-reset,.admin-accounts-table-card{
+  border:1px solid rgba(17,139,99,.19);
+  background:linear-gradient(135deg,rgba(255,255,255,.91),rgba(235,251,242,.88) 58%,rgba(255,249,229,.88));
+  box-shadow:0 12px 32px rgba(13,91,67,.09),inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:blur(16px);
+}
+.admin-accounts-summary span{color:#55776a}
+.admin-accounts-summary strong{color:#07553f}
+.admin-accounts-summary-note{color:#8a691d}
+.admin-account-form-title>svg,.admin-accounts-table-heading>div>svg{color:#a17b22;filter:drop-shadow(0 0 8px rgba(220,181,69,.18))}
+.admin-account-form-title h2,.admin-accounts-table-heading h2{color:#07553f}
+.admin-account-form label>span,.admin-account-reset label>span{color:#315f4d}
+.admin-account-form input,.admin-account-form select,.admin-account-reset input{
+  color:#163e31;background:rgba(255,255,255,.9);border-color:rgba(21,127,91,.24);
+  box-shadow:inset 0 1px 2px rgba(16,83,59,.04);
+}
+.admin-account-form input::placeholder,.admin-account-reset input::placeholder{color:#829d90}
+.admin-account-form input:focus,.admin-account-form select:focus,.admin-account-reset input:focus{border-color:#c69d35;box-shadow:0 0 0 3px rgba(214,173,67,.16),0 0 16px rgba(16,157,106,.08)}
+.admin-account-password-field button{color:#805f16;background:linear-gradient(120deg,#fff9e8,#e6f7ed);border-color:rgba(194,153,47,.42)}
+.admin-account-form-footer{border-top-color:rgba(15,119,82,.15)}
+.admin-account-form-footer>span{color:#58796b}
+.admin-account-form-footer button{color:#074b37;background:linear-gradient(115deg,#c9f5df,#f4e3a7);box-shadow:0 6px 18px rgba(14,105,74,.12)}
+.admin-account-reset>div{color:#165c43}
+.admin-account-reset>div svg{color:#a17b22}
+.admin-accounts-table-heading{border-bottom-color:rgba(15,119,82,.14)}
+.admin-accounts-table-heading>button{color:#176149;background:rgba(255,255,255,.8);border-color:rgba(17,129,91,.22)}
+.admin-accounts-table th{color:#85651b;background:linear-gradient(90deg,rgba(220,246,231,.88),rgba(255,247,220,.85))}
+.admin-accounts-table td{border-top-color:rgba(15,119,82,.10);color:#315d4b}
+.admin-accounts-table tbody tr:hover{background:rgba(16,156,105,.045)}
+.admin-accounts-table td:first-child strong{color:#07553f}
+.admin-accounts-table td:first-child small{color:#6b8a7b}
+.admin-account-row-actions button{color:#805f16;background:rgba(255,255,255,.82);border-color:rgba(194,153,47,.42)}
+.admin-accounts-empty{color:#527466}
+.admin-accounts-security-note{color:#6d571d;background:linear-gradient(110deg,rgba(255,249,226,.9),rgba(231,248,237,.86));border-color:rgba(201,164,66,.34)}
+.admin-accounts-security-note svg{color:#a17b22}
+@media(prefers-reduced-motion:reduce){.admin-accounts-page:before,.admin-accounts-page:after{animation:none}}
