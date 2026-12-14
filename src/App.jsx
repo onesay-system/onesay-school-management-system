@@ -2,7 +2,7 @@ import GtkModule from "./features/gtk/GtkModule";
 import SarprasModule from "./features/sarpras/SarprasModule";
 import KurikulumModule from "./features/kurikulum/KurikulumModule";
 import AdminAccountsPage from "./features/adminAccounts/AdminAccountsPage";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
 import {
   EmailAuthProvider,
@@ -41,6 +41,11 @@ import {
   Wifi,
   Clock3,
   Layers3,
+  Cloud,
+  Link2,
+  Unlink,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 
 const ONESAY_DRIVE_API =
@@ -306,6 +311,12 @@ function App() {
       }
     }
 
+    if (id === "pengaturan") {
+      setActiveMenu("pengaturan");
+      setNotice("");
+      return;
+    }
+
     setActiveMenu(id);
     setNotice(`Halaman ${label} akan tersedia pada tahap pengembangan berikutnya.`);
   };
@@ -534,6 +545,11 @@ function App() {
           />
         ) : activeMenu === "accounts" ? (
           <AdminAccountsPage
+            user={user}
+            onBack={() => setActiveMenu("portal")}
+          />
+        ) : activeMenu === "pengaturan" ? (
+          <GoogleDriveSettingsPage
             user={user}
             onBack={() => setActiveMenu("portal")}
           />
@@ -1078,6 +1094,190 @@ function ProfilePage({
         <div className="account-readonly-note">
           <ShieldCheck size={17} />
           Informasi identitas dan hak akses dikelola oleh Administrator Induk.
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GoogleDriveSettingsPage({ user, onBack }) {
+  const [status, setStatus] = useState({
+    connected: false,
+    email: null,
+    connectedAt: null,
+  });
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const loadStatus = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError("");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${ONESAY_DRIVE_API}/auth/google/status`, {
+        method: "GET",
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || `Gagal membaca status koneksi (HTTP ${response.status}).`);
+      }
+      setStatus({
+        connected: result.connected === true,
+        email: result.email || null,
+        connectedAt: result.connectedAt || null,
+      });
+    } catch (err) {
+      setError(err.message || "Tidak dapat memeriksa koneksi Google Drive.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadStatus();
+    const handleFocus = () => loadStatus();
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [loadStatus]);
+
+  const connectDrive = async () => {
+    if (!user || busy) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${ONESAY_DRIVE_API}/auth/google`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success || !result.authUrl) {
+        throw new Error(result.message || `Gagal memulai koneksi Google Drive (HTTP ${response.status}).`);
+      }
+      window.location.assign(result.authUrl);
+    } catch (err) {
+      setError(err.message || "Tidak dapat memulai koneksi Google Drive.");
+      setBusy(false);
+    }
+  };
+
+  const disconnectDrive = async () => {
+    if (!user || busy) return;
+    const confirmed = window.confirm(
+      "Putuskan koneksi Google Drive untuk sekolah ini? Operasi file yang membutuhkan Drive tidak akan berfungsi sampai koneksi dibuat kembali."
+    );
+    if (!confirmed) return;
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${ONESAY_DRIVE_API}/auth/google`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || `Gagal memutus koneksi (HTTP ${response.status}).`);
+      }
+      setStatus({ connected: false, email: null, connectedAt: null });
+      setMessage(result.message || "Koneksi Google Drive berhasil diputus.");
+    } catch (err) {
+      setError(err.message || "Tidak dapat memutus koneksi Google Drive.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const formattedDate = status.connectedAt
+    ? new Date(status.connectedAt).toLocaleString("id-ID", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : null;
+
+  return (
+    <section className="drive-settings-page">
+      <div className="drive-settings-heading">
+        <div>
+          <span className="drive-settings-eyebrow">PENGATURAN SEKOLAH</span>
+          <h1>Integrasi Google Drive</h1>
+          <p>Kelola koneksi penyimpanan Google Drive untuk sekolah yang sedang digunakan.</p>
+        </div>
+        <button className="drive-back-button" onClick={onBack}>
+          <ArrowRight className="drive-back-icon" size={16} /> Kembali ke Portal
+        </button>
+      </div>
+
+      <article className="drive-connection-card">
+        <div className="drive-card-top">
+          <div className="drive-cloud-icon"><Cloud size={30} /></div>
+          <div className="drive-card-title">
+            <h2>Google Drive Sekolah</h2>
+            <p>File sekolah disimpan pada Google Drive yang diotorisasi oleh Admin Induk.</p>
+          </div>
+          <span className={`drive-connection-badge ${status.connected ? "is-connected" : "is-disconnected"}`}>
+            {loading ? "Memeriksa..." : status.connected ? "Terhubung" : "Belum terhubung"}
+          </span>
+        </div>
+
+        <div className="drive-connection-info">
+          <div>
+            <span>Akun Google</span>
+            <strong>{loading ? "Sedang memeriksa..." : status.email || "Belum ada akun yang terhubung"}</strong>
+          </div>
+          <div>
+            <span>Waktu koneksi</span>
+            <strong>{loading ? "—" : formattedDate || "—"}</strong>
+          </div>
+          <div>
+            <span>Cakupan koneksi</span>
+            <strong>Sekolah yang sedang login</strong>
+          </div>
+        </div>
+
+        {error && (
+          <div className="drive-feedback is-error" role="alert">
+            <AlertCircle size={17} /> {error}
+          </div>
+        )}
+        {message && (
+          <div className="drive-feedback is-success" role="status">
+            <CheckCircle2 size={17} /> {message}
+          </div>
+        )}
+
+        <div className="drive-actions">
+          {!status.connected ? (
+            <button className="drive-primary-button" onClick={connectDrive} disabled={loading || busy}>
+              <Link2 size={17} /> {busy ? "Menghubungkan..." : "Hubungkan Google Drive"}
+            </button>
+          ) : (
+            <button className="drive-danger-button" onClick={disconnectDrive} disabled={busy}>
+              <Unlink size={17} /> {busy ? "Memproses..." : "Putuskan Koneksi"}
+            </button>
+          )}
+          <button className="drive-refresh-button" onClick={loadStatus} disabled={loading || busy}>
+            <RefreshCw size={16} /> Periksa Koneksi
+          </button>
+        </div>
+      </article>
+
+      <div className="drive-settings-note">
+        <ShieldCheck size={20} />
+        <div>
+          <strong>Keamanan dan akses</strong>
+          <p>Hanya Admin Induk yang dapat mengelola koneksi. Backend menentukan identitas sekolah dari sesi autentikasi, sehingga koneksi tidak dipilih melalui input pengguna.</p>
         </div>
       </div>
     </section>
