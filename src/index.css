@@ -5775,3 +5775,55 @@ td,
     padding-right: 16px;
   }
 }
+
+
+/* ONESAY: Notifikasi foto profil — keterbacaan dan aksesibilitas */
+.account-photo-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 28px 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: 0;
+  box-shadow: 0 5px 16px rgba(10, 45, 35, 0.07);
+}
+
+.account-photo-feedback-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.account-photo-feedback.success {
+  color: #145c3b;
+  background: linear-gradient(120deg, #e8f8ef, #f4fbf5 72%, #fff9e9);
+  border: 1px solid #9bd7b3;
+}
+
+.account-photo-feedback.success .account-photo-feedback-title {
+  color: #087443;
+}
+
+.account-photo-feedback.error {
+  color: #842b35;
+  background: linear-gradient(120deg, #fff0f0, #fff8f4 72%, #fff9ed);
+  border: 1px solid #e8a7a7;
+}
+
+.account-photo-feedback.error .account-photo-feedback-title {
+  color: #a32232;
+}
+
+@media (max-width: 600px) {
+  .account-photo-feedback {
+    margin-left: 18px;
+    margin-right: 18px;
+    padding: 13px 14px;
+    font-size: 13px;
+  }
+}

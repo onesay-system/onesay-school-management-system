@@ -924,7 +924,7 @@ function ProfilePage({
 
       setPhotoMessage({
         type: "success",
-        text: "Foto profil berhasil diperbarui.",
+        text: "Foto profil baru berhasil disimpan dan diperbarui. Foto terbaru akan ditampilkan pada akun ONESAY Anda.",
       });
 
       // App akan mengambil ulang foto privat dari Google Drive.
@@ -932,11 +932,22 @@ function ProfilePage({
     } catch (error) {
       console.error("Gagal memperbarui foto profil:", error);
 
+      const rawMessage = String(error?.message || "");
+      const friendlyMessage = /failed to fetch|networkerror|fetch failed/i.test(rawMessage)
+        ? "ONESAY tidak dapat terhubung ke layanan penyimpanan foto. Periksa koneksi internet Anda, lalu coba kembali."
+        : /unauthorized|token|autentikasi|authentication/i.test(rawMessage)
+          ? "Sesi login tidak dapat diverifikasi. Silakan keluar dari ONESAY, login kembali, lalu ulangi perubahan foto."
+          : /file too large|ukuran.*(besar|maksimal)|entity too large/i.test(rawMessage)
+            ? "Ukuran foto melebihi batas yang diizinkan. Gunakan foto dengan ukuran maksimal 2 MB."
+            : /unsupported|invalid file|format/i.test(rawMessage)
+              ? "Format foto tidak didukung. Gunakan file JPG, PNG, atau WEBP."
+              : rawMessage
+                ? `Foto profil belum berhasil disimpan. ${rawMessage}`
+                : "Terjadi kendala saat menyimpan foto profil. Silakan coba kembali atau hubungi Administrator ONESAY.";
+
       setPhotoMessage({
         type: "error",
-        text:
-          error.message ||
-          "Foto gagal disimpan. Periksa koneksi dan layanan ONESAY Drive API.",
+        text: friendlyMessage,
       });
     } finally {
       setPhotoBusy(false);
@@ -1021,9 +1032,14 @@ function ProfilePage({
         {photoMessage.text && (
           <div
             className={`account-photo-feedback ${photoMessage.type}`}
-            role="status"
+            role={photoMessage.type === "error" ? "alert" : "status"}
+            aria-live={photoMessage.type === "error" ? "assertive" : "polite"}
+            aria-atomic="true"
           >
-            {photoMessage.text}
+            <strong className="account-photo-feedback-title">
+              {photoMessage.type === "success" ? "Berhasil" : "Belum berhasil"}
+            </strong>
+            <span>{photoMessage.text}</span>
           </div>
         )}
 
