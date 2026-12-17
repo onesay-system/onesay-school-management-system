@@ -13,6 +13,7 @@ import { observeAuthState, logoutUser } from "../../services/authService";
 import { getRecord } from "../../services/firestoreService";
 
 const AuthContext = createContext(null);
+
 const ALLOWED_ROLES = new Set([
   "admin_induk",
   "admin_gtk",
@@ -33,7 +34,9 @@ function AuthGate({ children }) {
     claims: null,
     error: "",
   });
+
   const [loggingOut, setLoggingOut] = useState(false);
+
   const expectedRoleRef = useRef("");
   const pendingErrorRef = useRef("");
 
@@ -45,11 +48,13 @@ function AuthGate({ children }) {
 
   const rejectAccess = useCallback(async (message) => {
     pendingErrorRef.current = message;
+
     try {
       await logoutUser();
     } catch (error) {
       console.error("Logout after access rejection failed:", error);
     }
+
     setAuthState({
       loading: false,
       user: null,
@@ -59,6 +64,9 @@ function AuthGate({ children }) {
     });
   }, []);
 
+  // ==========================================
+  // VERIFIKASI AUTENTIKASI FIREBASE ONESAY
+  // ==========================================
   useEffect(() => {
     let active = true;
 
@@ -68,6 +76,7 @@ function AuthGate({ children }) {
       if (!user) {
         const message = pendingErrorRef.current;
         pendingErrorRef.current = "";
+
         setAuthState({
           loading: false,
           user: null,
@@ -75,10 +84,15 @@ function AuthGate({ children }) {
           claims: null,
           error: message,
         });
+
         return;
       }
 
-      setAuthState((previous) => ({ ...previous, loading: true, error: "" }));
+      setAuthState((previous) => ({
+        ...previous,
+        loading: true,
+        error: "",
+      }));
 
       try {
         const tokenResult = await getIdTokenResult(user, true);
@@ -87,45 +101,85 @@ function AuthGate({ children }) {
         const modules = claims.modules;
 
         if (!ALLOWED_ROLES.has(role)) {
-          throw new Error("Role akun belum terdaftar untuk portal ONESAY.");
+          throw new Error(
+            "Role akun belum terdaftar untuk portal ONESAY."
+          );
         }
+
         if (!modules || typeof modules !== "object") {
-          throw new Error("Hak akses modul akun belum dikonfigurasi.");
+          throw new Error(
+            "Hak akses modul akun belum dikonfigurasi."
+          );
         }
 
         const expectedRole = expectedRoleRef.current;
+
         if (expectedRole && role !== expectedRole) {
           const selectedLabel = roleLabel(expectedRole);
           const actualLabel = roleLabel(role);
+
           throw new Error(
             `Jenis akun tidak sesuai. Anda memilih ${selectedLabel}, tetapi akun ini terdaftar sebagai ${actualLabel}. Silakan pilih portal yang sesuai.`
           );
         }
 
         const profile = await getRecord("pengguna", user.uid);
-        if (!profile) throw new Error("Profil pengguna tidak ditemukan.");
+
+        if (!profile) {
+          throw new Error("Profil pengguna tidak ditemukan.");
+        }
+
         if (profile.status !== "aktif") {
-          throw new Error("Akun tidak aktif. Hubungi Admin Induk.");
+          throw new Error(
+            "Akun tidak aktif. Hubungi Admin Induk."
+          );
         }
+
         if (profile.role !== role) {
-          throw new Error("Konfigurasi role Firestore dan Firebase tidak sesuai.");
+          throw new Error(
+            "Konfigurasi role Firestore dan Firebase tidak sesuai."
+          );
         }
+
         const profileModules = profile.modules || {};
-        const moduleKeys = ["gtk", "sarpras", "kurikulum", "peserta_didik"];
+        const moduleKeys = [
+          "gtk",
+          "sarpras",
+          "kurikulum",
+          "peserta_didik",
+        ];
+
         const modulesMatch = moduleKeys.every(
-          (key) => Boolean(profileModules[key]) === Boolean(modules[key])
+          (key) =>
+            Boolean(profileModules[key]) === Boolean(modules[key])
         );
+
         if (!modulesMatch) {
-          throw new Error("Konfigurasi hak akses modul tidak sesuai.");
+          throw new Error(
+            "Konfigurasi hak akses modul tidak sesuai."
+          );
         }
 
         if (!active) return;
+
         expectedRoleRef.current = "";
-        setAuthState({ loading: false, user, profile, claims, error: "" });
+
+        setAuthState({
+          loading: false,
+          user,
+          profile,
+          claims,
+          error: "",
+        });
       } catch (error) {
         console.error("AuthGate verification error:", error);
+
         if (!active) return;
-        await rejectAccess(error.message || "Akses akun tidak dapat diverifikasi.");
+
+        await rejectAccess(
+          error.message ||
+            "Akses akun tidak dapat diverifikasi."
+        );
       }
     });
 
@@ -137,6 +191,7 @@ function AuthGate({ children }) {
 
   const handleLogout = async () => {
     setLoggingOut(true);
+
     try {
       await logoutUser();
       expectedRoleRef.current = "";
@@ -191,6 +246,7 @@ function roleLabel(role) {
     waka_kurikulum: "Admin Kurikulum",
     waka_kesiswaan: "Admin Peserta Didik",
   };
+
   return labels[role] || "administrator lain";
 }
 
@@ -203,12 +259,14 @@ const screenStyle = {
   fontFamily: "Inter, sans-serif",
   padding: "24px",
 };
+
 const loadingStyle = {
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   gap: "14px",
 };
+
 const spinnerStyle = {
   width: "38px",
   height: "38px",
