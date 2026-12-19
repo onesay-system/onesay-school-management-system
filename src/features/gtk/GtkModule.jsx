@@ -4,6 +4,7 @@ import {
   getRecords,
   createRecord,
   updateRecord,
+  deleteRecord,
 } from "../../services/firestoreService";
 import {
   ArrowLeft,
@@ -30,6 +31,17 @@ import {
   WifiOff,
   KeyRound,
   Server,
+  LayoutDashboard,
+  ClipboardList,
+  Folder,
+  CalendarCheck,
+  BookOpen,
+  ChartColumn,
+  Settings,
+  Menu,
+  ChevronRight,
+  Trash2,
+  FileBadge,
 } from "lucide-react";
 import "./gtk.css";
 
@@ -43,6 +55,9 @@ const emptyForm = {
 
 function GtkModule({ onBack }) {
   const [gtkData, setGtkData] = useState([]);
+  const [activeSection, setActiveSection] = useState("dashboard");
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [savingData, setSavingData] = useState(false);
   const [search, setSearch] = useState("");
@@ -89,7 +104,7 @@ const [configLoading, setConfigLoading] = useState(false);
       setGtkData(formattedData);
     } catch (error) {
       console.error("Gagal memuat data GTK:", error);
-      setNotice(error.message || "Gagal mengambil data GTK dari Firestore.");
+      setNotice(error.message || "Gagal mengambil data PTK dari Firestore.");
     } finally {
       setLoadingData(false);
     }
@@ -173,10 +188,10 @@ const [configLoading, setConfigLoading] = useState(false);
 
       if (editingId !== null) {
         await updateRecord("gtk", editingId, payload);
-        setNotice("Data GTK berhasil diperbarui di Firestore.");
+        setNotice("Data PTK berhasil diperbarui di Firestore.");
       } else {
         await createRecord("gtk", payload);
-        setNotice("Data GTK berhasil disimpan ke Firestore.");
+        setNotice("Data PTK berhasil disimpan ke Firestore.");
       }
 
       setShowForm(false);
@@ -188,6 +203,22 @@ const [configLoading, setConfigLoading] = useState(false);
       setNotice(error.message || "Gagal menyimpan data GTK.");
     } finally {
       setSavingData(false);
+    }
+  };
+
+  const handleDelete = async (item) => {
+    const confirmed = window.confirm(`Arsipkan data ${item.nama}? Data tidak akan dihapus permanen.`);
+    if (!confirmed) return;
+    setDeletingId(item.id);
+    try {
+      await deleteRecord("gtk", item.id);
+      setNotice(`Data ${item.nama} berhasil diarsipkan.`);
+      await loadGtkData();
+    } catch (error) {
+      console.error("Gagal mengarsipkan PTK:", error);
+      setNotice(error.message || "Gagal mengarsipkan data PTK.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -319,31 +350,58 @@ const [configLoading, setConfigLoading] = useState(false);
     }
     };
 
+  const navGroups = [
+    { title: "MENU UTAMA", items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard }] },
+    { title: "DATA UTAMA", items: [
+      { id: "data", label: "Data PTK", icon: Users },
+      { id: "kepegawaian", label: "Kepegawaian", icon: BriefcaseBusiness },
+      { id: "penugasan", label: "Penugasan", icon: ClipboardList },
+      { id: "pendidikan", label: "Pendidikan & Sertifikasi", icon: GraduationCap },
+    ]},
+    { title: "ADMINISTRASI", items: [
+      { id: "dokumen", label: "Dokumen PTK", icon: Folder },
+      { id: "kehadiran", label: "Kehadiran & Cuti", icon: CalendarCheck },
+      { id: "kompetensi", label: "Pengembangan Kompetensi", icon: BookOpen },
+    ]},
+    { title: "PENGELOLAAN", items: [
+      { id: "dapodik", label: "Integrasi Dapodik", icon: Database },
+      { id: "laporan", label: "Laporan PTK", icon: ChartColumn },
+      { id: "pengaturan", label: "Pengaturan", icon: Settings },
+    ]},
+  ];
+  const activeLabel = navGroups.flatMap(group => group.items).find(item => item.id === activeSection)?.label || "Dashboard";
+
   return (
     <div className="gtk-page">
-      <div className="gtk-top-heading">
-        <div>
-          <button className="gtk-back-button" onClick={onBack}>
-            <ArrowLeft size={17} />
-            Kembali ke Portal
-          </button>
-
-          <div className="gtk-eyebrow">
-            <span />
-            ONESAY HUMAN RESOURCE MANAGEMENT
+      <div className="gtk-shell">
+        <aside className={`gtk-sidebar ${mobileSidebarOpen ? "is-open" : ""}`}>
+          <div className="gtk-sidebar-brand">
+            <div className="gtk-brand-mark"><GraduationCap size={22} /></div>
+            <div><strong>ONESAY</strong><small>PTK MANAGEMENT</small></div>
+            <button className="gtk-sidebar-close" onClick={() => setMobileSidebarOpen(false)} aria-label="Tutup menu"><X size={18}/></button>
           </div>
-
-          <h1>Sistem GTK</h1>
-          <p>
-            Pusat pengelolaan data Guru dan Tenaga Kependidikan secara
-            terintegrasi.
-          </p>
-        </div>
-
-        <div className="gtk-heading-icon">
-          <Users size={38} />
-        </div>
-      </div>
+          <nav className="gtk-side-nav" aria-label="Navigasi Modul PTK">
+            {navGroups.map(group => (
+              <div className="gtk-nav-group" key={group.title}>
+                <span className="gtk-nav-caption">{group.title}</span>
+                {group.items.map(item => {
+                  const Icon = item.icon;
+                  return <button key={item.id} className={`gtk-nav-item ${activeSection === item.id ? "active" : ""}`} onClick={() => { setActiveSection(item.id); setMobileSidebarOpen(false); }}>
+                    <Icon size={17}/><span>{item.label}</span>{activeSection === item.id && <ChevronRight size={15} className="gtk-nav-chevron"/>}
+                  </button>;
+                })}
+              </div>
+            ))}
+          </nav>
+          <button className="gtk-sidebar-back" onClick={onBack}><ArrowLeft size={17}/> Kembali ke Portal</button>
+        </aside>
+        {mobileSidebarOpen && <button className="gtk-sidebar-scrim" aria-label="Tutup navigasi" onClick={() => setMobileSidebarOpen(false)} />}
+        <main className="gtk-workspace">
+          <header className="gtk-workspace-header">
+            <button className="gtk-mobile-menu" onClick={() => setMobileSidebarOpen(true)} aria-label="Buka navigasi"><Menu size={20}/></button>
+            <div><div className="gtk-eyebrow"><span/> ONESAY HUMAN RESOURCE MANAGEMENT</div><h1>{activeLabel}</h1><p>Pengelolaan Guru dan Tenaga Kependidikan sekolah.</p></div>
+            <div className="gtk-heading-icon"><Users size={30}/></div>
+          </header>
 
       {notice && (
         <div className="gtk-notice" role="status">
@@ -354,13 +412,14 @@ const [configLoading, setConfigLoading] = useState(false);
         </div>
       )}
 
+      {activeSection === "dashboard" && <>
       <div className="gtk-stat-grid">
         <div className="gtk-stat-card">
           <div className="gtk-stat-icon blue">
             <Users size={23} />
           </div>
           <div>
-            <span>Total GTK</span>
+            <span>Total PTK</span>
             <strong>{gtkData.length}</strong>
             <small>Data tenaga kependidikan</small>
           </div>
@@ -400,10 +459,16 @@ const [configLoading, setConfigLoading] = useState(false);
         </div>
       </div>
 
-      <section className="gtk-content-panel">
+      <div className="gtk-dashboard-grid">
+        <section className="gtk-dashboard-card"><div className="gtk-panel-heading"><div><h2>Ringkasan PTK</h2><p>Komposisi berdasarkan status kepegawaian.</p></div></div><div className="gtk-summary-list"><div><span>PNS</span><strong>{totalPNS}</strong></div><div><span>PPPK</span><strong>{totalPPPK}</strong></div><div><span>Non-ASN</span><strong>{totalNonASN}</strong></div></div></section>
+        <section className="gtk-dashboard-card"><div className="gtk-panel-heading"><div><h2>Akses Cepat</h2><p>Kelola data utama PTK.</p></div></div><button className="gtk-quick-action" onClick={() => setActiveSection("data")}><Users size={18}/> Buka Database PTK <ChevronRight size={16}/></button><button className="gtk-quick-action" onClick={() => {setActiveSection("data"); openAddForm();}}><UserPlus size={18}/> Tambah PTK <ChevronRight size={16}/></button><button className="gtk-quick-action" onClick={() => setActiveSection("dapodik")}><Database size={18}/> Integrasi Dapodik <ChevronRight size={16}/></button></section>
+      </div>
+      </>}
+
+      {activeSection === "data" && <section className="gtk-content-panel">
         <div className="gtk-panel-heading">
           <div>
-            <h2>Database GTK</h2>
+            <h2>Database PTK</h2>
             <p>Kelola dan pantau seluruh data pegawai sekolah.</p>
           </div>
 
@@ -426,7 +491,7 @@ const [configLoading, setConfigLoading] = useState(false);
 
             <button className="gtk-button primary" onClick={openAddForm}>
               <UserPlus size={16} />
-              Tambah GTK
+              Tambah PTK
             </button>
           </div>
         </div>
@@ -469,7 +534,7 @@ const [configLoading, setConfigLoading] = useState(false);
             <thead>
               <tr>
                 <th>NO.</th>
-                <th>IDENTITAS GTK</th>
+                <th>IDENTITAS PTK</th>
                 <th>NIP</th>
                 <th>JABATAN</th>
                 <th>STATUS</th>
@@ -483,7 +548,7 @@ const [configLoading, setConfigLoading] = useState(false);
               {loadingData ? (
                 <tr>
                   <td colSpan="8" className="gtk-empty-state">
-                    Memuat data GTK dari Firestore...
+                    Memuat data PTK dari Firestore...
                   </td>
                 </tr>
               ) : filteredData.length > 0 ? (
@@ -548,6 +613,7 @@ const [configLoading, setConfigLoading] = useState(false);
                       >
                         <Pencil size={16} />
                       </button>
+                      <button className="gtk-delete-button" onClick={() => handleDelete(item)} disabled={deletingId === item.id} aria-label={`Arsipkan ${item.nama}`} title="Arsipkan data"><Trash2 size={16}/></button>
                     </td>
                   </tr>
                 ))
@@ -571,43 +637,13 @@ const [configLoading, setConfigLoading] = useState(false);
             Terhubung dengan database ONESAY
           </span>
         </div>
-      </section>
+      </section>}
 
-      <section className="gtk-info-grid">
-        <div className="gtk-info-card">
-          <div className="gtk-info-icon">
-            <GraduationCap size={23} />
-          </div>
-          <div>
-            <h3>Riwayat Pendidikan</h3>
-            <p>Pengelolaan riwayat pendidikan dan kualifikasi GTK.</p>
-            <span>Pengembangan berikutnya</span>
-          </div>
-        </div>
+      {!["dashboard", "data", "dapodik"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>Menu ini sudah disiapkan dalam struktur Modul PTK ONESAY. Tahap berikutnya adalah membangun skema data, formulir, relasi Firestore, dan hak aksesnya.</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
 
-        <div className="gtk-info-card">
-          <div className="gtk-info-icon">
-            <BriefcaseBusiness size={23} />
-          </div>
-          <div>
-            <h3>Riwayat Kepegawaian</h3>
-            <p>Catatan pangkat, jabatan, dan perjalanan karier GTK.</p>
-            <span>Pengembangan berikutnya</span>
-          </div>
-        </div>
+      {activeSection === "dapodik" && <section className="gtk-content-panel"><div className="gtk-panel-heading"><div><h2>Integrasi Dapodik</h2><p>Pengaturan koneksi ONESAY Dapodik Connector.</p></div><button className="gtk-button secondary" onClick={openDapodikSettings}><Settings2 size={16}/> Konfigurasi Connector</button></div><div className="gtk-import-notice"><AlertCircle size={22}/><div><strong>Integrasi data belum aktif</strong><p>Pengujian koneksi Connector tidak sama dengan proses autentikasi dan penarikan data Dapodik. Fungsi tarik data masih berupa simulasi.</p></div></div><div className="gtk-dapodik-actions"><button className="gtk-button secondary" onClick={handleTestConnector} disabled={testingConnector}><RefreshCw size={16}/> {testingConnector ? "Memeriksa..." : "Tes Connector"}</button><span className={`gtk-development-label ${connectorStatus}`}>{connectorStatus === "online" ? "Connector merespons" : connectorStatus === "offline" ? "Connector tidak aktif" : "Status belum diperiksa"}</span></div></section>}
 
-        <div className="gtk-info-card">
-          <div className="gtk-info-icon">
-            <Database size={23} />
-          </div>
-          <div>
-            <h3>Integrasi Dapodik</h3>
-            <p>Persiapan sinkronisasi data melalui konektor resmi.</p>
-            <span>Belum terhubung</span>
-          </div>
-        </div>
-      </section>
-
+      {/* Info card lama dihilangkan; navigasi sidebar menjadi pusat akses menu. */}
       {showForm && (
         <div
           className="gtk-modal-backdrop"
@@ -626,7 +662,7 @@ const [configLoading, setConfigLoading] = useState(false);
             <div className="gtk-modal-heading">
               <div>
                 <h2 id="gtk-form-title">
-                  {editingId !== null ? "Edit Data GTK" : "Tambah GTK Baru"}
+                  {editingId !== null ? "Edit Data PTK" : "Tambah PTK Baru"}
                 </h2>
                 <p>Lengkapi informasi dasar Guru atau Tenaga Kependidikan.</p>
               </div>
@@ -989,9 +1025,11 @@ const [configLoading, setConfigLoading] = useState(false);
       )}
 
       <footer className="gtk-footer">
-        <span>ONESAY · Sistem GTK</span>
-        <span>Modul pengembangan</span>
+        <span>ONESAY · Modul PTK</span>
+        <span>Pengelolaan Guru dan Tenaga Kependidikan</span>
       </footer>
+        </main>
+      </div>
     </div>
   );
 }
