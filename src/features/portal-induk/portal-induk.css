@@ -1,0 +1,241 @@
+
+/* =========================================
+   ONESAY - PORTAL INDUK
+   Responsive overrides
+========================================= */
+
+#portal {
+  width: 100%;
+  min-width: 0;
+}
+
+#portal .hero,
+#portal .dashboard-layout,
+#portal .dashboard-footer {
+  width: 100%;
+  min-width: 0;
+}
+
+#portal .dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);
+  gap: 24px;
+  align-items: start;
+}
+
+#portal .dashboard-main-column,
+#portal .dashboard-sidebar {
+  min-width: 0;
+}
+
+#portal .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#portal .module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#portal .stat-card,
+#portal .module-card,
+#portal .side-panel {
+  min-width: 0;
+}
+
+#portal .module-card-content,
+#portal .activity-description {
+  overflow-wrap: anywhere;
+}
+
+/* Laptop kecil dan tablet landscape */
+@media (max-width: 1100px) {
+  #portal .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #portal .dashboard-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  #portal .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablet portrait dan ponsel */
+@media (max-width: 700px) {
+  #portal {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  #portal .hero {
+    min-height: 390px;
+  }
+
+  #portal .hero-content {
+    max-width: 100%;
+  }
+
+  #portal .hero-content h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+
+  #portal .hero-content p {
+    max-width: 100%;
+  }
+
+  #portal .dashboard-layout {
+    gap: 18px;
+  }
+
+  #portal .stats-grid,
+  #portal .module-grid,
+  #portal .dashboard-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #portal .dapodik-banner {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  #portal .dapodik-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #portal .dashboard-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* Ponsel kecil */
+@media (max-width: 380px) {
+  #portal .hero {
+    min-height: 360px;
+  }
+
+  #portal .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #portal .hero-buttons a,
+  #portal .hero-buttons button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #portal .stat-card {
+    padding: 14px;
+  }
+}
+
+
+/* =========================================================
+   ONESAY — PORTAL INDUK FULL-WIDTH & RESPONSIVE (FINAL)
+   File existing: src/features/portal-induk/portal-induk.css
+========================================================= */
+.onesay-app > main#portal.dashboard {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible;
+}
+.onesay-app #portal > .hero {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-inline: clamp(14px, 3.2vw, 52px) !important;
+  border-radius: 0 !important;
+}
+.onesay-app #portal > .dashboard-layout,
+.onesay-app #portal > .dashboard-footer,
+.onesay-app #portal > .notice-banner,
+.onesay-app #portal > .portal-dapodik-wide {
+  width: auto !important;
+  max-width: none !important;
+  margin-left: clamp(14px, 3.2vw, 52px) !important;
+  margin-right: clamp(14px, 3.2vw, 52px) !important;
+}
+.onesay-app #portal > .dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: clamp(14px, 1.6vw, 24px);
+  align-items: start;
+  min-width: 0;
+}
+.onesay-app #portal .dashboard-main-column,
+.onesay-app #portal .dashboard-sidebar,
+.onesay-app #portal .stats-grid,
+.onesay-app #portal .module-grid { min-width: 0; }
+.onesay-app #portal .dashboard-sidebar { display: flex; flex-direction: column; gap: 18px; }
+.onesay-app #portal .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.onesay-app #portal .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.onesay-app #portal > .portal-dapodik-wide {
+  display: flex;
+  width: auto !important;
+  min-width: 0;
+  margin-top: 18px !important;
+  margin-bottom: 0 !important;
+  box-sizing: border-box;
+}
+.onesay-app #portal .stat-card,
+.onesay-app #portal .module-card,
+.onesay-app #portal .side-panel,
+.onesay-app #portal .dapodik-copy { min-width: 0; }
+.onesay-app #portal .activity-description,
+.onesay-app #portal .module-card-content { overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+  .onesay-app #portal > .dashboard-layout { grid-template-columns: minmax(0, 1fr); }
+  .onesay-app #portal .dashboard-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .onesay-app #portal .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .onesay-app #portal > .hero {
+    min-height: clamp(330px, 58vw, 430px);
+    padding: 26px clamp(14px, 4vw, 28px) !important;
+  }
+  .onesay-app #portal .hero-content { width: min(100%, 620px); max-width: 100%; }
+  .onesay-app #portal .hero-photo { width: 78%; background-size: cover; background-position: 62% center; }
+  .onesay-app #portal > .dashboard-layout,
+  .onesay-app #portal > .dashboard-footer,
+  .onesay-app #portal > .notice-banner,
+  .onesay-app #portal > .portal-dapodik-wide {
+    margin-left: 14px !important; margin-right: 14px !important;
+  }
+  .onesay-app #portal .dapodik-banner { flex-wrap: wrap; gap: 12px; }
+  .onesay-app #portal .dapodik-button { max-width: 100%; }
+}
+@media (max-width: 520px) {
+  .onesay-app #portal > .hero { min-height: 350px; padding: 24px 16px !important; }
+  .onesay-app #portal .hero-photo { width: 100%; opacity: .42; background-position: 65% center; }
+  .onesay-app #portal .hero-content { width: 100%; }
+  .onesay-app #portal .hero-content h1 { font-size: clamp(36px, 11vw, 48px); }
+  .onesay-app #portal .hero-content h1 span { font-size: clamp(18px, 5.2vw, 23px); }
+  .onesay-app #portal .dashboard-sidebar { grid-template-columns: minmax(0, 1fr); }
+  .onesay-app #portal .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .onesay-app #portal .module-grid { grid-template-columns: minmax(0, 1fr); }
+  .onesay-app #portal .dapodik-banner { align-items: flex-start; }
+  .onesay-app #portal .dapodik-button { width: 100%; justify-content: center; }
+  .onesay-app #portal > .dashboard-footer { flex-direction: column; align-items: center; text-align: center; }
+}
+@media (max-width: 360px) {
+  .onesay-app #portal .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  .onesay-app #portal .hero-buttons { flex-direction: column; align-items: stretch; }
+  .onesay-app #portal .hero-buttons a,
+  .onesay-app #portal .hero-buttons button { width: 100%; justify-content: center; }
+}
