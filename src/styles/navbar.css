@@ -203,80 +203,89 @@
 
 
 /* =========================================================
-   ONESAY — NAVBAR RAMPING & RESPONSIVE (FINAL OVERRIDE)
-   File existing: src/styles/navbar.css
+   ONESAY — FIX NAVBAR LAPTOP WIDTH
+   Menu dialihkan ke tombol sebelum ruang horizontal habis.
+   Tetap memakai file src/styles/navbar.css.
 ========================================================= */
-.onesay-app > .topbar {
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0;
-  min-height: 62px !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 6px clamp(14px, 3.2vw, 52px) !important;
-  gap: clamp(8px, 1vw, 16px);
-}
-.onesay-app > .topbar > .brand { flex: 0 0 auto; min-width: 0; gap: 8px; }
-.onesay-app > .topbar .brand-mark { width: 42px; height: 42px; }
-.onesay-app > .topbar .brand-mark img { width: 40px; height: 40px; }
-.onesay-app > .topbar .brand-copy strong { font-size: clamp(16px, 1.25vw, 21px); line-height: 1; }
-.onesay-app > .topbar .brand-copy span { font-size: clamp(6px, .55vw, 8px); }
-.onesay-app > .topbar > .main-navigation {
-  flex: 1 1 auto; min-width: 0; justify-content: center;
-  flex-wrap: nowrap; gap: clamp(1px, .25vw, 5px);
-}
-.onesay-app > .topbar .nav-item {
-  min-width: 0; min-height: 36px; padding-inline: clamp(5px, .65vw, 10px);
-  gap: 5px; font-size: clamp(9px, .68vw, 11px);
-}
-.onesay-app > .topbar .nav-item svg { width: 15px; height: 15px; flex: 0 0 auto; }
-.onesay-app > .topbar > .header-actions { flex: 0 0 auto; min-width: 0; gap: clamp(5px, .55vw, 9px); }
-.onesay-app > .topbar .header-icon { width: 39px; height: 39px; flex: 0 0 auto; }
-.onesay-app > .topbar .user-profile { min-width: 0; max-width: min(230px, 19vw); min-height: 42px; gap: 7px; }
-.onesay-app > .topbar .user-avatar { width: 34px; height: 34px; flex: 0 0 auto; }
-.onesay-app > .topbar .user-details { min-width: 0; overflow: hidden; }
-.onesay-app > .topbar .user-details strong,
-.onesay-app > .topbar .user-details span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.onesay-app > .topbar > .mobile-toggle { display: none; }
-
-@media (max-width: 1200px) {
-  .onesay-app > .topbar { min-height: 60px !important; flex-wrap: wrap; row-gap: 6px; }
-  .onesay-app > .topbar > .brand { order: 1; flex: 1 1 auto; }
-  .onesay-app > .topbar > .header-actions { order: 2; }
-  .onesay-app > .topbar > .mobile-toggle {
-    order: 3; display: inline-flex !important; align-items: center; justify-content: center;
-    width: 36px; height: 36px; flex: 0 0 36px; margin: 0;
+@media (max-width: 1600px) {
+  .onesay-app > .topbar {
+    min-height: 62px;
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 7px;
+    padding-block: 6px;
   }
+
+  .onesay-app > .topbar > .brand {
+    order: 1;
+    flex: 1 1 auto;
+  }
+
+  .onesay-app > .topbar > .header-actions {
+    order: 2;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+  .onesay-app > .topbar > .mobile-toggle {
+    order: 3;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 12px;
+    background: rgba(255,255,255,.10);
+    cursor: pointer;
+  }
+
   .onesay-app > .topbar > .main-navigation {
-    order: 4; display: none; flex: 1 0 100%; width: 100%;
-    justify-content: flex-start; flex-wrap: wrap; padding: 7px 0 2px;
+    order: 4;
+    display: none;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 8px 0 3px;
     border-top: 1px solid rgba(255,255,255,.18);
   }
-  .onesay-app > .topbar > .main-navigation.open { display: flex; }
-  .onesay-app > .topbar .nav-item { min-height: 35px; font-size: 11px; }
-  .onesay-app > .topbar .user-profile { max-width: min(210px, 30vw); }
-}
-@media (max-width: 640px) {
-  .onesay-app > .topbar { min-height: 56px !important; padding: 6px 12px !important; gap: 6px; }
-  .onesay-app > .topbar .brand-mark { width: 36px; height: 36px; }
-  .onesay-app > .topbar .brand-mark img { width: 34px; height: 34px; }
-  .onesay-app > .topbar .brand-copy strong { font-size: 16px; }
-  .onesay-app > .topbar .brand-copy span { font-size: 6px; }
-  .onesay-app > .topbar > .header-actions { gap: 4px; }
-  .onesay-app > .topbar .header-icon { width: 33px; height: 33px; }
-  .onesay-app > .topbar .user-profile {
-    width: 38px; max-width: 38px; min-height: 36px; padding: 2px; justify-content: center;
-  }
-  .onesay-app > .topbar .user-avatar { width: 30px; height: 30px; }
-  .onesay-app > .topbar .user-details,
-  .onesay-app > .topbar .user-profile > svg { display: none; }
-  .onesay-app > .topbar > .mobile-toggle { width: 34px; height: 34px; flex-basis: 34px; }
+
   .onesay-app > .topbar > .main-navigation.open {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    display: flex;
   }
-  .onesay-app > .topbar .nav-item { justify-content: flex-start; white-space: normal; text-align: left; }
+
+  .onesay-app > .topbar .nav-item {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+
+  .onesay-app > .topbar .user-profile {
+    max-width: min(220px, 28vw);
+  }
 }
-@media (max-width: 360px) {
-  .onesay-app > .topbar .brand-copy span { display: none; }
-  .onesay-app > .topbar .header-icon { width: 30px; height: 30px; }
+
+/* Pada layar tablet/HP, pertahankan tata letak yang lebih ringkas. */
+@media (max-width: 680px) {
+  .onesay-app > .topbar > .header-actions {
+    gap: 5px;
+  }
+
+  .onesay-app > .topbar > .mobile-toggle {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .onesay-app > .topbar > .main-navigation.open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
 }
