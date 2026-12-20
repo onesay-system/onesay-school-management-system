@@ -1897,3 +1897,164 @@
   .kurikulum-modal { width:calc(100% - 22px); max-height:calc(100dvh - 22px); overflow:auto; padding:18px; }
   .kurikulum-form-grid { grid-template-columns:1fr; }
 }
+
+
+/* ============================================================
+   ONESAY KURIKULUM — GTK REFERENCE ALIGNMENT
+   Emerald Light Premium / Aurora / Gold
+   ============================================================ */
+.kurikulum-page {
+  --kur-primary:#087b59;
+  --kur-primary-dark:#075344;
+  --kur-primary-light:#eaf6ef;
+  --kur-secondary:#668174;
+  --kur-success:#087b59;
+  --kur-success-bg:#edf8f0;
+  --kur-warning:#a87512;
+  --kur-warning-bg:#fff8e8;
+  --kur-danger:#b42318;
+  --kur-danger-bg:#fff1ef;
+  --kur-purple:#0f766e;
+  --kur-text:#123b30;
+  --kur-muted:#617b70;
+  --kur-border:#dcebe3;
+  --kur-surface:rgba(255,255,255,.94);
+  --kur-background:#f5faf7;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse 34% 28% at 5% 0%,rgba(39,198,139,.13),transparent 74%),
+    radial-gradient(ellipse 32% 30% at 96% 8%,rgba(102,225,177,.16),transparent 74%),
+    radial-gradient(ellipse 40% 34% at 52% 100%,rgba(229,197,111,.09),transparent 76%),
+    linear-gradient(145deg,#f5faf7 0%,#eff7f2 52%,#f8faf6 100%);
+}
+.kurikulum-page::before,.kurikulum-page::after {
+  border-radius:0;
+  filter:none;
+}
+.kurikulum-page::before {
+  width:auto;height:auto;inset:0;top:auto;right:auto;
+  background:
+    radial-gradient(ellipse 26% 18% at 18% 28%,rgba(48,204,147,.10),transparent 75%),
+    radial-gradient(ellipse 28% 20% at 83% 56%,rgba(119,226,183,.12),transparent 76%);
+  animation:kurikulumAuroraFloat 18s ease-in-out infinite alternate;
+}
+.kurikulum-page::after {
+  width:auto;height:auto;inset:0;left:auto;bottom:auto;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.38) 48%,transparent 76%);
+  animation:none;
+}
+.kurikulum-page > * { position:relative;z-index:1; }
+.kurikulum-heading-icon {
+  color:#fff;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(255,255,255,.32),transparent 43%),
+    linear-gradient(135deg,#075344 0%,#0b8b68 54%,#20bd8b 100%);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 12px 28px rgba(7,123,89,.20),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.kurikulum-eyebrow { color:#a07c2b; }
+.kurikulum-heading h1,.kurikulum-section-heading h2,
+.kurikulum-panel-heading h3 { color:#103d30; }
+.kurikulum-subtitle,.kurikulum-section-heading p { color:#617b70; }
+.kurikulum-back {
+  color:#527366;border-color:#d7e7dc;background:rgba(255,255,255,.86);
+  box-shadow:0 3px 12px rgba(18,59,48,.04);
+}
+.kurikulum-back:hover { color:#075344;border-color:#9acbb2;background:#edf8f1; }
+.kurikulum-active-banner {
+  border-color:rgba(201,154,39,.35);
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(201,154,39,.14),transparent 42%),
+    linear-gradient(110deg,#eaf6ef 0%,#f6fbf6 54%,#fffaf0 100%);
+  box-shadow:0 8px 24px rgba(18,59,48,.06),inset 0 1px 0 rgba(255,255,255,.8);
+}
+.kurikulum-active-icon { color:#fff;background:linear-gradient(145deg,#075344,#20ad7e); }
+.kurikulum-active-info strong { color:#174a37; }
+.kurikulum-tabs,.kurikulum-sidebar,.kurikulum-stat-card,.kurikulum-panel,
+.kurikulum-semester-card {
+  border-color:rgba(196,220,207,.86);
+  box-shadow:0 7px 22px rgba(20,67,49,.055),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.kurikulum-sidebar {
+  background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(243,250,245,.98));
+}
+.kurikulum-sidebar-label { color:#8a9d93; }
+.kurikulum-sidebar button { color:#50685d; }
+.kurikulum-sidebar button:hover { color:#087b59;background:#edf8f1; }
+.kurikulum-sidebar button.active {
+  color:#066a4b;border-color:#cce8d8;
+  background:linear-gradient(100deg,#e2f5e9,#f7fbf5);
+  box-shadow:inset 3px 0 #0c9b6b;
+}
+.kurikulum-menu-soon,.kurikulum-stage-label {
+  color:#92753b;background:linear-gradient(135deg,#fff4d5,#f6e6b8);
+}
+.kurikulum-button.primary {
+  color:#fff;border-color:#087b59;
+  background:linear-gradient(115deg,#075344,#087b59 58%,#20ad7e);
+  box-shadow:0 5px 13px rgba(8,123,89,.18);
+}
+.kurikulum-button.primary:hover:not(:disabled) {
+  background:linear-gradient(115deg,#064b3c,#087b59);
+  box-shadow:0 8px 18px rgba(8,123,89,.23);
+}
+.kurikulum-button.secondary {
+  color:#3c6654;border-color:#d7e7dc;background:rgba(255,255,255,.9);
+}
+.kurikulum-button.secondary:hover:not(:disabled) {
+  color:#075344;border-color:#9acbb2;background:#edf8f1;
+}
+.kurikulum-stat-card { background:radial-gradient(circle at 100% 0%,rgba(224,247,235,.52),transparent 48%),rgba(255,255,255,.95); }
+.kurikulum-stat-card > span { color:#668276; }
+.kurikulum-stat-card > strong { color:#103f30; }
+.kurikulum-stat-card .stat-icon.blue,.kurikulum-stat-card .stat-icon.green {
+  color:#087b59;background:linear-gradient(145deg,#e0f7eb,#c9efdc);
+}
+.kurikulum-stat-card .stat-icon.purple,.kurikulum-stat-card .stat-icon.orange {
+  color:#9a7620;background:linear-gradient(145deg,#fff5d8,#f8e9b8);
+}
+.kurikulum-panel { background:rgba(255,255,255,.95); }
+.kurikulum-alert.success { color:#08734e;background:linear-gradient(120deg,#effbf5,#e5f7ed);border-color:#b8e4d0; }
+.kurikulum-alert.error { color:#b42332;background:linear-gradient(120deg,#fff5f3,#ffefed);border-color:#f2caca; }
+.kurikulum-page input:focus,.kurikulum-page select:focus,
+.kurikulum-page textarea:focus,.kurikulum-page button:focus-visible {
+  outline:3px solid rgba(8,123,89,.20);outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .kurikulum-page::before,.kurikulum-page::after,.kurikulum-heading-icon::after {
+    animation:none !important;
+  }
+  .kurikulum-page * { scroll-behavior:auto !important;transition:none !important; }
+}
+
+
+/* ONESAY VISUAL REFINEMENT — aligned to GTK */
+.kurikulum-page{--os-ink:#123d30;--os-muted:#617f70;--os-green:#087b59;--os-mint:#20bd8b;--os-gold:#c99a27;position:relative;isolation:isolate;overflow:hidden;padding:clamp(17px,2.2vw,32px)!important;border:1px solid rgba(8,123,89,.12);border-radius:26px;background:radial-gradient(ellipse at 8% 4%,rgba(32,189,139,.20),transparent 32%),radial-gradient(ellipse at 94% 12%,rgba(201,154,39,.16),transparent 28%),radial-gradient(ellipse at 65% 100%,rgba(8,123,89,.10),transparent 35%),linear-gradient(135deg,#f5fcf7,#edf8f1 48%,#fffaf0)!important;color:var(--os-ink)!important}
+.kurikulum-page:before,.kurikulum-page:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(36px);opacity:.48;animation:kurikulumAuroraFloat 17s ease-in-out infinite alternate}
+.kurikulum-page:before{width:360px;height:280px;top:-120px;left:20%;background:radial-gradient(ellipse,rgba(32,189,139,.32),transparent 68%)}
+.kurikulum-page:after{width:390px;height:300px;right:-140px;bottom:8%;background:radial-gradient(ellipse,rgba(201,154,39,.23),transparent 68%);animation-delay:-8s}
+@keyframes kurikulumAuroraFloat{from{transform:translate3d(-12px,-8px,0) scale(.94)}to{transform:translate3d(18px,16px,0) scale(1.08)}}
+.kurikulum-page>*{position:relative;z-index:1}
+.kurikulum-header{padding:clamp(18px,2vw,28px)!important;margin-bottom:22px!important;border:1px solid rgba(8,123,89,.16)!important;border-left:5px solid #0b946b!important;border-radius:20px!important;background:linear-gradient(112deg,rgba(255,255,255,.98),rgba(232,248,238,.96) 62%,rgba(255,249,230,.96))!important;box-shadow:0 12px 30px rgba(19,89,61,.09),inset 0 1px rgba(255,255,255,.9)!important}
+.kurikulum-eyebrow{font-size:.72rem!important;font-weight:800!important;letter-spacing:.15em!important;text-transform:uppercase;color:#a17b24!important}
+.kurikulum-heading{font-size:clamp(1.45rem,2.2vw,2rem)!important;font-weight:850!important;letter-spacing:-.035em;color:#104b37!important;background:linear-gradient(100deg,#064b3c,#087b59 55%,#b18a2c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kurikulum-subtitle{font-size:.94rem!important;line-height:1.7!important;color:#688273!important;font-weight:450!important}
+.kurikulum-sidebar{border:1px solid rgba(8,123,89,.16)!important;border-radius:20px!important;background:linear-gradient(165deg,#075344 0%,#087b59 62%,#0d956b 100%)!important;box-shadow:0 12px 28px rgba(8,83,60,.18)!important;padding:17px!important}
+.kurikulum-sidebar-label{color:#c6ead6!important;font-size:.69rem!important;font-weight:800!important;letter-spacing:.14em!important}
+.kurikulum-sidebar button{border-radius:11px!important;font-weight:650!important;color:rgba(255,255,255,.82)!important;transition:all .2s ease!important}
+.kurikulum-sidebar button:hover,.kurikulum-sidebar button.active{color:#fff!important;background:linear-gradient(100deg,rgba(255,255,255,.19),rgba(201,154,39,.20))!important;box-shadow:inset 3px 0 #e5c36d!important}
+.kurikulum-panel,.kurikulum-stat-card,.kurikulum-active-banner,.kurikulum-content{border:1px solid rgba(8,123,89,.13)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,250,245,.94))!important;box-shadow:0 9px 24px rgba(20,83,57,.075),inset 0 1px rgba(255,255,255,.9)!important}
+.kurikulum-panel{padding:clamp(16px,2vw,25px)!important}
+.kurikulum-stat-card{padding:19px!important;position:relative;overflow:hidden}
+.kurikulum-stat-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#20bd8b,#c99a27)}
+.kurikulum-stat-card>span{font-size:.81rem!important;font-weight:700!important;color:#668276!important}
+.kurikulum-stat-card>strong{font-size:clamp(1.35rem,2vw,1.8rem)!important;font-weight:850!important;color:#104b37!important}
+.kurikulum-panel-heading,.kurikulum-section-heading{font-size:1.02rem!important;font-weight:800!important;color:#174b38!important}
+.kurikulum-field label{font-size:.82rem!important;font-weight:750!important;color:#426b56!important}
+.kurikulum-field input,.kurikulum-field select,.kurikulum-field textarea{min-height:43px!important;border:1px solid #cfe4d6!important;border-radius:11px!important;background:linear-gradient(180deg,#fff,#f7fcf8)!important;color:#244d3a!important;padding:10px 13px!important;font-size:.9rem!important}
+.kurikulum-button.primary{border:0!important;border-radius:12px!important;padding:11px 19px!important;font-weight:800!important;background:linear-gradient(110deg,#064b3c,#087b59 55%,#27b985)!important;box-shadow:0 7px 17px rgba(8,123,89,.22)!important}
+.kurikulum-button.secondary{border-radius:11px!important;font-weight:700!important}
+.kurikulum-active-banner{background:linear-gradient(110deg,#e8f7ed,#fff9e9)!important;padding:17px!important}
+@media(max-width:760px){.kurikulum-page{padding:12px!important;border-radius:17px}.kurikulum-header{padding:17px!important}.kurikulum-panel{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.kurikulum-page:before,.kurikulum-page:after{animation:none!important}}
+
