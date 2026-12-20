@@ -22,15 +22,73 @@ import {
   Boxes,
   CheckCircle2,
   AlertTriangle,
+  LayoutDashboard,
+  Tags,
+  ClipboardList,
+  MapPin,
+  ClipboardCheck,
+  PackagePlus,
+  ArrowLeftRight,
+  Handshake,
+  Trash2,
+  FileBarChart,
+  FileText,
+  Settings,
+  Menu,
+  ChevronRight,
 } from "lucide-react";
 import "./sarpras.css";
 
-const TABS = [
-  { id: "aset", label: "Inventaris Aset", icon: Package },
-  { id: "ruang", label: "Data Ruangan", icon: DoorOpen },
-  { id: "pemeliharaan", label: "Pemeliharaan", icon: Wrench },
-  { id: "arsip", label: "Arsip Aset", icon: Archive },
+const NAV_GROUPS = [
+  {
+    title: "MENU UTAMA",
+    items: [{ id: "dashboard", label: "Dashboard Sarpras", icon: LayoutDashboard }],
+  },
+  {
+    title: "DATA MASTER",
+    items: [
+      { id: "ruang", label: "Data Ruangan", icon: DoorOpen, view: "ruang" },
+      { id: "kategori", label: "Kategori Barang", icon: Tags },
+      { id: "barang", label: "Data Barang", icon: Package, view: "aset" },
+      { id: "arsip", label: "Arsip Aset", icon: Archive, view: "arsip" },
+    ],
+  },
+  {
+    title: "INVENTARISASI RUANGAN",
+    items: [
+      { id: "kebutuhan", label: "Kebutuhan Barang per Ruangan", icon: ClipboardList },
+      { id: "penempatan", label: "Penempatan Barang", icon: MapPin },
+      { id: "rekap-ruang", label: "Rekap Inventaris Ruangan", icon: Boxes },
+      { id: "pemeriksaan", label: "Pemeriksaan & Kondisi", icon: ClipboardCheck },
+    ],
+  },
+  {
+    title: "PENGELOLAAN BARANG",
+    items: [
+      { id: "pengadaan", label: "Barang Masuk & Pengadaan", icon: PackagePlus },
+      { id: "mutasi", label: "Mutasi Barang", icon: ArrowLeftRight },
+      { id: "peminjaman", label: "Peminjaman & Pengembalian", icon: Handshake },
+      { id: "pemeliharaan", label: "Pemeliharaan & Perbaikan", icon: Wrench, view: "pemeliharaan" },
+      { id: "penghapusan", label: "Penghapusan Barang", icon: Trash2 },
+    ],
+  },
+  {
+    title: "PELAPORAN",
+    items: [
+      { id: "laporan-inventaris", label: "Laporan Inventaris", icon: FileBarChart },
+      { id: "laporan-kebutuhan", label: "Laporan Kebutuhan", icon: ClipboardList },
+      { id: "laporan-kondisi", label: "Laporan Kondisi", icon: ClipboardCheck },
+      { id: "kib", label: "Kartu Inventaris Barang (KIB)", icon: FileText },
+      { id: "dokumen", label: "Dokumen & Bukti Aset", icon: Archive },
+    ],
+  },
+  {
+    title: "PENGATURAN",
+    items: [{ id: "pengaturan", label: "Pengaturan Inventaris", icon: Settings }],
+  },
 ];
+
+
 
 const EMPTY_ASSET = {
   modelPencatatan: "individual",
@@ -92,6 +150,8 @@ function Field({ label, children, required = false }) {
 
 function SarprasModule({ onBack }) {
   const [activeTab, setActiveTab] = useState("aset");
+  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [assets, setAssets] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [maintenance, setMaintenance] = useState([]);
@@ -326,20 +386,64 @@ function SarprasModule({ onBack }) {
   const groupCount = assets.filter((item) => item.modelPencatatan === "kelompok").length;
   const totalUnits = assets.reduce((sum, item) => sum + Number(item.jumlah || 0), 0);
 
-  const currentTitle = TABS.find((tab) => tab.id === activeTab)?.label || "Sarpras";
+  const allNavItems = NAV_GROUPS.flatMap((group) => group.items);
+  const activeNavItem = allNavItems.find((item) => item.id === activeMenu);
+  const currentTitle = activeNavItem?.label || "Dashboard Sarpras";
+
+  const handleNavigation = (item) => {
+    setActiveMenu(item.id);
+    setMobileSidebarOpen(false);
+    setSearch("");
+    resetForm();
+    setError("");
+    if (item.view) setActiveTab(item.view);
+  };
+
+  const showWorkspace = ["barang", "ruang", "pemeliharaan", "arsip"].includes(activeMenu);
 
   return (
-    <section className="sarpras-page">
+    <section className="sarpras-shell">
+      {mobileSidebarOpen && <button className="sarpras-sidebar-backdrop" aria-label="Tutup menu" onClick={() => setMobileSidebarOpen(false)} />}
+      <aside className={`sarpras-sidebar ${mobileSidebarOpen ? "is-open" : ""}`}>
+        <div className="sarpras-brand">
+          <div className="sarpras-brand-mark"><Building2 size={23} /></div>
+          <div><strong>ONESAY</strong><span>Manajemen SARPRAS</span></div>
+          <button className="sarpras-sidebar-close" aria-label="Tutup sidebar" onClick={() => setMobileSidebarOpen(false)}><X size={19} /></button>
+        </div>
+        <div className="sarpras-sidebar-scroll">
+          {NAV_GROUPS.map((group) => (
+            <div className="sarpras-nav-group" key={group.title}>
+              <p>{group.title}</p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button key={item.id} className={`sarpras-nav-item ${activeMenu === item.id ? "active" : ""}`} onClick={() => handleNavigation(item)}>
+                    <Icon size={17} /><span>{item.label}</span>
+                    {activeMenu === item.id && <i />}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <button className="sarpras-portal-back" onClick={onBack}><ArrowLeft size={17} /><span>Kembali ke Portal</span></button>
+        <div className="sarpras-sidebar-foot">ONESAY SCHOOL MANAGEMENT SYSTEM</div>
+      </aside>
+
+      <main className="sarpras-main">
+        <div className="sarpras-mobile-topbar">
+          <button onClick={() => setMobileSidebarOpen(true)} aria-label="Buka menu SARPRAS"><Menu size={21} /></button>
+          <div><strong>ONESAY SARPRAS</strong><span>{currentTitle}</span></div>
+          <div className="sarpras-mobile-mark"><Building2 size={19} /></div>
+        </div>
+        <section className="sarpras-page">
       <div className="sarpras-page-header">
-        <button className="sarpras-back" onClick={onBack}>
-          <ArrowLeft size={18} /> Kembali ke Portal
-        </button>
         <div className="sarpras-heading-row">
           <div className="sarpras-heading-icon"><Building2 size={27} /></div>
           <div>
-            <p className="sarpras-eyebrow">ONESAY SCHOOL MANAGEMENT SYSTEM</p>
-            <h1>Manajemen Sarana dan Prasarana</h1>
-            <p className="sarpras-subtitle">Pendataan aset, ruangan, dan pemeliharaan fasilitas sekolah.</p>
+            <p className="sarpras-eyebrow">ONESAY • PENGELOLAAN ASET SEKOLAH</p>
+            <h1>{currentTitle}</h1>
+            <p className="sarpras-subtitle">Pendataan barang, pemetaan kebutuhan ruangan, dan pelaporan sarana prasarana.</p>
           </div>
         </div>
       </div>
@@ -347,26 +451,38 @@ function SarprasModule({ onBack }) {
       {notice && <div className="sarpras-alert success"><CheckCircle2 size={17} />{notice}<button onClick={() => setNotice("")}><X size={16} /></button></div>}
       {error && <div className="sarpras-alert error"><AlertTriangle size={17} />{error}<button onClick={() => setError("")}><X size={16} /></button></div>}
 
-      <div className="sarpras-stat-grid">
-        <article className="sarpras-stat-card"><span>Total jenis aset</span><strong>{activeCount}</strong><small>Data inventaris aktif</small></article>
-        <article className="sarpras-stat-card"><span>Total unit barang</span><strong>{totalUnits}</strong><small>Akumulasi jumlah aset</small></article>
-        <article className="sarpras-stat-card"><span>Aset individual</span><strong>{individualCount}</strong><small>Dicatat per barang</small></article>
-        <article className="sarpras-stat-card"><span>Aset kelompok</span><strong>{groupCount}</strong><small>Dicatat berdasarkan jumlah</small></article>
-      </div>
-
-      <div className="sarpras-workspace">
-        <div className="sarpras-tabs" role="tablist" aria-label="Menu Sarpras">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            return <button key={tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => { setActiveTab(tab.id); setSearch(""); resetForm(); setError(""); }}>
-              <Icon size={17} />{tab.label}
-              {tab.id === "arsip" && (archivedAssets.length + archivedRooms.length + archivedMaintenance.length) > 0 && <span className="sarpras-tab-count">{archivedAssets.length + archivedRooms.length + archivedMaintenance.length}</span>}
-            </button>;
-          })}
+      {activeMenu === "dashboard" && (
+        <div className="sarpras-dashboard">
+          <div className="sarpras-stat-grid">
+            <article className="sarpras-stat-card"><span>Jenis barang terdaftar</span><strong>{loading ? "—" : activeCount}</strong><small>Master aset aktif</small></article>
+            <article className="sarpras-stat-card"><span>Total unit barang</span><strong>{loading ? "—" : totalUnits}</strong><small>Akumulasi jumlah tercatat</small></article>
+            <article className="sarpras-stat-card"><span>Ruangan terdaftar</span><strong>{loading ? "—" : rooms.length}</strong><small>Lokasi sekolah aktif</small></article>
+            <article className="sarpras-stat-card"><span>Catatan pemeliharaan</span><strong>{loading ? "—" : maintenance.length}</strong><small>Riwayat aktif</small></article>
+          </div>
+          <div className="sarpras-dashboard-grid">
+            <section className="sarpras-dashboard-panel">
+              <div className="sarpras-panel-title"><div><h2>Ringkasan inventaris</h2><p>Komposisi metode pencatatan barang.</p></div><Package size={21}/></div>
+              <div className="sarpras-breakdown">
+                <div><span>Aset individual</span><strong>{loading ? "—" : individualCount}</strong></div>
+                <div><span>Aset kelompok</span><strong>{loading ? "—" : groupCount}</strong></div>
+                <div><span>Barang diarsipkan</span><strong>{loading ? "—" : archivedAssets.length}</strong></div>
+              </div>
+            </section>
+            <section className="sarpras-dashboard-panel">
+              <div className="sarpras-panel-title"><div><h2>Akses cepat</h2><p>Menu utama pengelolaan sarpras.</p></div><Boxes size={21}/></div>
+              <button className="sarpras-quick-link" onClick={() => handleNavigation({ id: "barang", view: "aset" })}><Package size={17}/> Buka Data Barang <ChevronRight size={16}/></button>
+              <button className="sarpras-quick-link" onClick={() => handleNavigation({ id: "ruang", view: "ruang" })}><DoorOpen size={17}/> Buka Data Ruangan <ChevronRight size={16}/></button>
+              <button className="sarpras-quick-link" onClick={() => handleNavigation({ id: "kebutuhan" })}><ClipboardList size={17}/> Kebutuhan Barang per Ruangan <ChevronRight size={16}/></button>
+            </section>
+          </div>
+          <div className="sarpras-dashboard-note"><ClipboardCheck size={18}/><div><strong>Pemetaan kebutuhan ruangan sedang disiapkan</strong><p>Data kebutuhan, penempatan, dan kekurangan barang akan ditampilkan setelah struktur datanya diaktifkan. Dashboard ini hanya menampilkan data yang sudah tersimpan.</p></div></div>
         </div>
+      )}
+
+      {showWorkspace && <div className="sarpras-workspace">
 
         <div className="sarpras-toolbar">
-          <div><h2>{currentTitle}</h2><p>Data tersimpan pada Firestore sesuai sekolah pengguna.</p></div>
+          <div><h2>{activeMenu === "barang" ? "Data Barang" : activeMenu === "ruang" ? "Data Ruangan" : activeMenu === "pemeliharaan" ? "Pemeliharaan & Perbaikan" : "Arsip Aset"}</h2><p>Data tersimpan pada Firestore sesuai sekolah pengguna.</p></div>
           <div className="sarpras-toolbar-actions">
             {activeTab !== "arsip" && <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari data..." /></label>}
             <button className="sarpras-refresh" onClick={loadData} disabled={loading}><RefreshCw size={17} /> Muat ulang</button>
@@ -442,8 +558,22 @@ function SarprasModule({ onBack }) {
             {((activeTab === "aset" && filteredAssets.length === 0) || (activeTab === "ruang" && filteredRooms.length === 0) || (activeTab === "pemeliharaan" && filteredMaintenance.length === 0) || (activeTab === "arsip" && archivedAssets.length + archivedRooms.length + archivedMaintenance.length === 0)) && <div className="sarpras-empty"><Boxes size={28} /><strong>Belum ada data</strong><span>Tambahkan data pertama untuk mulai mengelola {currentTitle.toLowerCase()}.</span></div>}
           </div>
         )}
-      </div>
+      </div>}
+      {!showWorkspace && activeMenu !== "dashboard" && (
+        <section className="sarpras-placeholder">
+          <div className="sarpras-placeholder-icon"><ClipboardList size={29}/></div>
+          <span>TAHAP PENGEMBANGAN</span>
+          <h2>{currentTitle}</h2>
+          <p>Struktur menu sudah disiapkan. Fitur ini akan diaktifkan setelah skema data, relasi antarbarang dan ruangan, validasi, serta hak aksesnya selesai dirancang.</p>
+          <div className="sarpras-placeholder-actions">
+            <button className="sarpras-secondary" onClick={() => handleNavigation({ id: "barang", view: "aset" })}><Package size={16}/> Buka Data Barang</button>
+            <button className="sarpras-primary" onClick={() => handleNavigation({ id: "ruang", view: "ruang" })}><DoorOpen size={16}/> Buka Data Ruangan</button>
+          </div>
+        </section>
+      )}
       <p className="sarpras-footnote">Data Sarpras dipisahkan berdasarkan identitas sekolah. Pengarsipan tidak menghapus data secara permanen.</p>
+        </section>
+      </main>
     </section>
   );
 }
