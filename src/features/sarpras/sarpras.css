@@ -543,3 +543,246 @@
 @media (prefers-reduced-motion:reduce) {
   .sarpras-sidebar, .sarpras-nav-item, .sarpras-quick-link { transition:none !important; }
 }
+
+
+/* =========================================================
+   ONESAY SARPRAS — GTK REFERENCE ALIGNMENT
+   Emerald Light Premium / Aurora / Gold
+   Override visual only; layout and component behavior retained.
+========================================================= */
+.sarpras-page {
+  --sarpras-emerald: #087b59;
+  --sarpras-emerald-deep: #075344;
+  --sarpras-mint: #20bd8b;
+  --sarpras-gold: #c99a27;
+  --sarpras-ink: #123b30;
+  --sarpras-muted: #617b70;
+  --sarpras-line: #dcebe3;
+  isolation: isolate;
+  color: var(--sarpras-ink);
+  background:
+    radial-gradient(ellipse 34% 28% at 5% 0%, rgba(39,198,139,.13), transparent 74%),
+    radial-gradient(ellipse 32% 30% at 96% 8%, rgba(102,225,177,.16), transparent 74%),
+    radial-gradient(ellipse 40% 34% at 52% 100%, rgba(229,197,111,.09), transparent 76%),
+    linear-gradient(145deg,#f5faf7 0%,#eff7f2 52%,#f8faf6 100%);
+}
+.sarpras-page::before,
+.sarpras-page::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:inherit;
+}
+.sarpras-page::before {
+  opacity:.72;
+  background:
+    radial-gradient(ellipse 26% 18% at 18% 28%,rgba(48,204,147,.10),transparent 75%),
+    radial-gradient(ellipse 28% 20% at 83% 56%,rgba(119,226,183,.12),transparent 76%);
+  animation:sarprasAuroraDrift 18s ease-in-out infinite alternate;
+}
+.sarpras-page::after {
+  opacity:.42;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.38) 48%,transparent 76%);
+}
+@keyframes sarprasAuroraDrift {
+  from { transform:translate3d(-1.2%,-.5%,0) scale(1); }
+  to { transform:translate3d(1.2%,1%,0) scale(1.035); }
+}
+.sarpras-page-header,.sarpras-stat-grid,.sarpras-workspace,
+.sarpras-dashboard,.sarpras-footnote,.sarpras-alert,.sarpras-placeholder {
+  position:relative;
+  z-index:1;
+}
+.sarpras-heading-icon,.sarpras-mobile-mark {
+  color:#fff;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(255,255,255,.32),transparent 43%),
+    linear-gradient(135deg,#075344 0%,#0b8b68 54%,#20bd8b 100%);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 12px 28px rgba(7,123,89,.20),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.sarpras-eyebrow { color:#638477; }
+.sarpras-heading-row h1,.sarpras-toolbar h2,.sarpras-panel-title h2 {
+  color:#103d30;
+}
+.sarpras-subtitle,.sarpras-toolbar p { color:#617b70; }
+.sarpras-back { color:#527366; }
+.sarpras-back:hover { color:#087b59; }
+.sarpras-stat-card,.sarpras-dashboard-panel,.sarpras-workspace,
+.sarpras-form,.sarpras-placeholder {
+  border-color:rgba(196,220,207,.86);
+  background:
+    radial-gradient(circle at 100% 0%,rgba(224,247,235,.52),transparent 48%),
+    rgba(255,255,255,.95);
+  box-shadow:0 7px 22px rgba(20,67,49,.055),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.sarpras-stat-card span,.sarpras-stat-card small,
+.sarpras-breakdown span { color:#668276; }
+.sarpras-stat-card strong,.sarpras-breakdown strong { color:#103f30; }
+.sarpras-tabs {
+  border-bottom-color:#e2eee6;
+  background:linear-gradient(180deg,rgba(248,252,249,.96),rgba(242,249,244,.92));
+}
+.sarpras-tabs button { color:#607d6e; }
+.sarpras-tabs button:hover { color:#087b59; background:#eef8f1; }
+.sarpras-tabs button.active {
+  color:#075c43;
+  background:linear-gradient(120deg,#e4f6eb,#d9f1e4);
+  box-shadow:inset 0 0 0 1px rgba(8,123,89,.08);
+}
+.sarpras-tab-count {
+  color:#8b681b;
+  background:linear-gradient(135deg,#fff4d5,#f6e6b8);
+}
+.sarpras-primary {
+  color:#fff;
+  border-color:#087b59;
+  background:linear-gradient(115deg,#075344,#087b59 58%,#20ad7e);
+  box-shadow:0 5px 13px rgba(8,123,89,.18);
+}
+.sarpras-primary:hover:not(:disabled) {
+  background:linear-gradient(115deg,#064b3c,#087b59);
+  box-shadow:0 8px 18px rgba(8,123,89,.23);
+}
+.sarpras-refresh,.sarpras-secondary {
+  border-color:#d7e7dc;
+  color:#3c6654;
+  background:rgba(255,255,255,.9);
+}
+.sarpras-refresh:hover,.sarpras-secondary:hover {
+  border-color:#9acbb2;
+  color:#075344;
+  background:#edf8f1;
+}
+.sarpras-search,.sarpras-field input,.sarpras-field select,.sarpras-field textarea {
+  border-color:#d8e8de;
+  color:#315b48;
+  background:#fbfefc;
+}
+.sarpras-search:focus-within,.sarpras-field input:focus,
+.sarpras-field select:focus,.sarpras-field textarea:focus {
+  border-color:#0f9a72;
+  box-shadow:0 0 0 3px rgba(15,154,114,.13);
+}
+.sarpras-table th { color:#668276; background:#f3f8f4; }
+.sarpras-table td { color:#526f60; border-bottom-color:#e8f0ea; }
+.sarpras-table td strong { color:#244c39; }
+.sarpras-row-actions button:hover { color:#087b59; border-color:#9dd8c0; background:#f1faf4; }
+.sarpras-dashboard-note {
+  border-color:rgba(201,154,39,.35);
+  color:#876b2b;
+  background:linear-gradient(115deg,#fff9e9,#fffdf5);
+}
+.sarpras-dashboard-note strong { color:#76591d; }
+.sarpras-dashboard-note p { color:#8d7746; }
+.sarpras-placeholder-icon {
+  color:#087b59;
+  background:linear-gradient(145deg,#e2f5e9,#fff8e7);
+}
+.sarpras-placeholder > span { color:#a07c2b; }
+.sarpras-placeholder h2 { color:#174a37; }
+.sarpras-placeholder p,.sarpras-footnote { color:#718b7e; }
+.sarpras-page button:focus-visible,
+.sarpras-page input:focus-visible,
+.sarpras-page select:focus-visible,
+.sarpras-page textarea:focus-visible {
+  outline:3px solid rgba(8,123,89,.22);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .sarpras-page::before { animation:none !important; }
+  .sarpras-page * { scroll-behavior:auto !important; transition:none !important; }
+}
+
+
+/* ONESAY VISUAL REFINEMENT — aligned to GTK */
+.sarpras-page{--os-ink:#123d30;--os-muted:#617f70;--os-green:#087b59;--os-mint:#20bd8b;--os-gold:#c99a27;position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,2.4vw,34px)!important;border:1px solid rgba(8,123,89,.12);border-radius:26px;background:radial-gradient(ellipse at 8% 5%,rgba(32,189,139,.20),transparent 32%),radial-gradient(ellipse at 95% 12%,rgba(201,154,39,.16),transparent 28%),radial-gradient(ellipse at 70% 100%,rgba(8,123,89,.10),transparent 35%),linear-gradient(135deg,#f5fcf7 0%,#edf8f1 48%,#fffaf0 100%);color:var(--os-ink)}
+.sarpras-page:before,.sarpras-page:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(34px);opacity:.48;animation:sarprasAuroraFloat 16s ease-in-out infinite alternate}
+.sarpras-page:before{width:340px;height:260px;top:-110px;left:18%;background:radial-gradient(ellipse,rgba(32,189,139,.32),transparent 68%)}
+.sarpras-page:after{width:380px;height:280px;right:-130px;bottom:8%;background:radial-gradient(ellipse,rgba(201,154,39,.23),transparent 68%);animation-delay:-7s}
+@keyframes sarprasAuroraFloat{from{transform:translate3d(-12px,-8px,0) scale(.94)}to{transform:translate3d(18px,16px,0) scale(1.08)}}
+.sarpras-page>*{position:relative;z-index:1}
+.sarpras-page-header{padding:clamp(18px,2vw,28px)!important;margin-bottom:22px!important;border:1px solid rgba(8,123,89,.16)!important;border-left:5px solid #0b946b!important;border-radius:20px!important;background:linear-gradient(112deg,rgba(255,255,255,.98),rgba(232,248,238,.96) 62%,rgba(255,249,230,.96))!important;box-shadow:0 12px 30px rgba(19,89,61,.09),inset 0 1px rgba(255,255,255,.9)!important}
+.sarpras-eyebrow{font-size:.72rem!important;font-weight:800!important;letter-spacing:.15em!important;text-transform:uppercase;color:#a17b24!important}
+.sarpras-page-header h1,.sarpras-page-header h2{font-size:clamp(1.45rem,2.2vw,2rem)!important;font-weight:850!important;letter-spacing:-.035em;color:#104b37!important;background:linear-gradient(100deg,#064b3c,#087b59 55%,#b18a2c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sarpras-subtitle{font-size:.94rem!important;line-height:1.7!important;color:#688273!important;font-weight:450!important}
+.sarpras-stat-card,.sarpras-form,.sarpras-table-wrap,.sarpras-tabs,.sarpras-workspace{border:1px solid rgba(8,123,89,.13)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,250,245,.94))!important;box-shadow:0 9px 24px rgba(20,83,57,.075),inset 0 1px rgba(255,255,255,.9)!important}
+.sarpras-stat-card{padding:20px!important;position:relative;overflow:hidden}
+.sarpras-stat-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#20bd8b,#c99a27);border-radius:8px}
+.sarpras-stat-card strong{font-size:clamp(1.35rem,2vw,1.8rem)!important;font-weight:850!important;color:#104b37!important}
+.sarpras-stat-card span{color:#668276!important;font-size:.82rem!important;font-weight:650!important}
+.sarpras-tabs{padding:7px!important;gap:7px!important}
+.sarpras-tabs button{border-radius:12px!important;padding:11px 16px!important;font-weight:700!important;color:#547665!important;transition:all .22s ease!important}
+.sarpras-tabs button.active,.sarpras-tabs button[aria-selected="true"]{color:#fff!important;background:linear-gradient(115deg,#075344,#087b59 58%,#20ad7e)!important;box-shadow:0 6px 15px rgba(8,123,89,.22)!important}
+.sarpras-form,.sarpras-table-wrap,.sarpras-workspace{padding:clamp(16px,2vw,25px)!important}
+.sarpras-form-heading,.sarpras-heading-row{color:#174b38!important;font-size:1.05rem!important;font-weight:800!important}
+.sarpras-field label{font-size:.82rem!important;font-weight:750!important;color:#426b56!important;margin-bottom:7px!important}
+.sarpras-field input,.sarpras-field select,.sarpras-field textarea,.sarpras-search{min-height:43px!important;border:1px solid #cfe4d6!important;border-radius:11px!important;background:linear-gradient(180deg,#fff,#f7fcf8)!important;color:#244d3a!important;padding:10px 13px!important;font-size:.9rem!important}
+.sarpras-primary{border:0!important;border-radius:12px!important;padding:11px 19px!important;font-weight:800!important;letter-spacing:.01em;background:linear-gradient(110deg,#064b3c,#087b59 55%,#27b985)!important;box-shadow:0 7px 17px rgba(8,123,89,.22)!important}
+.sarpras-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.sarpras-secondary,.sarpras-refresh{border-radius:11px!important;font-weight:700!important;padding:10px 15px!important}
+.sarpras-table th{font-size:.75rem!important;letter-spacing:.07em!important;text-transform:uppercase;font-weight:800!important;color:#47745e!important;background:linear-gradient(100deg,#e8f5ec,#f8f4e7)!important}
+.sarpras-table td{font-size:.87rem!important;color:#496957!important;padding:13px 12px!important}
+@media(max-width:700px){.sarpras-page{padding:12px!important;border-radius:17px}.sarpras-page-header{padding:17px!important}.sarpras-stat-card,.sarpras-form,.sarpras-table-wrap,.sarpras-workspace{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.sarpras-page:before,.sarpras-page:after{animation:none!important}}
+
+/* =========================================
+   ONESAY — SARPRAS HEADER TEXT CONTRAST FIX
+   ========================================= */
+
+/* Tulisan identitas ONESAY */
+.sarpras-eyebrow {
+  color: #98701b !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+  letter-spacing: 1.6px;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #98701b !important;
+}
+
+/* Judul utama Dashboard Sarpras */
+.sarpras-heading-row h1 {
+  color: #075344 !important;
+  font-size: clamp(25px, 3vw, 34px) !important;
+  font-weight: 850 !important;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #075344 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Deskripsi di bawah judul */
+.sarpras-subtitle {
+  color: #405f51 !important;
+  font-size: 14px !important;
+  font-weight: 550 !important;
+  line-height: 1.6;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #405f51 !important;
+}
+
+/* Pastikan teks tidak ikut transparan */
+.sarpras-page-header,
+.sarpras-heading-row,
+.sarpras-heading-row > div {
+  opacity: 1;
+}
+
+/* Tampilan pada layar ponsel */
+@media (max-width: 560px) {
+  .sarpras-eyebrow {
+    font-size: 9px !important;
+    letter-spacing: 1px;
+  }
+
+  .sarpras-heading-row h1 {
+    font-size: 23px !important;
+  }
+
+  .sarpras-subtitle {
+    font-size: 12px !important;
+  }
+}
