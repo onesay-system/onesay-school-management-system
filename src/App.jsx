@@ -2,6 +2,7 @@ import PortalInduk from "./features/portal-induk/PortalInduk";
 import GtkModule from "./features/gtk/GtkModule";
 import SarprasModule from "./features/sarpras/SarprasModule";
 import KurikulumModule from "./features/kurikulum/KurikulumModule";
+import PesertaDidikModule from "./features/peserta-didik/PesertaDidikModule";
 import AdminAccountsPage from "./features/adminAccounts/AdminAccountsPage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
@@ -451,6 +452,8 @@ function App() {
           <SarprasModule onBack={() => setActiveMenu("portal")} />
         ) : activeMenu === "kurikulum" ? (
           <KurikulumModule onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "peserta-didik" ? (
+          <PesertaDidikModule onBack={() => setActiveMenu("portal")} />
         ) : (
           <>
             {notice && (
