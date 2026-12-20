@@ -645,8 +645,9 @@ interface AcademicYearInput {
 }
 
 function validateAcademicYear(data: AcademicYearInput): void {
-  if (!/^\d{4}\/\d{4}$/.test(data.tahunPelajaran)) {
-    throw new Error("Format tahun pelajaran harus YYYY/YYYY.");
+  const yearMatch = /^(\d{4})\/(\d{4})$/.exec(data.tahunPelajaran || "");
+  if (!yearMatch || Number(yearMatch[2]) !== Number(yearMatch[1]) + 1) {
+    throw new Error("Format tahun pelajaran harus berurutan, misalnya 2027/2028.");
   }
 
   const dates = [
@@ -677,7 +678,11 @@ function validateAcademicYear(data: AcademicYearInput): void {
   }
 
   if (
+    data.tanggalMulai.slice(0, 4) !== yearMatch[1] ||
+    data.tanggalSelesai.slice(0, 4) !== yearMatch[2] ||
     data.semesterGanjilMulai < data.tanggalMulai ||
+    data.semesterGanjilSelesai > data.tanggalSelesai ||
+    data.semesterGenapMulai < data.tanggalMulai ||
     data.semesterGenapSelesai > data.tanggalSelesai ||
     data.semesterGanjilSelesai >= data.semesterGenapMulai
   ) {
@@ -909,8 +914,18 @@ export async function switchAcademicYear(
       throw new Error("Tahun pelajaran sebelumnya tidak valid.");
     }
 
-    if (oldYear.tahunPelajaran === data.tahunPelajaran) {
-      throw new Error("Tahun pelajaran baru harus berbeda.");
+    const oldYearMatch = /^(\d{4})\/(\d{4})$/.exec(oldYear.tahunPelajaran || "");
+    const newYearMatch = /^(\d{4})\/(\d{4})$/.exec(data.tahunPelajaran || "");
+
+    if (!oldYearMatch || !newYearMatch) {
+      throw new Error("Format tahun pelajaran sebelumnya atau tahun baru tidak valid.");
+    }
+
+    if (
+      Number(newYearMatch[1]) !== Number(oldYearMatch[1]) + 1 ||
+      Number(newYearMatch[2]) !== Number(oldYearMatch[2]) + 1
+    ) {
+      throw new Error("Tahun pelajaran baru harus berurutan satu tahun setelah tahun aktif.");
     }
 
     transaction.update(oldYearRef, {

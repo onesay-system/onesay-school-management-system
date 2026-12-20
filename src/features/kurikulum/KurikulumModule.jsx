@@ -22,19 +22,12 @@ import {
 } from "lucide-react";
 
 import {
-  collection,
-  doc,
-  serverTimestamp,
-  updateDoc,
-  writeBatch,
-} from "firebase/firestore";
-
-import { auth, db } from "../../config/firebase";
-
-import {
   getCurrentSchoolId,
-  getRecord,
-  getRecords,
+  getAcademicYears,
+  getActiveAcademicYear,
+  createInitialAcademicYear,
+  switchAcademicYear,
+  updateActiveSemester,
 } from "../../services/firestoreService";
 
 import "./kurikulum.css";
@@ -90,6 +83,17 @@ function getDefaultForm(activeYear) {
     genapMulai: `${endYear}-01-01`,
     genapSelesai: `${endYear}-06-30`,
   };
+}
+
+function getKurikulumErrorMessage(error, fallback) {
+  const message = String(error?.message || "");
+
+  // Jangan tampilkan pesan teknis Firebase secara langsung kepada pengguna.
+  if (/missing or insufficient permissions|permission-denied/i.test(message)) {
+    return "Data Kurikulum belum dapat diakses. Periksa hak akses akun dan aturan keamanan Firestore.";
+  }
+
+  return message || fallback;
 }
 
 function formatDate(value) {
@@ -155,9 +159,13 @@ function validateYearForm(form, activeYear) {
 
   if (
     form.tanggalMulai.slice(0, 4) !== String(parts.start) ||
-    form.tanggalSelesai.slice(0, 4) !== String(parts.end)
+    form.tanggalSelesai.slice(0, 4) !== String(parts.end) ||
+    form.ganjilMulai < form.tanggalMulai ||
+    form.ganjilSelesai > form.tanggalSelesai ||
+    form.genapMulai < form.tanggalMulai ||
+    form.genapSelesai > form.tanggalSelesai
   ) {
-    return "Tanggal mulai dan selesai harus sesuai dengan tahun pelajaran.";
+    return "Seluruh tanggal semester harus berada di dalam rentang tahun pelajaran.";
   }
 
   return null;
@@ -262,57 +270,27 @@ export default function KurikulumModule({ onBack }) {
     setError("");
 
     try {
-      const currentSchoolId = await getCurrentSchoolId();
-
-      const [yearRecords, configRecord] = await Promise.all([
-        getRecords(YEAR_COLLECTION),
-        getRecord(CONFIG_COLLECTION, currentSchoolId),
+      const [currentSchoolId, yearRecords, currentYear] = await Promise.all([
+        getCurrentSchoolId(),
+        getAcademicYears(),
+        getActiveAcademicYear(),
       ]);
 
-      const activeRecords = yearRecords.filter(
-        (year) => year.status === "aktif"
-      );
-
+      const activeRecords = yearRecords.filter((year) => year.status === "aktif");
       if (activeRecords.length > 1) {
-        throw new Error(
-          "Ditemukan lebih dari satu tahun pelajaran aktif. Periksa konsistensi data Firestore."
-        );
+        throw new Error("Ditemukan lebih dari satu tahun pelajaran aktif. Periksa konsistensi data Firestore.");
       }
-
-      if (configRecord) {
-        const configuredYear = yearRecords.find(
-          (year) =>
-            year.id === configRecord.tahunPelajaranAktifId &&
-            year.status === "aktif"
-        );
-
-        if (!configuredYear) {
-          throw new Error(
-            "Konfigurasi tahun aktif tidak cocok dengan data tahun pelajaran."
-          );
-        }
-      } else if (activeRecords.length > 0) {
-        throw new Error(
-          "Tahun aktif ditemukan, tetapi dokumen konfigurasi tidak tersedia."
-        );
+      if ((currentYear?.id || null) !== (activeRecords[0]?.id || null)) {
+        throw new Error("Konfigurasi tahun aktif tidak cocok dengan data riwayat tahun pelajaran.");
       }
 
       setSchoolId(currentSchoolId);
       setYears(yearRecords);
-      setConfig(configRecord);
-      setSelectedSemester(
-        configRecord
-          ? yearRecords.find(
-              (year) =>
-                year.id === configRecord.tahunPelajaranAktifId
-            )?.semesterAktif || ""
-          : ""
-      );
+      setConfig(currentYear ? { tahunPelajaranAktifId: currentYear.id } : null);
+      setSelectedSemester(currentYear?.semesterAktif || "");
     } catch (err) {
       console.error("[ONESAY KURIKULUM]", err);
-      setError(
-        err.message || "Gagal mengambil data Kurikulum."
-      );
+      setError(getKurikulumErrorMessage(err, "Gagal mengambil data Kurikulum."));
     } finally {
       setIsLoading(false);
     }
@@ -372,178 +350,61 @@ export default function KurikulumModule({ onBack }) {
   const handleConfirmYear = async () => {
     if (!pendingYear || !schoolId) return;
 
-    const user = auth.currentUser;
-
-    if (!user) {
-      setError("Sesi login tidak ditemukan. Silakan login kembali.");
-      return;
-    }
-
     setIsSaving(true);
     setError("");
 
     try {
-      const configRef = doc(
-        db,
-        CONFIG_COLLECTION,
-        schoolId
-      );
-
-      const newYearRef = doc(
-        collection(db, YEAR_COLLECTION)
-      );
-
-      const now = serverTimestamp();
-
-      const yearData = {
-        schoolId,
+      const payload = {
         tahunPelajaran: pendingYear.tahunPelajaran,
         tanggalMulai: pendingYear.tanggalMulai,
         tanggalSelesai: pendingYear.tanggalSelesai,
-        status: "aktif",
+        semesterGanjilMulai: pendingYear.ganjilMulai,
+        semesterGanjilSelesai: pendingYear.ganjilSelesai,
+        semesterGenapMulai: pendingYear.genapMulai,
+        semesterGenapSelesai: pendingYear.genapSelesai,
         semesterAktif: "ganjil",
-
-        semester: [
-          {
-            kode: "ganjil",
-            nama: "Semester Ganjil",
-            tanggalMulai: pendingYear.ganjilMulai,
-            tanggalSelesai: pendingYear.ganjilSelesai,
-          },
-          {
-            kode: "genap",
-            nama: "Semester Genap",
-            tanggalMulai: pendingYear.genapMulai,
-            tanggalSelesai: pendingYear.genapSelesai,
-          },
-        ],
-
-        isDeleted: false,
-        createdBy: user.uid,
-        updatedBy: user.uid,
-        createdAt: now,
-        updatedAt: now,
       };
 
-      const batch = writeBatch(db);
-
       if (activeYear) {
-        if (
-          !config ||
-          config.tahunPelajaranAktifId !== activeYear.id
-        ) {
-          throw new Error(
-            "Konfigurasi tahun aktif berubah. Muat ulang data sebelum melanjutkan."
-          );
+        if (!config || config.tahunPelajaranAktifId !== activeYear.id) {
+          throw new Error("Konfigurasi tahun aktif berubah. Muat ulang data sebelum melanjutkan.");
         }
-
-        const oldYearRef = doc(
-          db,
-          YEAR_COLLECTION,
-          activeYear.id
-        );
-
-        // 1. Arsipkan tahun sebelumnya.
-        batch.update(oldYearRef, {
-          status: "arsip",
-          updatedBy: user.uid,
-          updatedAt: now,
-        });
-
-        // 2. Buat tahun baru sebagai tahun aktif.
-        batch.set(newYearRef, yearData);
-
-        // 3. Pindahkan konfigurasi sekolah.
-        batch.update(configRef, {
-          tahunPelajaranAktifId: newYearRef.id,
-          updatedBy: user.uid,
-          updatedAt: now,
-        });
+        await switchAcademicYear(payload);
       } else {
         if (config) {
-          throw new Error(
-            "Dokumen konfigurasi sudah tersedia, tetapi tidak ditemukan tahun aktif. Periksa data terlebih dahulu."
-          );
+          throw new Error("Konfigurasi tersedia tetapi tahun aktif tidak ditemukan. Periksa data Firestore terlebih dahulu.");
         }
-
-        // Tahun pertama dan konfigurasi dibuat bersama.
-        batch.set(newYearRef, yearData);
-
-        batch.set(configRef, {
-          schoolId,
-          tahunPelajaranAktifId: newYearRef.id,
-          updatedBy: user.uid,
-          updatedAt: now,
-        });
+        await createInitialAcademicYear(payload);
       }
-
-      await batch.commit();
 
       setShowConfirmModal(false);
       setShowYearModal(false);
       setPendingYear(null);
-
-      setNotice(
-        activeYear
-          ? "Pergantian tahun pelajaran berhasil dilakukan."
-          : "Tahun pelajaran pertama berhasil dibuat."
-      );
-
+      setNotice(activeYear ? "Pergantian tahun pelajaran berhasil dilakukan." : "Tahun pelajaran pertama berhasil dibuat.");
       await loadData();
     } catch (err) {
       console.error("[ONESAY KURIKULUM SAVE]", err);
-
-      setError(
-        err.message ||
-          "Gagal menyimpan tahun pelajaran. Periksa koneksi dan Security Rules."
-      );
+      setError(getKurikulumErrorMessage(err, "Gagal menyimpan tahun pelajaran. Periksa koneksi dan hak akses."));
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleSemesterChange = async (semester) => {
-    if (!activeYear || !config) return;
-
-    if (semester === activeYear.semesterAktif) return;
-
-    const user = auth.currentUser;
-
-    if (!user) {
-      setError("Sesi login tidak ditemukan.");
-      return;
-    }
+    if (!activeYear || !config || semester === activeYear.semesterAktif) return;
 
     setIsSaving(true);
     setError("");
     setNotice("");
 
     try {
-      const yearRef = doc(
-        db,
-        YEAR_COLLECTION,
-        activeYear.id
-      );
-
-      await updateDoc(yearRef, {
-        semesterAktif: semester,
-        updatedBy: user.uid,
-        updatedAt: serverTimestamp(),
-      });
-
+      await updateActiveSemester(semester);
       setSelectedSemester(semester);
-
-      setNotice(
-        `Semester ${semester === "ganjil" ? "Ganjil" : "Genap"} berhasil diaktifkan.`
-      );
-
+      setNotice(`Semester ${semester === "ganjil" ? "Ganjil" : "Genap"} berhasil diaktifkan.`);
       await loadData();
     } catch (err) {
       console.error("[ONESAY SEMESTER]", err);
-
-      setError(
-        err.message || "Gagal mengubah semester aktif."
-      );
+      setError(getKurikulumErrorMessage(err, "Gagal mengubah semester aktif."));
     } finally {
       setIsSaving(false);
     }
@@ -654,34 +515,22 @@ export default function KurikulumModule({ onBack }) {
         </div>
       </section>
 
-      <nav className="kurikulum-tabs">
-        <button
-          type="button"
-          className={activeTab === "ringkasan" ? "active" : ""}
-          onClick={() => setActiveTab("ringkasan")}
-        >
-          <BookOpen size={17} />
-          Ringkasan
-        </button>
-
-        <button
-          type="button"
-          className={activeTab === "riwayat" ? "active" : ""}
-          onClick={() => setActiveTab("riwayat")}
-        >
-          <History size={17} />
-          Riwayat Tahun
-        </button>
-
-        <button
-          type="button"
-          className={activeTab === "arsip" ? "active" : ""}
-          onClick={() => setActiveTab("arsip")}
-        >
-          <Archive size={17} />
-          Arsip
-        </button>
-      </nav>
+      <div className="kurikulum-workspace">
+        <aside className="kurikulum-sidebar" aria-label="Navigasi Kurikulum">
+          <div className="kurikulum-sidebar-label">MENU UTAMA</div>
+          <button type="button" className={activeTab === "ringkasan" ? "active" : ""} onClick={() => setActiveTab("ringkasan")}><BookOpen size={18} /> Ringkasan</button>
+          <div className="kurikulum-sidebar-label">TAHUN PELAJARAN</div>
+          <button type="button" className={activeTab === "riwayat" ? "active" : ""} onClick={() => setActiveTab("riwayat")}><History size={18} /> Riwayat Tahun</button>
+          <button type="button" className={activeTab === "arsip" ? "active" : ""} onClick={() => setActiveTab("arsip")}><Archive size={18} /> Arsip</button>
+          <div className="kurikulum-sidebar-label">PERANGKAT KURIKULUM</div>
+          <button type="button" className={activeTab === "cp-tp-atp" ? "active" : ""} onClick={() => setActiveTab("cp-tp-atp")}><BookOpen size={18} /> CP, TP & ATP <span className="kurikulum-menu-soon">Tahap 2</span></button>
+          <button type="button" className={activeTab === "modul-ajar" ? "active" : ""} onClick={() => setActiveTab("modul-ajar")}><GraduationCap size={18} /> Modul Ajar <span className="kurikulum-menu-soon">Tahap 2</span></button>
+          <button type="button" className={activeTab === "jadwal" ? "active" : ""} onClick={() => setActiveTab("jadwal")}><CalendarDays size={18} /> Jadwal Pelajaran <span className="kurikulum-menu-soon">Tahap 2</span></button>
+          <button type="button" className={activeTab === "penilaian" ? "active" : ""} onClick={() => setActiveTab("penilaian")}><CheckCircle2 size={18} /> Penilaian <span className="kurikulum-menu-soon">Tahap 2</span></button>
+          <button type="button" className={activeTab === "laporan" ? "active" : ""} onClick={() => setActiveTab("laporan")}><CalendarRange size={18} /> Laporan <span className="kurikulum-menu-soon">Tahap 2</span></button>
+          <div className="kurikulum-sidebar-foot"><ShieldCheck size={16} /> Data terisolasi per sekolah</div>
+        </aside>
+        <div className="kurikulum-main-content">
 
       {activeTab === "ringkasan" && (
         <section className="kurikulum-content">
@@ -1014,6 +863,18 @@ export default function KurikulumModule({ onBack }) {
         <span>ONESAY • Modul Kurikulum</span>
         <span>School ID: {schoolId || "-"}</span>
       </footer>
+        {!["ringkasan", "riwayat", "arsip"].includes(activeTab) && (
+          <section className="kurikulum-content kurikulum-placeholder-panel">
+            <div className="kurikulum-panel">
+              <div className="kurikulum-placeholder-icon"><GraduationCap size={30} /></div>
+              <h2>{({ "cp-tp-atp": "Capaian Pembelajaran, Tujuan Pembelajaran & ATP", "modul-ajar": "Modul Ajar", jadwal: "Jadwal Pelajaran", penilaian: "Penilaian", laporan: "Laporan Kurikulum" })[activeTab]}</h2>
+              <p>Bagian ini disiapkan untuk tahap pengembangan berikutnya. Struktur navigasi sudah tersedia, tetapi belum terhubung ke data agar tidak menimbulkan fitur semu.</p>
+              <span className="kurikulum-stage-label">DIRANCANG UNTUK TAHAP 2</span>
+            </div>
+          </section>
+        )}
+        </div>
+      </div>
 
       {showYearModal && (
         <div className="kurikulum-modal-overlay">

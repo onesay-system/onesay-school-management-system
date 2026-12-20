@@ -1819,3 +1819,81 @@
     transition: none !important;
   }
 }
+
+/* ============================================================
+   ONESAY KURIKULUM — EMERALD LIGHT PREMIUM SIDEBAR
+   ============================================================ */
+.kurikulum-page {
+  --kur-primary: #087f5b;
+  --kur-primary-dark: #056247;
+  --kur-primary-light: #e8f7f0;
+  --kur-success: #087f5b;
+  --kur-text: #17352c;
+  --kur-muted: #647b72;
+  --kur-border: #dcebe4;
+  --kur-background: #f3f8f5;
+  background:
+    radial-gradient(ellipse at 88% 4%, rgba(207, 243, 222, .65), transparent 32%),
+    radial-gradient(ellipse at 8% 40%, rgba(231, 245, 235, .72), transparent 34%),
+    #f5f9f6;
+  padding: clamp(16px, 2.2vw, 30px);
+}
+.kurikulum-heading-icon { background: linear-gradient(135deg,#087f5b,#19a974 68%,#d5aa4c); box-shadow: 0 9px 24px rgba(8,127,91,.2); }
+.kurikulum-eyebrow { color: #087f5b; }
+.kurikulum-back:focus-visible,.kurikulum-page button:focus-visible,.kurikulum-page input:focus-visible { outline-color: rgba(8,127,91,.28); }
+.kurikulum-active-banner { border: 1px solid #cfe6d9; background: linear-gradient(115deg,#ffffff 0%,#f0fbf4 66%,#fffaf0 100%); box-shadow: 0 12px 28px rgba(25,83,57,.06); }
+.kurikulum-active-icon { background: linear-gradient(145deg,#087f5b,#2bb783); }
+.kurikulum-workspace { display:grid; grid-template-columns: minmax(218px,252px) minmax(0,1fr); gap:22px; align-items:start; }
+.kurikulum-sidebar { position:sticky; top:18px; display:flex; flex-direction:column; gap:5px; padding:17px 13px; border:1px solid #d8e9df; border-radius:18px; background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(242,250,245,.98)); box-shadow:0 12px 30px rgba(19,76,51,.07); min-width:0; }
+.kurikulum-sidebar-label { margin:13px 9px 5px; color:#8a9d93; font-size:9px; font-weight:850; letter-spacing:1.25px; }
+.kurikulum-sidebar button { display:flex; align-items:center; gap:11px; width:100%; min-height:43px; padding:10px 11px; border:1px solid transparent; border-radius:11px; background:transparent; color:#50685d; text-align:left; font-size:12px; font-weight:700; transition:background .18s ease,color .18s ease,border-color .18s ease; }
+.kurikulum-sidebar button:hover { color:#087f5b; background:#edf8f1; }
+.kurikulum-sidebar button.active { color:#066a4b; border-color:#cce8d8; background:linear-gradient(100deg,#e2f5e9,#f7fbf5); box-shadow:inset 3px 0 #0c9b6b; }
+.kurikulum-menu-soon { margin-left:auto; padding:3px 6px; border-radius:6px; background:#f4f0e5; color:#92753b; font-size:8px; white-space:nowrap; }
+.kurikulum-sidebar-foot { display:flex; align-items:center; gap:8px; margin-top:13px; padding:12px 8px 3px; border-top:1px solid #e3eee7; color:#668276; font-size:10px; line-height:1.4; }
+.kurikulum-main-content { min-width:0; }
+.kurikulum-content { min-width:0; }
+.kurikulum-section-heading h2,.kurikulum-panel h3 { color:#173e30; }
+.kurikulum-button.primary { background:linear-gradient(115deg,#087f5b,#16a36f); box-shadow:0 5px 13px rgba(8,127,91,.16); }
+.kurikulum-button.primary:hover { background:linear-gradient(115deg,#056247,#087f5b); }
+.kurikulum-button.secondary { border-color:#d5e7dc; color:#3c6654; }
+.kurikulum-tabs { display:none; }
+.kurikulum-stat-card,.kurikulum-panel { border-color:#deebe3; box-shadow:0 8px 24px rgba(24,74,49,.045); }
+.kurikulum-stat-card .stat-icon.blue { color:#087f5b; background:#e5f5eb; }
+.kurikulum-stat-card .stat-icon.purple { color:#a17b2d; background:#fbf4df; }
+.kurikulum-stat-card .stat-icon.green { color:#087f5b; background:#e5f5eb; }
+.kurikulum-stat-card .stat-icon.orange { color:#a17b2d; background:#fbf4df; }
+.kurikulum-semester-card.selected { border-color:#9dd4b4; background:linear-gradient(145deg,#effaf2,#fffdf5); box-shadow:0 6px 18px rgba(8,127,91,.08); }
+.kurikulum-semester-card.selected .semester-card-icon { color:#087f5b; background:#dff3e6; }
+.kurikulum-year-row .year-row-icon { color:#087f5b; background:#e7f5ec; }
+.kurikulum-badge.active { color:#087f5b; background:#e3f5e9; }
+.kurikulum-footer { color:#7b9186; }
+.kurikulum-placeholder-panel .kurikulum-panel { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:350px; padding:38px 24px; text-align:center; }
+.kurikulum-placeholder-icon { display:grid; place-items:center; width:66px; height:66px; margin-bottom:15px; border-radius:20px; color:#087f5b; background:linear-gradient(145deg,#e2f5e9,#fff8e7); }
+.kurikulum-placeholder-panel h2 { margin:0 0 9px; color:#174b36; font-size:19px; }
+.kurikulum-placeholder-panel p { max-width:520px; margin:0; color:#6b8176; font-size:13px; line-height:1.7; }
+.kurikulum-stage-label { margin-top:17px; padding:6px 10px; border-radius:20px; background:#f7f1df; color:#92753b; font-size:9px; font-weight:850; letter-spacing:1px; }
+/* Fix selector mismatch in the original confirmation dialog. */
+.kurikulum-modal.confirm-modal { max-width:520px; }
+@media (max-width: 900px) {
+  .kurikulum-workspace { grid-template-columns:1fr; gap:15px; }
+  .kurikulum-sidebar { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  .kurikulum-sidebar-label { grid-column:1/-1; }
+  .kurikulum-sidebar-foot { grid-column:1/-1; }
+  .kurikulum-sidebar button { min-width:0; }
+}
+@media (max-width: 560px) {
+  .kurikulum-page { padding:13px; }
+  .kurikulum-heading { align-items:flex-start; gap:12px; margin-top:18px; }
+  .kurikulum-heading-icon { width:48px; height:48px; border-radius:14px; }
+  .kurikulum-heading h1 { font-size:22px; }
+  .kurikulum-sidebar { grid-template-columns:1fr 1fr; padding:11px; border-radius:14px; }
+  .kurikulum-sidebar button { min-height:41px; padding:9px 8px; gap:7px; font-size:11px; }
+  .kurikulum-menu-soon { font-size:7px; }
+  .kurikulum-active-banner { gap:10px; padding:14px; }
+  .kurikulum-section-heading { align-items:flex-start; flex-wrap:wrap; gap:12px; }
+  .kurikulum-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kurikulum-semester-grid { grid-template-columns:1fr; }
+  .kurikulum-modal { width:calc(100% - 22px); max-height:calc(100dvh - 22px); overflow:auto; padding:18px; }
+  .kurikulum-form-grid { grid-template-columns:1fr; }
+}

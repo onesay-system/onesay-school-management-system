@@ -735,10 +735,14 @@ service cloud.firestore {
     // ------------------------------------------
 
     match /kurikulum_konfigurasi/{schoolId} {
-
       allow get: if canAccessKurikulum()
         && schoolId == request.auth.token.schoolId
-        && resource.data.schoolId == request.auth.token.schoolId;
+        && (
+          !exists(
+            /databases/$(database)/documents/kurikulum_konfigurasi/$(schoolId)
+          )
+          || resource.data.schoolId == request.auth.token.schoolId
+        );
 
       allow list: if false;
 
