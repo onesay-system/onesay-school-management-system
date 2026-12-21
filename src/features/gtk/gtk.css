@@ -2573,3 +2573,31 @@
   .gtk-photo-thumb { flex-basis: 40px; width: 40px; height: 40px; }
   .gtk-photo-table-actions button { width: 22px; height: 22px; flex-basis: 22px; }
 }
+
+
+/* Penyelarasan kolom FOTO PROFIL: header dan kontrol foto berada pada sumbu tengah */
+.gtk-ptk-table thead th:nth-child(2) {
+  text-align: center;
+}
+
+.gtk-ptk-table tbody td.gtk-photo-table-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.gtk-ptk-table .gtk-photo-table-manager {
+  width: 100%;
+  margin-inline: auto;
+  justify-content: center;
+}
+
+@media (max-width: 700px) {
+  .gtk-ptk-table thead th:nth-child(2),
+  .gtk-ptk-table tbody td.gtk-photo-table-cell {
+    text-align: center;
+  }
+
+  .gtk-ptk-table .gtk-photo-table-manager {
+    justify-content: center;
+  }
+}
