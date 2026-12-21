@@ -17,6 +17,7 @@ import {
   X,
   Save,
   UserRound,
+  Camera,
   BriefcaseBusiness,
   GraduationCap,
   ShieldCheck,
@@ -43,6 +44,8 @@ import {
   Trash2,
   FileBadge,
 } from "lucide-react";
+import KepegawaianModule from "./KepegawaianModule";
+import GtkPhotoManager from "./GtkPhotoManager";
 import "./gtk.css";
 
 const JABATAN_OPTIONS = [
@@ -289,23 +292,26 @@ const [configLoading, setConfigLoading] = useState(false);
           : "Belum disinkronkan",
       };
 
+      let savedGtkId = editingId;
       if (editingId !== null) {
         await updateRecord("gtk", editingId, payload);
       } else {
-        await createRecord("gtk", payload);
+        savedGtkId = await createRecord("gtk", payload);
+        setEditingId(savedGtkId);
+        setModalSaveType("success");
+        setModalSaveMessage("Data PTK berhasil dibuat. Sekarang unggah foto profil pada bagian di bawah ini, atau simpan dan tutup jika belum tersedia.");
+        await loadGtkData();
+        setNotice("Data PTK berhasil disimpan ke Firestore. Foto profil dapat ditambahkan sekarang.");
+        return;
       }
 
       setModalSaveType("success");
-      setModalSaveMessage(editingId !== null
-        ? "Data PTK berhasil diperbarui."
-        : "Data PTK berhasil disimpan.");
+      setModalSaveMessage("Data PTK berhasil diperbarui.");
       await loadGtkData();
       setShowForm(false);
       setForm(emptyForm);
       setEditingId(null);
-      setNotice(editingId !== null
-        ? "Data PTK berhasil diperbarui di Firestore."
-        : "Data PTK berhasil disimpan ke Firestore.");
+      setNotice("Data PTK berhasil diperbarui di Firestore.");
     } catch (error) {
       console.error("Gagal menyimpan GTK:", error);
       const code = error?.code || "";
@@ -483,15 +489,13 @@ const [configLoading, setConfigLoading] = useState(false);
   const navGroups = [
     { title: "MENU UTAMA", items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard }] },
     { title: "DATA UTAMA", items: [
-      { id: "data", label: "Data PTK", icon: Users },
-      { id: "kepegawaian", label: "Kepegawaian", icon: BriefcaseBusiness },
-      { id: "penugasan", label: "Penugasan", icon: ClipboardList },
-      { id: "pendidikan", label: "Pendidikan & Sertifikasi", icon: GraduationCap },
+      { id: "data", label: "Database PTK", icon: Users },
+      { id: "kepegawaian", label: "SK & Riwayat Kepegawaian", icon: BriefcaseBusiness },
+      { id: "pendidikan", label: "Pendidikan, Sertifikasi & Kompetensi", icon: GraduationCap },
     ]},
     { title: "ADMINISTRASI", items: [
-      { id: "dokumen", label: "Dokumen PTK", icon: Folder },
+      { id: "dokumen", label: "Arsip Dokumen PTK", icon: Folder },
       { id: "kehadiran", label: "Kehadiran & Cuti", icon: CalendarCheck },
-      { id: "kompetensi", label: "Pengembangan Kompetensi", icon: BookOpen },
     ]},
     { title: "PENGELOLAAN", items: [
       { id: "dapodik", label: "Integrasi Dapodik", icon: Database },
@@ -500,6 +504,18 @@ const [configLoading, setConfigLoading] = useState(false);
     ]},
   ];
   const activeLabel = navGroups.flatMap(group => group.items).find(item => item.id === activeSection)?.label || "Dashboard";
+  const sectionScopes = {
+    dashboard: "Ringkasan jumlah PTK, komposisi status kepegawaian, dan akses cepat ke pengelolaan GTK.",
+    data: "Identitas dan data induk PTK. Data master yang sudah ada tetap dipertahankan sebagai sumber identitas seluruh modul.",
+    kepegawaian: "Pencatatan SK Pengangkatan Awal, SK Mutasi, SK Kenaikan Gaji Berkala, SK Kenaikan Pangkat, status kepegawaian, TMT, dan riwayat administrasi lainnya.",
+    pendidikan: "Riwayat pendidikan dan ijazah, sertifikasi pendidik, serta pelatihan, Bimtek, MGMP, seminar, dan pengembangan kompetensi. Kategori data tetap dipisahkan.",
+    dokumen: "Pusat pencarian, penayangan, dan pengunduhan dokumen PTK dari seluruh modul berdasarkan PTK, kategori, dan jenis dokumen.",
+    kehadiran: "Pencatatan kehadiran, ketidakhadiran, izin, cuti, serta alur persetujuan dan riwayatnya.",
+    dapodik: "Pengaturan dan pemeriksaan koneksi ONESAY Dapodik Connector. Penarikan data belum dianggap aktif sebelum alur sinkronisasi diuji.",
+    laporan: "Rekapitulasi dan laporan data PTK berdasarkan kategori dan periode.",
+    pengaturan: "Pengaturan operasional Modul GTK dan preferensi pengelolaan data."
+  };
+  const activeScope = sectionScopes[activeSection] || "Ruang lingkup fitur ini akan ditetapkan sebelum tombol dan formulir diaktifkan.";
 
   return (
     <div className="gtk-page">
@@ -529,7 +545,7 @@ const [configLoading, setConfigLoading] = useState(false);
         <main className="gtk-workspace">
           <header className="gtk-workspace-header">
             <button className="gtk-mobile-menu" onClick={() => setMobileSidebarOpen(true)} aria-label="Buka navigasi"><Menu size={20}/></button>
-            <div><div className="gtk-eyebrow"><span/> ONESAY HUMAN RESOURCE MANAGEMENT</div><h1>{activeLabel}</h1><p>Pengelolaan Guru dan Tenaga Kependidikan sekolah.</p></div>
+            <div><div className="gtk-eyebrow"><span/> ONESAY HUMAN RESOURCE MANAGEMENT</div><h1>{activeLabel}</h1><p>{activeScope}</p></div>
             <div className="gtk-heading-icon"><Users size={30}/></div>
           </header>
 
@@ -679,6 +695,7 @@ const [configLoading, setConfigLoading] = useState(false);
             <thead>
               <tr>
                 <th>NO.</th>
+                <th>FOTO PROFIL</th>
                 <th>NAMA LENGKAP/NIP/NIPPPK</th>
                 <th>JABATAN</th>
                 <th>STATUS KEPEGAWAIAN</th>
@@ -689,11 +706,18 @@ const [configLoading, setConfigLoading] = useState(false);
             </thead>
             <tbody>
               {loadingData ? (
-                <tr><td colSpan="7" className="gtk-empty-state">Memuat data PTK dari Firestore...</td></tr>
+                <tr><td colSpan="8" className="gtk-empty-state">Memuat data PTK dari Firestore...</td></tr>
               ) : filteredData.length > 0 ? (
                 filteredData.map((item, index) => (
                   <tr key={item.id}>
                     <td>{index + 1}</td>
+                    <td className="gtk-photo-table-cell"><GtkPhotoManager
+                      compact
+                      gtkId={item.id}
+                      gtkName={item.nama}
+                      photoFileId={item.photoFileId || ""}
+                      onPhotoChanged={(photo) => setGtkData((current) => current.map((row) => row.id === item.id ? { ...row, ...photo } : row))}
+                    /></td>
                     <td className="gtk-identity-cell">
                       <strong className="gtk-person-name">{formatNamaPTK(item.nama)}</strong>
                       <small className="gtk-person-number">
@@ -727,7 +751,7 @@ const [configLoading, setConfigLoading] = useState(false);
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan="7" className="gtk-empty-state">Tidak ada data PTK yang sesuai dengan pencarian.</td></tr>
+                <tr><td colSpan="8" className="gtk-empty-state">Tidak ada data PTK yang sesuai dengan pencarian.</td></tr>
               )}
             </tbody>
           </table>
@@ -744,7 +768,9 @@ const [configLoading, setConfigLoading] = useState(false);
         </div>
       </section>}
 
-      {!["dashboard", "data", "dapodik"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>Menu ini sudah disiapkan dalam struktur Modul PTK ONESAY. Tahap berikutnya adalah membangun skema data, formulir, relasi Firestore, dan hak aksesnya.</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
+      {!["dashboard", "data", "dapodik", "kepegawaian"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
+
+      {activeSection === "kepegawaian" && <KepegawaianModule gtkData={gtkData} />}
 
       {activeSection === "dapodik" && <section className="gtk-content-panel"><div className="gtk-panel-heading"><div><h2>Integrasi Dapodik</h2><p>Pengaturan koneksi ONESAY Dapodik Connector.</p></div><button className="gtk-button secondary" onClick={openDapodikSettings}><Settings2 size={16}/> Konfigurasi Connector</button></div><div className="gtk-import-notice"><AlertCircle size={22}/><div><strong>Integrasi data belum aktif</strong><p>Pengujian koneksi Connector tidak sama dengan proses autentikasi dan penarikan data Dapodik. Fungsi tarik data masih berupa simulasi.</p></div></div><div className="gtk-dapodik-actions"><button className="gtk-button secondary" onClick={handleTestConnector} disabled={testingConnector}><RefreshCw size={16}/> {testingConnector ? "Memeriksa..." : "Tes Connector"}</button><span className={`gtk-development-label ${connectorStatus}`}>{connectorStatus === "online" ? "Connector merespons" : connectorStatus === "offline" ? "Connector tidak aktif" : "Status belum diperiksa"}</span></div></section>}
 
@@ -781,6 +807,15 @@ const [configLoading, setConfigLoading] = useState(false);
             </div>
 
             <form onSubmit={handleSave}>
+              {editingId !== null ? (() => {
+                const selectedGtk = gtkData.find((item) => item.id === editingId);
+                return <GtkPhotoManager
+                  gtkId={editingId}
+                  gtkName={selectedGtk?.nama || form.nama}
+                  photoFileId={selectedGtk?.photoFileId || ""}
+                  onPhotoChanged={(photo) => setGtkData((current) => current.map((item) => item.id === editingId ? { ...item, ...photo } : item))}
+                />;
+              })() : <div className="gtk-photo-first-save-note"><Camera size={20}/><div><strong>Foto Profil PTK</strong><span>Lengkapi data dasar lalu tekan Simpan Data. Formulir tetap terbuka dan area unggah foto akan muncul otomatis.</span></div></div>}
               <label>
                 Nama Lengkap
                 <input

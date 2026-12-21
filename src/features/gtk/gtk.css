@@ -2429,3 +2429,107 @@
 .gtk-modal-save-feedback.success { color:#126b4c; background:#e9f8ef; border:1px solid #bde7cc; }
 .gtk-modal-save-feedback.error { color:#9b3434; background:#fff0ef; border:1px solid #f0c5c1; }
 .gtk-modal-save-feedback svg { flex:0 0 auto; margin-top:1px; }
+
+/* ==========================================================
+   ONESAY - KEPEGAWAIAN MODULE
+   ========================================================== */
+.kepegawaian-panel { display: flex; flex-direction: column; gap: 18px; }
+.kep-ptk-picker { padding: 17px; border: 1px solid rgba(16, 120, 83, .14); border-radius: 16px; background: linear-gradient(135deg, rgba(231, 248, 239, .78), rgba(255, 250, 229, .62)); }
+.kep-ptk-picker > label { display:block; margin-bottom:9px; color:#176b4d; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.kep-picker-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,.8fr); gap:12px; }
+.kep-picker-controls select, .kep-form-grid input, .kep-form-grid select, .kep-form-grid textarea { width:100%; min-width:0; padding:11px 12px; border:1px solid #d7e5dc; border-radius:10px; color:#183c2e; background:#fff; font:inherit; outline:none; }
+.kep-form-grid input:focus, .kep-form-grid select:focus, .kep-form-grid textarea:focus, .kep-picker-controls select:focus { border-color:#23966b; box-shadow:0 0 0 3px rgba(35,150,107,.12); }
+.kep-selected-person { display:flex; align-items:center; gap:10px; margin-top:13px; color:#18734f; }
+.kep-selected-person div { display:flex; flex-direction:column; gap:2px; }
+.kep-selected-person strong { color:#174b37; font-size:14px; }
+.kep-selected-person span { color:#668174; font-size:12px; }
+.kep-tabs { display:flex; flex-wrap:wrap; gap:8px; padding-bottom:12px; border-bottom:1px solid #e5eee8; }
+.kep-tabs button { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #dce9e0; border-radius:10px; color:#567265; background:#fff; font-weight:700; cursor:pointer; }
+.kep-tabs button.active { color:#fff; border-color:#16784f; background:linear-gradient(115deg,#08794f,#25a66c); box-shadow:0 5px 14px rgba(12,112,73,.18); }
+.kep-message { display:flex; align-items:center; gap:9px; padding:11px 13px; border:1px solid #f1d9a8; border-radius:10px; color:#805c1d; background:#fff9e9; font-size:13px; }
+.kep-message button { margin-left:auto; border:0; color:inherit; background:transparent; cursor:pointer; }
+.kep-list-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.kep-list-heading h3 { margin:0 0 4px; color:#174b37; font-size:17px; }
+.kep-list-heading p { margin:0; color:#71877b; font-size:12px; }
+.kep-empty { display:flex; flex-direction:column; align-items:center; gap:7px; padding:38px 16px; border:1px dashed #cbded1; border-radius:14px; color:#729080; text-align:center; }
+.kep-empty strong { color:#315d47; font-size:14px; }
+.kep-empty span { font-size:12px; }
+.kep-record-list { display:flex; flex-direction:column; gap:10px; }
+.kep-record { display:flex; align-items:flex-start; gap:12px; padding:14px; border:1px solid #e2ece5; border-radius:13px; background:linear-gradient(120deg,#fff,#fbfefc); }
+.kep-record-icon { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border-radius:11px; color:#168158; background:#e8f7ee; }
+.kep-record-body { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.kep-record-body strong { color:#204d39; font-size:14px; }
+.kep-record-body span { color:#547666; font-size:12px; }
+.kep-record-body small { color:#82958b; font-size:11px; overflow-wrap:anywhere; }
+.kep-modal { max-width:680px; }
+.kep-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:8px 0 18px; }
+.kep-form-grid label { display:flex; flex-direction:column; gap:7px; color:#315d47; font-size:12px; font-weight:700; }
+.kep-form-grid label.full { grid-column:1/-1; }
+.kep-form-grid textarea { resize:vertical; }
+.kep-modal .gtk-modal-actions { display:flex; justify-content:flex-end; gap:9px; padding-top:14px; border-top:1px solid #e7eee9; }
+@media (max-width:700px) {
+ .kep-picker-controls { grid-template-columns:1fr; }
+ .kep-list-heading { align-items:flex-start; flex-direction:column; }
+ .kep-form-grid { grid-template-columns:1fr; }
+ .kep-form-grid label.full { grid-column:auto; }
+ .kep-tabs button { flex:1 1 auto; justify-content:center; padding:9px 10px; font-size:12px; }
+}
+
+
+/* Pengelolaan foto profil PTK */
+.gtk-photo-manager{margin:0 0 22px;padding:18px;border:1px solid #dcebe4;border-radius:18px;background:linear-gradient(135deg,rgba(236,250,243,.96),rgba(255,250,232,.92));box-shadow:0 10px 28px rgba(20,80,55,.07)}
+.gtk-photo-manager-heading{display:flex;align-items:center;justify-content:space-between;color:#176b4a;margin-bottom:14px}.gtk-photo-manager-heading strong{display:block;font-size:14px}.gtk-photo-manager-heading small{display:block;margin-top:4px;color:#718276;font-size:11px}
+.gtk-photo-manager-content{display:flex;align-items:center;gap:18px}.gtk-photo-avatar{width:104px;height:104px;flex:0 0 104px;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#d8f2e4,#f8edc9);border:1px solid #c9e2d4;color:#388365}.gtk-photo-avatar img{width:100%;height:100%;object-fit:cover}.gtk-photo-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gtk-photo-actions .gtk-button{display:inline-flex;align-items:center;gap:6px}.gtk-photo-actions small{display:flex;align-items:center;gap:5px;color:#687c70;font-size:11px}.gtk-button.danger{background:#fff1ef;color:#b43b32;border:1px solid #f2cbc5}.gtk-photo-message{margin:12px 0 0;color:#456b58;font-size:12px}.gtk-photo-preview-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(8,25,18,.72)}.gtk-photo-preview{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(92vw,560px);max-height:90vh;padding:18px;border-radius:18px;background:#fff}.gtk-photo-preview>button{align-self:flex-end;border:0;background:transparent;color:#334}.gtk-photo-preview img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:12px}.gtk-photo-preview strong{color:#1d3c2e}
+@media(max-width:640px){.gtk-photo-manager-content{align-items:flex-start;flex-direction:column}.gtk-photo-actions{width:100%}.gtk-photo-actions .gtk-button{flex:1 1 calc(50% - 8px);justify-content:center}.gtk-photo-manager{padding:14px}}
+
+
+/* Foto PTK: modal ringkas dan konsisten pada zoom 100% */
+.gtk-modal-backdrop { padding: clamp(10px, 2.2vh, 22px); }
+.gtk-modal:not(.gtk-dapodik-modal):not(.gtk-delete-modal):not(.gtk-import-modal) {
+  width: min(590px, calc(100vw - 28px)); max-width: 590px; max-height: min(86dvh, 760px);
+  overflow: auto; padding: clamp(16px, 2vw, 22px); border-radius: 20px;
+}
+.gtk-modal:not(.gtk-dapodik-modal):not(.gtk-delete-modal):not(.gtk-import-modal) form { display:grid; gap:12px; }
+.gtk-modal:not(.gtk-dapodik-modal):not(.gtk-delete-modal):not(.gtk-import-modal) .gtk-modal-heading { margin-bottom:14px; }
+.gtk-photo-first-save-note { display:flex; gap:11px; align-items:center; padding:12px 14px; border:1px dashed #b9d9c6; border-radius:13px; color:#087b59; background:linear-gradient(120deg,#effaf3,#fffbed); }
+.gtk-photo-first-save-note div { display:grid; gap:3px; }
+.gtk-photo-first-save-note strong { font-size:12px; }
+.gtk-photo-first-save-note span { color:#698879; font-size:11px; line-height:1.45; }
+.gtk-photo-table-cell { min-width:116px; }
+.gtk-photo-table-manager { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:104px; }
+.gtk-photo-thumb { width:48px; height:48px; display:grid; place-items:center; overflow:hidden; border:2px solid #d6eadf; border-radius:13px; color:#5b9477; background:linear-gradient(145deg,#eff9f2,#fff9e8); }
+.gtk-photo-thumb img { width:100%; height:100%; object-fit:cover; }
+.gtk-photo-table-actions { display:flex; justify-content:center; flex-wrap:nowrap; gap:3px; }
+.gtk-photo-table-actions button { width:25px; height:25px; display:grid; place-items:center; padding:0; border:1px solid #dcebe2; border-radius:7px; color:#267454; background:#f5faf6; cursor:pointer; }
+.gtk-photo-table-actions button:hover:not(:disabled) { color:#fff; border-color:#0b8b68; background:linear-gradient(135deg,#075344,#16a477); }
+.gtk-photo-table-actions button:last-child { color:#b45b54; border-color:#f0dedb; background:#fff8f6; }
+.gtk-photo-table-actions button:disabled { opacity:.35; cursor:not-allowed; }
+.gtk-photo-manager { padding:13px 15px; margin:0 0 2px; border:1px solid #dceee3; border-radius:15px; background:linear-gradient(135deg,rgba(238,250,242,.95),rgba(255,253,244,.95)); }
+.gtk-photo-manager-heading { margin-bottom:9px; }
+.gtk-photo-manager-content { gap:12px; }
+.gtk-photo-avatar { width:66px; height:66px; flex:0 0 66px; border-radius:16px; }
+.gtk-photo-actions { gap:6px; }
+.gtk-photo-actions .gtk-button { min-height:32px; padding:7px 10px; font-size:11px; }
+.gtk-ptk-table { min-width:1210px; }
+.gtk-ptk-table th:nth-child(1) { width:52px; }
+.gtk-ptk-table th:nth-child(2) { min-width:120px; }
+.gtk-ptk-table th:nth-child(3) { min-width:235px; }
+.gtk-ptk-table th:nth-child(4) { min-width:225px; }
+.gtk-ptk-table th:nth-child(5) { min-width:145px; }
+.gtk-ptk-table th:nth-child(6) { min-width:145px; }
+.gtk-ptk-table th:nth-child(7) { min-width:190px; }
+.gtk-ptk-table th:nth-child(8) { min-width:95px; }
+@media (max-width:700px) {
+ .gtk-modal:not(.gtk-dapodik-modal):not(.gtk-delete-modal):not(.gtk-import-modal) { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); padding:15px; border-radius:16px; }
+ .gtk-photo-manager-content { align-items:flex-start; }
+ .gtk-photo-actions { display:flex; flex-wrap:wrap; }
+ .gtk-photo-actions .gtk-button { flex:1 1 calc(50% - 6px); justify-content:center; }
+ .gtk-photo-table-cell { min-width:110px; }
+}
+@media (max-width:420px) {
+ .gtk-modal:not(.gtk-dapodik-modal):not(.gtk-delete-modal):not(.gtk-import-modal) { width:calc(100vw - 14px); padding:12px; }
+ .gtk-modal .gtk-form-row { grid-template-columns:1fr; }
+ .gtk-photo-manager { padding:11px; }
+ .gtk-photo-manager-content { flex-direction:column; }
+ .gtk-photo-actions { width:100%; }
+}
