@@ -2533,3 +2533,43 @@
  .gtk-photo-manager-content { flex-direction:column; }
  .gtk-photo-actions { width:100%; }
 }
+
+
+/* PTK: tabel lebih rapat dan kontrol foto berada di kedua sisi thumbnail */
+.gtk-ptk-table tbody td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  vertical-align: middle;
+}
+.gtk-photo-table-cell { min-width: 132px; }
+.gtk-photo-table-manager {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 122px;
+}
+.gtk-photo-thumb { flex: 0 0 44px; width: 44px; height: 44px; }
+.gtk-photo-table-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.gtk-photo-table-actions button {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+}
+.gtk-photo-actions-left button:first-of-type { color: #147b59; }
+.gtk-photo-actions-left button:last-of-type { color: #b45b54; }
+.gtk-photo-actions-right button { color: #347a60; }
+@media (max-width: 700px) {
+  .gtk-ptk-table tbody td { padding: 7px 8px; }
+  .gtk-photo-table-cell { min-width: 126px; }
+  .gtk-photo-table-manager { gap: 4px; }
+  .gtk-photo-thumb { flex-basis: 40px; width: 40px; height: 40px; }
+  .gtk-photo-table-actions button { width: 22px; height: 22px; flex-basis: 22px; }
+}

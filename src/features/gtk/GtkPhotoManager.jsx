@@ -2,7 +2,41 @@ import { useEffect, useRef, useState } from "react";
 import { auth } from "../../config/firebase";
 import { Camera, Eye, Download, Trash2, RefreshCw, X, UserRound } from "lucide-react";
 
-const API_BASE = (import.meta.env.VITE_ONESAY_DRIVE_API_URL || "http://localhost:8080").replace(/\/$/, "");
+const API_BASE = (
+  import.meta.env.VITE_ONESAY_DRIVE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://onesay-api-743d74fe.reverhost.com"
+    : "http://localhost:8080")
+).replace(/\/$/, "");
+
+async function fetchPhotoApi(url, options = {}) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        `Tidak dapat terhubung ke ONESAY Drive API (${API_BASE}). Periksa alamat API, status layanan backend, dan konfigurasi CORS.`
+      );
+    }
+    throw error;
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  let payload = null;
+  if (contentType.includes("application/json")) {
+    try { payload = await response.json(); } catch { payload = null; }
+  }
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Endpoint foto PTK tidak ditemukan pada backend. Rute /gtk/:gtkId/photo perlu dipasang dan backend perlu di-deploy ulang.");
+    }
+    throw new Error(payload?.message || `Permintaan foto gagal (HTTP ${response.status}).`);
+  }
+
+  return { response, payload };
+}
 
 export default function GtkPhotoManager({ gtkId, gtkName, photoFileId, onPhotoChanged, compact = false }) {
   const inputRef = useRef(null);
@@ -14,8 +48,10 @@ export default function GtkPhotoManager({ gtkId, gtkName, photoFileId, onPhotoCh
   const requestPhoto = async (download = false) => {
     const user = auth.currentUser;
     if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
-    const response = await fetch(`${API_BASE}/gtk/${encodeURIComponent(gtkId)}/photo${download ? "?download=1" : ""}`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
-    if (!response.ok) { let detail = "Gagal mengambil foto PTK."; try { detail = (await response.json()).message || detail; } catch {} throw new Error(detail); }
+    const { response } = await fetchPhotoApi(
+      `${API_BASE}/gtk/${encodeURIComponent(gtkId)}/photo${download ? "?download=1" : ""}`,
+      { headers: { Authorization: `Bearer ${await user.getIdToken()}` } }
+    );
     return response.blob();
   };
 
@@ -34,8 +70,11 @@ export default function GtkPhotoManager({ gtkId, gtkName, photoFileId, onPhotoCh
     try {
       const user = auth.currentUser; if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
       const body = new FormData(); body.append("file", file);
-      const response = await fetch(`${API_BASE}/gtk/${encodeURIComponent(gtkId)}/photo`, { method: "POST", headers: { Authorization: `Bearer ${await user.getIdToken()}` }, body });
-      const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.message || "Unggah foto gagal.");
+      const { payload: result } = await fetchPhotoApi(
+        `${API_BASE}/gtk/${encodeURIComponent(gtkId)}/photo`,
+        { method: "POST", headers: { Authorization: `Bearer ${await user.getIdToken()}` }, body }
+      );
+      if (!result?.success) throw new Error(result?.message || "Backend tidak mengonfirmasi penyimpanan foto.");
       setMessage("Foto PTK berhasil disimpan."); onPhotoChanged?.(result.photo);
     } catch (error) { setMessage(error.message || "Unggah foto gagal."); } finally { setBusy(false); if (inputRef.current) inputRef.current.value = ""; }
   };
@@ -47,18 +86,20 @@ export default function GtkPhotoManager({ gtkId, gtkName, photoFileId, onPhotoCh
   const deletePhoto = async () => {
     if (!window.confirm(`Hapus foto profil ${gtkName || "PTK ini"}?`)) return;
     setBusy(true); setMessage("");
-    try { const user = auth.currentUser; if (!user) throw new Error("Sesi login berakhir. Silakan login kembali."); const response = await fetch(`${API_BASE}/gtk/${encodeURIComponent(gtkId)}/photo`, { method: "DELETE", headers: { Authorization: `Bearer ${await user.getIdToken()}` } }); const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.message || "Hapus foto gagal."); setMessage("Foto PTK berhasil dihapus."); onPhotoChanged?.({ photoFileId: "", photoMimeType: "", photoSize: 0, photoUpdatedAt: new Date().toISOString() }); }
+    try { const user = auth.currentUser; if (!user) throw new Error("Sesi login berakhir. Silakan login kembali."); const { payload: result } = await fetchPhotoApi(`${API_BASE}/gtk/${encodeURIComponent(gtkId)}/photo`, { method: "DELETE", headers: { Authorization: `Bearer ${await user.getIdToken()}` } }); if (!result?.success) throw new Error(result?.message || "Backend tidak mengonfirmasi penghapusan foto."); setMessage("Foto PTK berhasil dihapus."); onPhotoChanged?.({ photoFileId: "", photoMimeType: "", photoSize: 0, photoUpdatedAt: new Date().toISOString() }); }
     catch (error) { setMessage(error.message); } finally { setBusy(false); }
   };
 
   if (compact) return <div className="gtk-photo-table-manager">
-    <div className="gtk-photo-thumb">{photoUrl ? <img src={photoUrl} alt={`Foto ${gtkName || "PTK"}`}/> : <UserRound size={21}/>}</div>
-    <div className="gtk-photo-table-actions">
+    <div className="gtk-photo-table-actions gtk-photo-actions-left">
       <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => uploadPhoto(e.target.files?.[0])}/>
       <button type="button" title={photoFileId ? "Ganti foto" : "Unggah foto"} aria-label={photoFileId ? "Ganti foto" : "Unggah foto"} disabled={busy} onClick={() => inputRef.current?.click()}><Camera size={14}/></button>
+      <button type="button" title="Hapus foto" aria-label="Hapus foto" disabled={busy || !photoFileId} onClick={deletePhoto}><Trash2 size={14}/></button>
+    </div>
+    <div className="gtk-photo-thumb">{photoUrl ? <img src={photoUrl} alt={`Foto ${gtkName || "PTK"}`}/> : <UserRound size={21}/>}</div>
+    <div className="gtk-photo-table-actions gtk-photo-actions-right">
       <button type="button" title="Lihat foto" aria-label="Lihat foto" disabled={busy || !photoFileId || !photoUrl} onClick={() => setPreviewOpen(true)}><Eye size={14}/></button>
       <button type="button" title="Unduh foto" aria-label="Unduh foto" disabled={busy || !photoFileId} onClick={downloadPhoto}><Download size={14}/></button>
-      <button type="button" title="Hapus foto" aria-label="Hapus foto" disabled={busy || !photoFileId} onClick={deletePhoto}><Trash2 size={14}/></button>
     </div>
     {previewOpen && photoUrl && <div className="gtk-photo-preview-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setPreviewOpen(false); }}><div className="gtk-photo-preview"><button type="button" onClick={() => setPreviewOpen(false)} aria-label="Tutup"><X size={20}/></button><img src={photoUrl} alt={`Foto ${gtkName || "PTK"}`}/><strong>{gtkName}</strong></div></div>}
   </div>;
