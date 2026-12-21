@@ -113,14 +113,15 @@ const formatNomorInduk = (value) => {
 };
 
 const getJabatanPriority = (jabatan = []) => {
-  const value = normalizeJabatan(jabatan).join(" ").toLowerCase();
-  if (value.includes("kepala sekolah") && !value.includes("wakil")) return 0;
-  if (value.includes("wakil kepala sekolah") && value.includes("kurikulum")) return 1;
-  if (value.includes("wakil kepala sekolah") && value.includes("kesiswaan")) return 2;
-  if (value.includes("wakil kepala sekolah") && (value.includes("sarana") || value.includes("prasarana"))) return 3;
-  if (value.includes("wakil kepala sekolah") && value.includes("humas")) return 4;
-  if (value.includes("guru")) return 5;
-  return 6;
+  const normalizedRoles = canonicalizeJabatan(jabatan);
+
+  const priorities = normalizedRoles
+    .map((role) => JABATAN_OPTIONS.indexOf(role))
+    .filter((priority) => priority !== -1);
+
+  return priorities.length > 0
+    ? Math.min(...priorities)
+    : JABATAN_OPTIONS.length;
 };
 
 const getNomorIndukLabel = (item) => {
@@ -144,6 +145,7 @@ function GtkModule({ onBack }) {
   const [activeSection, setActiveSection] = useState("dashboard");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [savingData, setSavingData] = useState(false);
   const [modalSaveMessage, setModalSaveMessage] = useState("");
@@ -327,12 +329,19 @@ const [configLoading, setConfigLoading] = useState(false);
     }
   };
 
-  const handleDelete = async (item) => {
-    const confirmed = window.confirm(`Arsipkan data ${item.nama}? Data tidak akan dihapus permanen.`);
-    if (!confirmed) return;
+  const handleDelete = (item) => {
+    setDeleteTarget(item);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    const item = deleteTarget;
     setDeletingId(item.id);
+
     try {
       await deleteRecord("gtk", item.id);
+      setDeleteTarget(null);
       setNotice(`Data ${item.nama} berhasil diarsipkan.`);
       await loadGtkData();
     } catch (error) {
@@ -1117,6 +1126,111 @@ const [configLoading, setConfigLoading] = useState(false);
             </div>
         </div>
         )}
+      {deleteTarget && (
+        <div
+          className="gtk-modal-backdrop"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              deletingId === null
+            ) {
+              setDeleteTarget(null);
+            }
+          }}
+        >
+          <div
+            className="gtk-modal gtk-delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gtk-delete-title"
+          >
+            <div className="gtk-modal-heading">
+              <div>
+                <div
+                  style={{
+                    width: 46,
+                    height: 46,
+                    display: "grid",
+                    placeItems: "center",
+                    borderRadius: 14,
+                    color: "#b42318",
+                    background: "#fee4e2",
+                    marginBottom: 12,
+                  }}
+                >
+                  <Trash2 size={22} />
+                </div>
+
+                <h2 id="gtk-delete-title">
+                  Arsipkan Data PTK?
+                </h2>
+
+                <p>
+                  Anda akan mengarsipkan data berikut.
+                  Data tidak dihapus permanen dan tidak akan
+                  tampil lagi pada daftar PTK aktif.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="gtk-modal-close"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deletingId !== null}
+                aria-label="Tutup konfirmasi"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div
+              style={{
+                padding: "14px 16px",
+                margin: "8px 0 20px",
+                border: "1px solid #e5e7eb",
+                borderRadius: 12,
+                background: "#f8fafc",
+              }}
+            >
+              <strong style={{ display: "block", marginBottom: 4 }}>
+                {formatNamaPTK(deleteTarget.nama)}
+              </strong>
+
+              <span style={{ fontSize: 13, opacity: 0.75 }}>
+                {normalizeJabatan(deleteTarget.jabatan).join(" · ") ||
+                  "Jabatan belum diisi"}
+              </span>
+            </div>
+
+            <div className="gtk-modal-actions">
+              <button
+                type="button"
+                className="gtk-button secondary"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deletingId !== null}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                className="gtk-button primary"
+                onClick={confirmDelete}
+                disabled={deletingId !== null}
+                style={{
+                  background: "#b42318",
+                  borderColor: "#b42318",
+                }}
+              >
+                <Trash2 size={16} />
+                {deletingId === deleteTarget.id
+                  ? "Mengarsipkan..."
+                  : "Ya, Arsipkan"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showImport && (
         <div className="gtk-modal-backdrop">
           <div
