@@ -2227,3 +2227,205 @@
  .gtk-modal-actions .gtk-button,.gtk-import-actions .gtk-button { flex:1 1 120px; }
  .gtk-dapodik-actions,.gtk-dapodik-submit-actions { flex-wrap:wrap; }
 }
+
+/* =====================================================
+   ONESAY PTK DATABASE — TABLE IDENTITY UPDATE
+   Sidebar and workspace layout remain from the approved PTK sidebar stylesheet.
+   ===================================================== */
+.gtk-ptk-table { min-width: 1120px; }
+.gtk-ptk-table th:nth-child(1) { width: 54px; }
+.gtk-ptk-table th:nth-child(2) { min-width: 235px; }
+.gtk-ptk-table th:nth-child(3) { min-width: 230px; }
+.gtk-ptk-table th:nth-child(4) { min-width: 145px; }
+.gtk-ptk-table th:nth-child(5) { min-width: 145px; }
+.gtk-ptk-table th:nth-child(6) { min-width: 210px; }
+.gtk-ptk-table th:nth-child(7) { min-width: 95px; }
+.gtk-ptk-table td { white-space: normal; vertical-align: middle; }
+.gtk-ptk-table .gtk-identity-cell { min-width: 235px; }
+.gtk-ptk-table .gtk-person-name { color: #174a37; font-size: 12px; font-weight: 800; line-height: 1.45; }
+.gtk-ptk-table .gtk-person-number { display: block; margin-top: 4px; color: #789184; font-size: 10px; font-weight: 600; letter-spacing: .15px; }
+.gtk-ptk-table .gtk-role-cell { min-width: 220px; color: #365f4c; font-weight: 650; line-height: 1.5; }
+.gtk-ptk-table .gtk-linearity-cell { min-width: 190px; color: #587668; line-height: 1.5; }
+.gtk-ptk-table .gtk-actions-cell { white-space: nowrap; }
+.gtk-ptk-table .gtk-status-badge { white-space: nowrap; }
+.gtk-form-hint { display: block; margin-top: 5px; color: #7a9185; font-size: 10px; line-height: 1.4; }
+@media (max-width: 700px) { .gtk-ptk-table { min-width: 1080px; } }
+
+
+/* =====================================================
+   ONESAY PTK — IDENTITY READABILITY REFINEMENT
+   Only database table typography and employment badges.
+   Sidebar and all navigation styles remain untouched.
+   ===================================================== */
+.gtk-ptk-table .gtk-person-name {
+  line-height: 1.2;
+  letter-spacing: .05px;
+}
+.gtk-ptk-table .gtk-person-number {
+  margin-top: 1px;
+  line-height: 1.2;
+}
+/* PPPK uses a distinct cool tone; Non-ASN remains warm amber. */
+.gtk-ptk-table .gtk-status-badge.pppk {
+  color: #2455a4;
+  background: #e8f0ff;
+  border: 1px solid #cbdcff;
+}
+.gtk-ptk-table .gtk-status-badge.nonasn {
+  color: #986016;
+  background: #fff2d8;
+  border: 1px solid #f2d9a7;
+}
+.gtk-ptk-table .gtk-status-badge.pns {
+  color: #08734e;
+  background: #e2f5e9;
+  border: 1px solid #c4e9d2;
+}
+
+
+/* =====================================================
+   ONESAY — MULTI-JABATAN PTK
+   Additive styles only; existing sidebar/layout preserved.
+===================================================== */
+.gtk-multi-select {
+  position: relative;
+  min-width: 0;
+  color: #24483e;
+  font: inherit;
+}
+
+.gtk-multi-select > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid #dce9e3;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffffff 0%, #f3faf6 100%);
+  color: #45665a;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.gtk-multi-select > summary::-webkit-details-marker { display: none; }
+.gtk-multi-select > summary::after {
+  content: "▾";
+  color: #168465;
+  font-size: 13px;
+}
+.gtk-multi-select[open] > summary {
+  border-color: #78bba2;
+  box-shadow: 0 0 0 3px rgba(16, 139, 101, 0.08);
+}
+.gtk-multi-select-options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 7px);
+  left: 0;
+  width: max(100%, 280px);
+  max-height: 270px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #dce9e3;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgba(18, 64, 48, 0.16);
+}
+.gtk-multi-select-options label {
+  display: flex !important;
+  grid-template-columns: none !important;
+  align-items: center;
+  gap: 9px !important;
+  padding: 8px 9px;
+  border-radius: 7px;
+  color: #36584d !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.gtk-multi-select-options label:hover { background: #eff8f3; }
+.gtk-multi-select-options input[type="checkbox"] {
+  width: 15px !important;
+  min-width: 15px;
+  height: 15px;
+  min-height: 15px !important;
+  margin: 0;
+  accent-color: #0d8965;
+}
+.gtk-multi-select-options span { display: block; }
+.gtk-multi-select-reset {
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-bottom: 1px solid #edf2ef;
+  background: transparent;
+  color: #0b8762;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.gtk-filter-jabatan { min-width: 180px; }
+.gtk-form-field { display: grid; gap: 7px; min-width: 0; }
+.gtk-form-label {
+  color: #435a76;
+  font-size: 11px;
+  font-weight: 750;
+}
+.gtk-form-label b { color: #d15a55; }
+.gtk-form-jabatan > summary { min-height: 42px; }
+.gtk-form-jabatan .gtk-multi-select-options {
+  position: static;
+  width: 100%;
+  max-height: 190px;
+  margin-top: 7px;
+  box-shadow: inset 0 1px 3px rgba(20, 60, 45, 0.04);
+}
+.gtk-selected-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gtk-selected-roles span,
+.gtk-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid #d5eee2;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #effaf4, #e7f5ef);
+  color: #187451;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: normal;
+}
+.gtk-role-list { display: flex; flex-wrap: wrap; gap: 5px; min-width: 150px; }
+.gtk-filter-row { grid-template-columns: minmax(220px, 1fr) 180px 200px; }
+
+@media (max-width: 1100px) {
+  .gtk-filter-row { grid-template-columns: 1fr 1fr; }
+  .gtk-filter-row .gtk-search-box { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .gtk-filter-row { grid-template-columns: 1fr; }
+  .gtk-filter-row .gtk-search-box { grid-column: auto; }
+  .gtk-filter-jabatan { min-width: 0; }
+  .gtk-multi-select-options { width: 100%; }
+}
+
+
+/* Modal save feedback: scoped to the PTK form; sidebar untouched. */
+.gtk-modal-save-feedback {
+  display:flex; align-items:flex-start; gap:9px; width:100%;
+  padding:11px 13px; margin:4px 0 2px; border-radius:10px;
+  font-size:12px; font-weight:650; line-height:1.5;
+}
+.gtk-modal-save-feedback.success { color:#126b4c; background:#e9f8ef; border:1px solid #bde7cc; }
+.gtk-modal-save-feedback.error { color:#9b3434; background:#fff0ef; border:1px solid #f0c5c1; }
+.gtk-modal-save-feedback svg { flex:0 0 auto; margin-top:1px; }

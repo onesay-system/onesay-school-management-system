@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getRecords } from "../../services/firestoreService";
 import {
   Users,
   GraduationCap,
@@ -50,7 +51,7 @@ const activities = [
   },
 ];
 
-function StatCard({ label, value, growth, icon: Icon, color, neutral }) {
+function StatCard({ label, value, icon: Icon, color }) {
   return (
     <article className={`stat-card ${color}`}>
       <div className="stat-icon">
@@ -59,10 +60,6 @@ function StatCard({ label, value, growth, icon: Icon, color, neutral }) {
       <div className="stat-copy">
         <span>{label}</span>
         <strong>{value}</strong>
-      </div>
-      <div className={`stat-growth ${neutral ? "neutral" : ""}`}>
-        {!neutral && <span>↑</span>}
-        {growth}
       </div>
     </article>
   );
@@ -110,6 +107,51 @@ export default function PortalInduk({
 }) {
   const [showToken, setShowToken] = useState(false);
   const [showActivityMenu, setShowActivityMenu] = useState(false);
+  const [schoolStats, setSchoolStats] = useState({
+    gtk: "Memuat...",
+    sarpras: "Memuat...",
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    const loadSchoolStats = async () => {
+      try {
+        const [gtkRows, assetRows] = await Promise.all([
+          getRecords("gtk"),
+          getRecords("sarpras_aset"),
+        ]);
+
+        if (!active) return;
+
+        // Sama dengan GTK: menghitung seluruh data aktif pada koleksi gtk.
+        const totalPTK = gtkRows.filter(
+          (item) => item.isDeleted !== true
+        ).length;
+
+        // Sama dengan Sarpras: menjumlahkan kolom jumlah dari seluruh aset aktif.
+        const totalUnits = assetRows.reduce(
+          (total, item) => total + (Number(item.jumlah) || 0),
+          0
+        );
+
+        setSchoolStats({
+          gtk: `${totalPTK.toLocaleString("id-ID")} Orang`,
+          sarpras: `${totalUnits.toLocaleString("id-ID")} Unit`,
+        });
+      } catch (error) {
+        console.error("Gagal memuat statistik Portal ONESAY:", error);
+        if (active) {
+          setSchoolStats({ gtk: "Tidak tersedia", sarpras: "Tidak tersedia" });
+        }
+      }
+    };
+
+    loadSchoolStats();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
@@ -162,33 +204,28 @@ export default function PortalInduk({
         <div className="dashboard-main-column">
           <section className="stats-grid">
             <StatCard
-              label="Guru & Tendik"
-              value="86 Orang"
-              growth="+2,4%"
+              label="Pendidik & Tenaga Kependidikan"
+              value={schoolStats.gtk}
               icon={Users}
               color="blue"
             />
             <StatCard
-              label="Peserta Didik"
-              value="1.248 Siswa"
-              growth="+1,8%"
-              icon={GraduationCap}
-              color="cyan"
-            />
-            <StatCard
               label="Sarana & Prasarana"
-              value="124 Unit"
-              growth="+3,3%"
+              value={schoolStats.sarpras}
               icon={Building2}
               color="teal"
             />
             <StatCard
               label="Mata Pelajaran"
-              value="42 Mapel"
-              growth="− 0,0%"
+              value="Belum tersedia"
               icon={BookOpen}
               color="purple"
-              neutral
+            />
+            <StatCard
+              label="Peserta Didik"
+              value="Belum tersedia"
+              icon={GraduationCap}
+              color="cyan"
             />
           </section>
 
@@ -217,7 +254,43 @@ export default function PortalInduk({
             </div>
           </section>
 
-          </div>
+          <section className="dapodik-banner">
+            <div className="dapodik-database">
+              <Database size={54} strokeWidth={1.5} />
+            </div>
+
+            <div className="dapodik-copy">
+              <h2>Integrasi Dapodik</h2>
+              <p>
+                Tarik dan sinkronkan data sekolah melalui Web Service Dapodik.
+              </p>
+            </div>
+
+            <div className="server-art" aria-hidden="true">
+              <div className="server-platform" />
+              <div className="server-stack">
+                <span />
+                <span />
+                <span />
+              </div>
+              <div className="server-orbit orbit-a" />
+              <div className="server-orbit orbit-b" />
+            </div>
+
+            <button
+              className="dapodik-button"
+              onClick={() =>
+                setNotice(
+                  "Pengaturan integrasi Dapodik akan tersedia setelah konektor dan backend keamanan disiapkan."
+                )
+              }
+            >
+              <RefreshCw size={19} />
+              Kelola Integrasi Dapodik
+              <ArrowRight size={21} />
+            </button>
+          </section>
+        </div>
 
         <aside className="dashboard-sidebar">
           <section className="side-panel activity-panel" id="aktivitas">
@@ -319,43 +392,6 @@ export default function PortalInduk({
             </p>
           </section>
         </aside>
-      </section>
-
-    <section className="dapodik-banner portal-dapodik-wide">
-        <div className="dapodik-database">
-          <Database size={54} strokeWidth={1.5} />
-        </div>
-
-        <div className="dapodik-copy">
-          <h2>Integrasi Dapodik</h2>
-          <p>
-            Tarik dan sinkronkan data sekolah melalui Web Service Dapodik.
-          </p>
-        </div>
-
-        <div className="server-art" aria-hidden="true">
-          <div className="server-platform" />
-          <div className="server-stack">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div className="server-orbit orbit-a" />
-          <div className="server-orbit orbit-b" />
-        </div>
-
-        <button
-          className="dapodik-button"
-          onClick={() =>
-            setNotice(
-              "Pengaturan integrasi Dapodik akan tersedia setelah konektor dan backend keamanan disiapkan."
-            )
-          }
-        >
-          <RefreshCw size={19} />
-          Kelola Integrasi Dapodik
-          <ArrowRight size={21} />
-        </button>
       </section>
 
       <footer className="dashboard-footer">

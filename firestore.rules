@@ -368,6 +368,7 @@ service cloud.firestore {
           'jabatan',
           'statusKepegawaian',
           'pendidikanTerakhir',
+          'linearitasPendidikan',
           'sumberData',
           'syncStatus',
           'schoolId',
@@ -384,9 +385,40 @@ service cloud.firestore {
         && data.nama.size() <= 150
         && data.nip is string
         && data.nip.size() <= 30
-        && data.jabatan is string
-        && data.jabatan.size() > 0
-        && data.jabatan.size() <= 100
+        && (
+          (data.jabatan is string
+            && data.jabatan.size() > 0
+            && data.jabatan.size() <= 100)
+          ||
+          (data.jabatan is list
+            && data.jabatan.size() > 0
+            && data.jabatan.size() <= 18
+            && data.jabatan.hasOnly([
+              'Kepala Sekolah',
+              'Wakil Kepala Sekolah Bidang Kurikulum',
+              'Wakil Kepala Sekolah Bidang Kesiswaan',
+              'Wakil Kepala Sekolah Bidang Sarana & Prasarana',
+              'Wakil Kepala Sekolah Bidang Humas',
+              'Guru',
+              'Kepala Administrasi Sekolah',
+              'Tenaga Administrasi Sekolah',
+              'Operator Dapodik',
+              'Kepala Perpustakaan',
+              'Tenaga Perpustakaan',
+              'Kepala Laboratorium',
+              'Tenaga Laboratorium',
+              'Kepala UKS',
+              'Tenaga UKS',
+              'Petugas Keamanan',
+              'Petugas Kebersihan',
+              'Penjaga Sekolah'
+            ]))
+        )
+        && (
+          !data.keys().hasAny(['linearitasPendidikan'])
+          || (data.linearitasPendidikan is string
+            && data.linearitasPendidikan.size() <= 150)
+        )
         && data.statusKepegawaian in [
           'PNS',
           'PPPK',
@@ -394,6 +426,8 @@ service cloud.firestore {
         ]
         && data.pendidikanTerakhir in [
           'SMA',
+          'D1',
+          'D2',
           'D3',
           'S1',
           'S2',
@@ -453,6 +487,7 @@ service cloud.firestore {
             'jabatan',
             'statusKepegawaian',
             'pendidikanTerakhir',
+            'linearitasPendidikan',
             'sumberData',
             'syncStatus',
             'updatedAt',

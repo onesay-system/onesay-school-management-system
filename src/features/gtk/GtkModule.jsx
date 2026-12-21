@@ -45,12 +45,98 @@ import {
 } from "lucide-react";
 import "./gtk.css";
 
+const JABATAN_OPTIONS = [
+  "Kepala Sekolah",
+  "Wakil Kepala Sekolah Bidang Kurikulum",
+  "Wakil Kepala Sekolah Bidang Kesiswaan",
+  "Wakil Kepala Sekolah Bidang Sarana & Prasarana",
+  "Wakil Kepala Sekolah Bidang Humas",
+  "Guru",
+  "Kepala Administrasi Sekolah",
+  "Tenaga Administrasi Sekolah",
+  "Operator Dapodik",
+  "Kepala Perpustakaan",
+  "Tenaga Perpustakaan",
+  "Kepala Laboratorium",
+  "Tenaga Laboratorium",
+  "Kepala UKS",
+  "Tenaga UKS",
+  "Petugas Keamanan",
+  "Petugas Kebersihan",
+  "Penjaga Sekolah",
+];
+
+const normalizeJabatan = (value) => {
+  const values = Array.isArray(value) ? value : [value];
+  return [...new Set(values.map((item) => String(item || "").trim()).filter(Boolean))];
+};
+
+// Menyamakan label jabatan lama dengan pilihan resmi agar dokumen lama
+// tetap dapat diedit tanpa mengirim nilai yang ditolak Firestore Rules.
+const canonicalizeJabatan = (value) => {
+  const legacyMap = {
+    "Kepala Tata Usaha": "Kepala Administrasi Sekolah",
+    "Tata Usaha": "Tenaga Administrasi Sekolah",
+    "Pustakawan": "Tenaga Perpustakaan",
+    "Petugas Perpustakaan": "Tenaga Perpustakaan",
+    "Laboran": "Tenaga Laboratorium",
+    "Petugas Laboratorium": "Tenaga Laboratorium",
+  };
+
+  const normalized = normalizeJabatan(value).map((role) => {
+    if (JABATAN_OPTIONS.includes(role)) return role;
+    if (legacyMap[role]) return legacyMap[role];
+    // Data lama seperti Guru Matematika/Guru PAI disatukan ke kategori Guru.
+    if (/^guru(?:\s|$)/i.test(role)) return "Guru";
+    return role;
+  });
+
+  return [...new Set(normalized)];
+};
+
+const getUnsupportedJabatan = (value) =>
+  canonicalizeJabatan(value).filter((role) => !JABATAN_OPTIONS.includes(role));
+
 const emptyForm = {
   nama: "",
   nip: "",
-  jabatan: "",
+  jabatan: [],
   status: "PNS",
   pendidikan: "S1",
+  linearitasPendidikan: "",
+};
+
+const formatNomorInduk = (value) => {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length !== 18) return digits || "-";
+  return `${digits.slice(0, 8)} ${digits.slice(8, 14)} ${digits.slice(14, 15)} ${digits.slice(15)}`;
+};
+
+const getJabatanPriority = (jabatan = []) => {
+  const value = normalizeJabatan(jabatan).join(" ").toLowerCase();
+  if (value.includes("kepala sekolah") && !value.includes("wakil")) return 0;
+  if (value.includes("wakil kepala sekolah") && value.includes("kurikulum")) return 1;
+  if (value.includes("wakil kepala sekolah") && value.includes("kesiswaan")) return 2;
+  if (value.includes("wakil kepala sekolah") && (value.includes("sarana") || value.includes("prasarana"))) return 3;
+  if (value.includes("wakil kepala sekolah") && value.includes("humas")) return 4;
+  if (value.includes("guru")) return 5;
+  return 6;
+};
+
+const getNomorIndukLabel = (item) => {
+  if (!item.nip || item.nip === "-") return "-";
+  return item.status === "PPPK" ? "NIPPPK" : "NIP";
+};
+
+// Kapitalisasi hanya nama orang; gelar setelah koma dipertahankan apa adanya.
+const formatNamaPTK = (nama = "") => {
+  const value = String(nama).trim();
+  if (!value) return "-";
+  const commaIndex = value.indexOf(",");
+  if (commaIndex === -1) return value.toLocaleUpperCase("id-ID");
+  const namaOrang = value.slice(0, commaIndex).trim().toLocaleUpperCase("id-ID");
+  const gelar = value.slice(commaIndex + 1).trim();
+  return gelar ? `${namaOrang}, ${gelar}` : namaOrang;
 };
 
 function GtkModule({ onBack }) {
@@ -60,9 +146,11 @@ function GtkModule({ onBack }) {
   const [deletingId, setDeletingId] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [savingData, setSavingData] = useState(false);
+  const [modalSaveMessage, setModalSaveMessage] = useState("");
+  const [modalSaveType, setModalSaveType] = useState("error");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
-  const [filterSumber, setFilterSumber] = useState("Semua");
+  const [filterJabatan, setFilterJabatan] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -94,9 +182,10 @@ const [configLoading, setConfigLoading] = useState(false);
           ...item,
           nama: item.nama || "",
           nip: item.nip || "-",
-          jabatan: item.jabatan || "",
+          jabatan: normalizeJabatan(item.jabatan),
           status: item.statusKepegawaian || "Non-ASN",
           pendidikan: item.pendidikanTerakhir || "-",
+          linearitasPendidikan: item.linearitasPendidikan || item.programStudi || item.jurusan || "",
           sumber: item.sumberData || "Manual",
           sinkron: item.syncStatus || "Belum disinkronkan",
         }));
@@ -115,23 +204,25 @@ const [configLoading, setConfigLoading] = useState(false);
   }, []);
 
   const filteredData = useMemo(() => {
-    return gtkData.filter((item) => {
-      const keyword = search.toLowerCase();
-
-      const cocokPencarian =
-        item.nama.toLowerCase().includes(keyword) ||
-        item.nip.toLowerCase().includes(keyword) ||
-        item.jabatan.toLowerCase().includes(keyword);
-
-      const cocokStatus =
-        filterStatus === "Semua" || item.status === filterStatus;
-
-      const cocokSumber =
-        filterSumber === "Semua" || item.sumber === filterSumber;
-
-      return cocokPencarian && cocokStatus && cocokSumber;
-    });
-  }, [gtkData, search, filterStatus, filterSumber]);
+    return gtkData
+      .filter((item) => {
+        const keyword = search.toLowerCase();
+        const cocokPencarian =
+          item.nama.toLowerCase().includes(keyword) ||
+          String(item.nip || "").toLowerCase().includes(keyword) ||
+          normalizeJabatan(item.jabatan).join(" ").toLowerCase().includes(keyword) ||
+          String(item.linearitasPendidikan || "").toLowerCase().includes(keyword);
+        const itemRoles = normalizeJabatan(item.jabatan);
+        const cocokStatus = filterStatus === "Semua" || item.status === filterStatus;
+        const cocokJabatan = filterJabatan.length === 0 ||
+          filterJabatan.some((role) => itemRoles.includes(role));
+        return cocokPencarian && cocokStatus && cocokJabatan;
+      })
+      .sort((a, b) => {
+        const priority = getJabatanPriority(a.jabatan) - getJabatanPriority(b.jabatan);
+        return priority || a.nama.localeCompare(b.nama, "id");
+      });
+  }, [gtkData, search, filterStatus, filterJabatan]);
 
   const totalPNS = gtkData.filter((item) => item.status === "PNS").length;
   const totalPPPK = gtkData.filter((item) => item.status === "PPPK").length;
@@ -142,65 +233,95 @@ const [configLoading, setConfigLoading] = useState(false);
   const openAddForm = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setModalSaveMessage("");
     setShowForm(true);
   };
 
   const openEditForm = (item) => {
     setEditingId(item.id);
+    setModalSaveMessage("");
     setForm({
       nama: item.nama || "",
       nip: item.nip === "-" ? "" : item.nip || "",
-      jabatan: item.jabatan || "",
+      jabatan: canonicalizeJabatan(item.jabatan),
       status: item.status || "PNS",
       pendidikan: item.pendidikan || "S1",
+      linearitasPendidikan: item.linearitasPendidikan || item.programStudi || item.jurusan || "",
     });
     setShowForm(true);
   };
 
   const handleSave = async (event) => {
     event.preventDefault();
+    setModalSaveMessage("");
 
-    if (!form.nama.trim() || !form.jabatan.trim()) {
-      setNotice("Nama dan jabatan wajib diisi.");
+    if (!form.nama.trim() || form.jabatan.length === 0) {
+      setModalSaveType("error");
+      setModalSaveMessage("Nama lengkap dan minimal satu jabatan wajib diisi.");
+      return;
+    }
+
+    const jabatanBersih = canonicalizeJabatan(form.jabatan);
+    const jabatanTidakValid = getUnsupportedJabatan(jabatanBersih);
+    if (jabatanTidakValid.length > 0) {
+      setModalSaveType("error");
+      setModalSaveMessage(`Jabatan berikut belum termasuk pilihan resmi: ${jabatanTidakValid.join(", ")}. Ubah pilihan jabatan sebelum menyimpan.`);
       return;
     }
 
     setSavingData(true);
-
     try {
-      const existingRecord =
-        editingId !== null
-          ? gtkData.find((item) => item.id === editingId)
-          : null;
-
+      const existingRecord = editingId !== null
+        ? gtkData.find((item) => item.id === editingId)
+        : null;
       const payload = {
         nama: form.nama.trim(),
         nip: form.nip.trim(),
-        jabatan: form.jabatan.trim(),
+        jabatan: jabatanBersih,
         statusKepegawaian: form.status,
         pendidikanTerakhir: form.pendidikan,
+        linearitasPendidikan: form.linearitasPendidikan.trim(),
         sumberData: existingRecord?.sumber || "Manual",
-        syncStatus:
-          existingRecord?.sumber === "Dapodik"
-            ? "Perlu diperiksa"
-            : "Belum disinkronkan",
+        syncStatus: existingRecord?.sumber === "Dapodik"
+          ? "Perlu diperiksa"
+          : "Belum disinkronkan",
       };
 
       if (editingId !== null) {
         await updateRecord("gtk", editingId, payload);
-        setNotice("Data PTK berhasil diperbarui di Firestore.");
       } else {
         await createRecord("gtk", payload);
-        setNotice("Data PTK berhasil disimpan ke Firestore.");
       }
 
+      setModalSaveType("success");
+      setModalSaveMessage(editingId !== null
+        ? "Data PTK berhasil diperbarui."
+        : "Data PTK berhasil disimpan.");
+      await loadGtkData();
       setShowForm(false);
       setForm(emptyForm);
       setEditingId(null);
-      await loadGtkData();
+      setNotice(editingId !== null
+        ? "Data PTK berhasil diperbarui di Firestore."
+        : "Data PTK berhasil disimpan ke Firestore.");
     } catch (error) {
       console.error("Gagal menyimpan GTK:", error);
-      setNotice(error.message || "Gagal menyimpan data GTK.");
+      const code = error?.code || "";
+      let message = error?.message || "Terjadi kesalahan saat menyimpan data PTK.";
+      if (code === "permission-denied" || /insufficient permissions/i.test(message)) {
+        message = "Firestore menolak perubahan. Pastikan akun memiliki role admin_induk/admin_gtk, Custom Claims gtk aktif, dan schoolId akun sama dengan schoolId dokumen. Data jabatan juga harus berupa pilihan resmi. Tidak ada perubahan yang disimpan.";
+      } else if (code === "failed-precondition") {
+        message = `Firestore belum dapat menyelesaikan perubahan: ${message}. Periksa indeks atau kondisi transaksi.`;
+      } else if (code === "unavailable" || code === "deadline-exceeded") {
+        message = "Layanan Firestore sedang tidak tersedia atau koneksi terputus. Periksa internet lalu coba simpan kembali.";
+      } else if (code === "not-found") {
+        message = "Data PTK tidak ditemukan. Muat ulang Database PTK sebelum mengedit kembali.";
+      } else if (code) {
+        message = `Gagal menyimpan data PTK (${code}): ${message}`;
+      }
+      setModalSaveType("error");
+      setModalSaveMessage(message);
+      setNotice(message);
     } finally {
       setSavingData(false);
     }
@@ -501,7 +622,7 @@ const [configLoading, setConfigLoading] = useState(false);
             <Search size={18} />
             <input
               type="search"
-              placeholder="Cari nama, NIP, atau jabatan..."
+              placeholder="Cari nama, NIP/NIPPPK, jabatan, atau linearitas..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -518,111 +639,86 @@ const [configLoading, setConfigLoading] = useState(false);
             <option value="Non-ASN">Non-ASN</option>
           </select>
 
-          <select
-            value={filterSumber}
-            onChange={(event) => setFilterSumber(event.target.value)}
-            aria-label="Filter sumber data"
-          >
-            <option value="Semua">Semua Sumber</option>
-            <option value="Dapodik">Dapodik</option>
-            <option value="Manual">Manual</option>
-          </select>
+          <details className="gtk-multi-select gtk-filter-jabatan">
+            <summary>
+              {filterJabatan.length ? `Jabatan (${filterJabatan.length})` : "Semua Jabatan"}
+            </summary>
+            <div className="gtk-multi-select-options">
+              <button type="button" className="gtk-multi-select-reset" onClick={() => setFilterJabatan([])}>
+                Tampilkan semua jabatan
+              </button>
+              {JABATAN_OPTIONS.map((role) => (
+                <label key={role}>
+                  <input
+                    type="checkbox"
+                    checked={filterJabatan.includes(role)}
+                    onChange={(event) => setFilterJabatan((current) =>
+                      event.target.checked
+                        ? [...current, role]
+                        : current.filter((item) => item !== role)
+                    )}
+                  />
+                  <span>{role}</span>
+                </label>
+              ))}
+            </div>
+          </details>
         </div>
 
         <div className="gtk-table-wrap">
-          <table className="gtk-table">
+          <table className="gtk-table gtk-ptk-table">
             <thead>
               <tr>
                 <th>NO.</th>
-                <th>IDENTITAS PTK</th>
-                <th>NIP</th>
+                <th>NAMA LENGKAP/NIP/NIPPPK</th>
                 <th>JABATAN</th>
-                <th>STATUS</th>
-                <th>SUMBER DATA</th>
-                <th>STATUS SINKRONISASI</th>
+                <th>STATUS KEPEGAWAIAN</th>
+                <th>PENDIDIKAN TERAKHIR</th>
+                <th>LINIERITAS PENDIDIKAN</th>
                 <th>AKSI</th>
               </tr>
             </thead>
-
             <tbody>
               {loadingData ? (
-                <tr>
-                  <td colSpan="8" className="gtk-empty-state">
-                    Memuat data PTK dari Firestore...
-                  </td>
-                </tr>
+                <tr><td colSpan="7" className="gtk-empty-state">Memuat data PTK dari Firestore...</td></tr>
               ) : filteredData.length > 0 ? (
                 filteredData.map((item, index) => (
                   <tr key={item.id}>
                     <td>{index + 1}</td>
-                    <td>
-                      <strong className="gtk-person-name">
-                        {item.nama}
-                      </strong>
-                      <small className="gtk-person-education">
-                        {item.pendidikan}
+                    <td className="gtk-identity-cell">
+                      <strong className="gtk-person-name">{formatNamaPTK(item.nama)}</strong>
+                      <small className="gtk-person-number">
+                        {getNomorIndukLabel(item)}. {formatNomorInduk(item.nip)}
                       </small>
                     </td>
-                    <td>{item.nip}</td>
-                    <td>{item.jabatan}</td>
+                    <td className="gtk-role-cell">
+                      <div className="gtk-role-list">
+                        {normalizeJabatan(item.jabatan).length
+                          ? normalizeJabatan(item.jabatan).map((role) => (
+                              <span className="gtk-role-chip" key={role}>{role}</span>
+                            ))
+                          : "-"}
+                      </div>
+                    </td>
                     <td>
-                      <span
-                        className={`gtk-status-badge ${item.status
-                          .toLowerCase()
-                          .replace("-", "")}`}
-                      >
+                      <span className={`gtk-status-badge ${item.status.toLowerCase().replace(/[^a-z]/g, "")}`}>
                         {item.status}
                       </span>
                     </td>
-                    <td>
-                      <span className="gtk-source-label">
-                        {item.sumber === "Dapodik" ? (
-                          <Database size={13} />
-                        ) : (
-                          <UserRound size={13} />
-                        )}
-                        {item.sumber}
-                      </span>
-                    </td>
-                    <td>
-                      <span
-                        className={`gtk-sync-label ${
-                          item.sinkron === "Tersinkron"
-                            ? "synced"
-                            : item.sinkron === "Perlu diperiksa"
-                              ? "review"
-                              : "pending"
-                        }`}
-                      >
-                        {item.sinkron === "Tersinkron" ? (
-                          <CircleCheck size={13} />
-                        ) : item.sinkron === "Perlu diperiksa" ? (
-                          <AlertCircle size={13} />
-                        ) : (
-                          <Clock3 size={13} />
-                        )}
-                        {item.sinkron}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        className="gtk-edit-button"
-                        onClick={() => openEditForm(item)}
-                        aria-label={`Edit ${item.nama}`}
-                        title="Edit data"
-                      >
+                    <td>{item.pendidikan === "SMA" ? "SMA Sederajat" : item.pendidikan || "-"}</td>
+                    <td className="gtk-linearity-cell">{item.linearitasPendidikan || "-"}</td>
+                    <td className="gtk-actions-cell">
+                      <button className="gtk-edit-button" onClick={() => openEditForm(item)} aria-label={`Edit ${item.nama}`} title="Edit data">
                         <Pencil size={16} />
                       </button>
-                      <button className="gtk-delete-button" onClick={() => handleDelete(item)} disabled={deletingId === item.id} aria-label={`Arsipkan ${item.nama}`} title="Arsipkan data"><Trash2 size={16}/></button>
+                      <button className="gtk-delete-button" onClick={() => handleDelete(item)} disabled={deletingId === item.id} aria-label={`Arsipkan ${item.nama}`} title="Arsipkan data">
+                        <Trash2 size={16} />
+                      </button>
                     </td>
                   </tr>
                 ))
               ) : (
-                <tr>
-                  <td colSpan="8" className="gtk-empty-state">
-                    Tidak ada data GTK yang sesuai dengan pencarian.
-                  </td>
-                </tr>
+                <tr><td colSpan="7" className="gtk-empty-state">Tidak ada data PTK yang sesuai dengan pencarian.</td></tr>
               )}
             </tbody>
           </table>
@@ -689,27 +785,53 @@ const [configLoading, setConfigLoading] = useState(false);
               </label>
 
               <label>
-                NIP
+                NIP / NIPPPK
                 <input
+                  inputMode="numeric"
+                  maxLength={21}
                   value={form.nip}
                   onChange={(event) =>
-                    setForm({ ...form, nip: event.target.value })
+                    setForm({ ...form, nip: event.target.value.replace(/\D/g, "").slice(0, 18) })
                   }
-                  placeholder="Masukkan NIP (jika ada)"
+                  placeholder="18 digit angka; kosongkan jika tidak ada"
                 />
+                <small className="gtk-form-hint">Nomor akan ditampilkan dengan format 8 6 1 3 digit.</small>
               </label>
 
-              <label>
-                Jabatan
-                <input
-                  value={form.jabatan}
-                  onChange={(event) =>
-                    setForm({ ...form, jabatan: event.target.value })
-                  }
-                  placeholder="Contoh: Guru Bahasa Indonesia"
-                  required
-                />
-              </label>
+              <div className="gtk-form-field">
+                <span className="gtk-form-label">Jabatan <b>*</b></span>
+                <details className="gtk-multi-select gtk-form-jabatan">
+                  <summary>
+                    {form.jabatan.length
+                      ? `${form.jabatan.length} jabatan dipilih`
+                      : "Pilih satu atau lebih jabatan"}
+                  </summary>
+                  <div className="gtk-multi-select-options">
+                    {JABATAN_OPTIONS.map((role) => (
+                      <label key={role}>
+                        <input
+                          type="checkbox"
+                          checked={form.jabatan.includes(role)}
+                          onChange={(event) => setForm((current) => ({
+                            ...current,
+                            jabatan: event.target.checked
+                              ? [...current.jabatan, role]
+                              : current.jabatan.filter((item) => item !== role),
+                          }))}
+                        />
+                        <span>{role}</span>
+                      </label>
+                    ))}
+                  </div>
+                </details>
+                {form.jabatan.length > 0 && (
+                  <div className="gtk-selected-roles">
+                    {form.jabatan.map((role) => (
+                      <span key={role}>{role}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <div className="gtk-form-row">
                 <label>
@@ -734,7 +856,9 @@ const [configLoading, setConfigLoading] = useState(false);
                       setForm({ ...form, pendidikan: event.target.value })
                     }
                   >
-                    <option value="SMA">SMA / SMK</option>
+                    <option value="SMA">SMA Sederajat</option>
+                    <option value="D1">D1</option>
+                    <option value="D2">D2</option>
                     <option value="D3">D3</option>
                     <option value="S1">S1</option>
                     <option value="S2">S2</option>
@@ -742,6 +866,27 @@ const [configLoading, setConfigLoading] = useState(false);
                   </select>
                 </label>
               </div>
+
+
+              <label>
+                Linieritas Pendidikan Terakhir
+                <input
+                  value={form.linearitasPendidikan}
+                  onChange={(event) => setForm({ ...form, linearitasPendidikan: event.target.value })}
+                  placeholder="Jurusan SMA atau program studi kuliah"
+                />
+              </label>
+
+              {modalSaveMessage && (
+                <div
+                  className={`gtk-modal-save-feedback ${modalSaveType}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {modalSaveType === "success" ? <CircleCheck size={17} /> : <AlertCircle size={17} />}
+                  <span>{modalSaveMessage}</span>
+                </div>
+              )}
 
               <div className="gtk-modal-actions">
                 <button
