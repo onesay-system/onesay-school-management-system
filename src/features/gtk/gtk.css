@@ -2575,29 +2575,42 @@
 }
 
 
-/* Penyelarasan kolom FOTO PROFIL: header dan kontrol foto berada pada sumbu tengah */
-.gtk-ptk-table thead th:nth-child(2) {
-  text-align: center;
+/* SK & Riwayat Kepegawaian: picker PTK dan SK dalam satu baris yang responsif */
+.kep-picker-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr) minmax(260px, 1fr);
+  gap: 12px;
+  align-items: end;
 }
-
-.gtk-ptk-table tbody td.gtk-photo-table-cell {
-  text-align: center;
-  vertical-align: middle;
+.kep-picker-controls > label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: #176b4d;
+  font-size: 12px;
+  font-weight: 800;
 }
-
-.gtk-ptk-table .gtk-photo-table-manager {
+.kep-picker-controls .gtk-search-box {
   width: 100%;
-  margin-inline: auto;
-  justify-content: center;
+  min-width: 0;
 }
-
-@media (max-width: 700px) {
-  .gtk-ptk-table thead th:nth-child(2),
-  .gtk-ptk-table tbody td.gtk-photo-table-cell {
-    text-align: center;
+.kep-picker-controls select {
+  min-height: 44px;
+}
+@media (max-width: 1000px) {
+  .kep-picker-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-
-  .gtk-ptk-table .gtk-photo-table-manager {
-    justify-content: center;
+  .kep-picker-search-label {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 700px) {
+  .kep-picker-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kep-picker-search-label {
+    grid-column: auto;
   }
 }

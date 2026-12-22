@@ -5,6 +5,51 @@ import {
   Award, UserRound, AlertCircle, Trash2, CalendarDays
 } from "lucide-react";
 
+const JABATAN_ORDER = [
+  "Kepala Sekolah",
+  "Wakil Kepala Sekolah Bidang Kurikulum",
+  "Wakil Kepala Sekolah Bidang Kesiswaan",
+  "Wakil Kepala Sekolah Bidang Sarana & Prasarana",
+  "Wakil Kepala Sekolah Bidang Humas",
+  "Guru",
+  "Kepala Administrasi Sekolah",
+  "Tenaga Administrasi Sekolah",
+  "Operator Dapodik",
+  "Kepala Perpustakaan",
+  "Tenaga Perpustakaan",
+  "Kepala Laboratorium",
+  "Tenaga Laboratorium",
+  "Kepala UKS",
+  "Tenaga UKS",
+  "Petugas Keamanan",
+  "Petugas Kebersihan",
+  "Penjaga Sekolah",
+];
+
+const SK_OPTIONS = [
+  "SK Pengangkatan Pertama (CPNS / PPPK)",
+  "SK Pengangkatan PNS",
+  "SK Jabatan Fungsional (JF) Guru",
+  "SK Kenaikan Pangkat (SKKP)",
+  "SK Kenaikan Gaji Berkala (KGB)",
+  "SK Kepala Sekolah/Plt",
+  "SK Mutasi",
+  "SK Honor BOSP Disdikbud",
+  "SK Honor Outsourcing",
+  "SK Pembagian Tugas Mengajar (SK Mengajar)",
+  "SK Tugas Tambahan",
+  "SK Kepanitiaan",
+];
+
+const getJabatanPriority = (jabatan = []) => {
+  const roles = (Array.isArray(jabatan) ? jabatan : [jabatan])
+    .map((role) => String(role || "").trim());
+  const priorities = roles
+    .map((role) => JABATAN_ORDER.indexOf(role))
+    .filter((priority) => priority !== -1);
+  return priorities.length ? Math.min(...priorities) : JABATAN_ORDER.length;
+};
+
 const COLLECTIONS = {
   profile: "gtk_kepegawaian",
   history: "gtk_riwayat_kepegawaian",
@@ -45,6 +90,7 @@ const dateLabel = (value) => {
 export default function KepegawaianModule({ gtkData = [] }) {
   const [section, setSection] = useState("profile");
   const [selectedGtkId, setSelectedGtkId] = useState(gtkData[0]?.id || "");
+  const [selectedSkType, setSelectedSkType] = useState("");
   const [profiles, setProfiles] = useState([]);
   const [histories, setHistories] = useState([]);
   const [ranks, setRanks] = useState([]);
@@ -58,9 +104,14 @@ export default function KepegawaianModule({ gtkData = [] }) {
   const [rankForm, setRankForm] = useState(emptyRank);
 
   const selectedGtk = gtkData.find((item) => item.id === selectedGtkId);
-  const filteredGtk = useMemo(() => gtkData.filter((item) =>
-    `${item.nama || ""} ${item.nip || ""}`.toLowerCase().includes(search.toLowerCase())
-  ), [gtkData, search]);
+  const filteredGtk = useMemo(() => gtkData
+    .filter((item) =>
+      `${item.nama || ""} ${item.nip || ""}`.toLowerCase().includes(search.toLowerCase())
+    )
+    .sort((a, b) => {
+      const priority = getJabatanPriority(a.jabatan) - getJabatanPriority(b.jabatan);
+      return priority || String(a.nama || "").localeCompare(String(b.nama || ""), "id");
+    }), [gtkData, search]);
 
   const loadData = async () => {
     if (!selectedGtkId) {
@@ -136,13 +187,22 @@ export default function KepegawaianModule({ gtkData = [] }) {
       <button className="gtk-button secondary" onClick={loadData} disabled={loading}><RefreshCw size={16}/> Muat ulang</button>
     </div>
     <div className="kep-ptk-picker">
-      <label htmlFor="kep-search">Pilih PTK</label>
       <div className="kep-picker-controls">
-        <div className="gtk-search-box"><Search size={17}/><input id="kep-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau NIP..."/></div>
-        <select value={selectedGtkId} onChange={(e) => setSelectedGtkId(e.target.value)} aria-label="Pilih PTK">
-          <option value="">Pilih PTK</option>
-          {filteredGtk.map((item) => <option key={item.id} value={item.id}>{item.nama} — {item.status || "Non-ASN"}</option>)}
-        </select>
+        <label className="kep-picker-search-label" htmlFor="kep-search">Cari PTK
+          <div className="gtk-search-box"><Search size={17}/><input id="kep-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau NIP..."/></div>
+        </label>
+        <label htmlFor="kep-select-ptk">Pilih PTK
+          <select id="kep-select-ptk" value={selectedGtkId} onChange={(e) => setSelectedGtkId(e.target.value)} aria-label="Pilih PTK">
+            <option value="">Pilih PTK</option>
+            {filteredGtk.map((item) => <option key={item.id} value={item.id}>{item.nama} — {item.status || "Non-ASN"}</option>)}
+          </select>
+        </label>
+        <label htmlFor="kep-select-sk">Pilih SK
+          <select id="kep-select-sk" value={selectedSkType} onChange={(e) => setSelectedSkType(e.target.value)} aria-label="Pilih SK">
+            <option value="">Pilih SK</option>
+            {SK_OPTIONS.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
       </div>
       {selectedGtk && <div className="kep-selected-person"><UserRound size={19}/><div><strong>{selectedGtk.nama}</strong><span>{selectedGtk.nip || "Tanpa NIP"} · {selectedGtk.status || "Non-ASN"}</span></div></div>}
     </div>
