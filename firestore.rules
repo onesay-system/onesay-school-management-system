@@ -982,9 +982,26 @@ service cloud.firestore {
 
     // Profil sekolah: hanya informasi institusi yang aman untuk publik.
     match /public_profil/{docId} {
-      allow get, list: if resource.data.isPublished == true
-        || (canManagePublicPortal()
-          && resource.data.schoolId == request.auth.token.schoolId);
+      // Admin Induk dapat membaca dokumen profil berdasarkan ID schoolId,
+      // termasuk saat dokumen belum dibuat (agar UI dapat menampilkan form awal).
+      // Pengunjung hanya dapat membaca dokumen yang sudah dipublikasikan.
+      allow get: if (
+          canManagePublicPortal()
+          && docId == request.auth.token.schoolId
+        )
+        || resource.data.isPublished == true
+        || (
+          canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId
+        );
+
+      // Query daftar untuk publik hanya boleh mengambil dokumen terbit.
+      // Query Admin Induk harus dibatasi ke schoolId miliknya.
+      allow list: if resource.data.isPublished == true
+        || (
+          canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId
+        );
       allow create: if canManagePublicPortal()
         && request.resource.data.schoolId == request.auth.token.schoolId
         && request.resource.data.keys().hasOnly([
