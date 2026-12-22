@@ -157,3 +157,16 @@
 
 /* Public activity gallery */
 .public-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}.public-gallery-card{display:flex;flex-direction:column;gap:8px;text-align:left;padding:0 0 14px;border:1px solid rgba(22,95,65,.12);border-radius:16px;overflow:hidden;background:#fff;color:#174735;cursor:pointer;box-shadow:0 10px 28px rgba(14,70,48,.06)}.public-gallery-card img{width:100%;aspect-ratio:4/3;object-fit:cover}.public-gallery-card span,.public-gallery-card strong,.public-gallery-card small{margin:0 14px}.public-gallery-card span,.public-gallery-card small{font-size:12px;color:#668276}.public-gallery-card strong{font-size:16px}.public-gallery-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(3,25,18,.78);backdrop-filter:blur(8px)}.public-gallery-modal-panel{position:relative;width:min(100%,1000px);max-height:90vh;overflow:auto;padding:clamp(18px,3vw,30px);border-radius:20px;background:#f8fcf9;color:#174735}.public-gallery-modal-panel>span{font-size:12px;color:#8d712b}.public-gallery-modal-panel h2{margin:6px 42px 8px 0}.public-gallery-close{position:absolute;right:16px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:#e6f0e9;color:#174735;font-size:26px;cursor:pointer}.public-gallery-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:18px}.public-gallery-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(max-width:600px){.public-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.public-gallery-card{border-radius:12px}.public-gallery-card span,.public-gallery-card strong,.public-gallery-card small{margin-left:10px;margin-right:10px}.public-gallery-card strong{font-size:14px}.public-gallery-modal{padding:8px}.public-gallery-modal-panel{max-height:94vh;border-radius:14px}.public-gallery-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
+
+/* Informasi akademik publik */
+.public-academic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.public-academic-card{overflow:hidden;border:1px solid #dcebe0;border-radius:18px;background:linear-gradient(145deg,#fff,#f5faf6);box-shadow:0 10px 28px #1c69400b}
+.public-academic-card>img{width:100%;height:180px;object-fit:cover;display:block}
+.public-academic-body{padding:20px}
+.public-academic-body>span{font-size:11px;font-weight:800;letter-spacing:.04em;color:#9a762a}
+.public-academic-body h3{margin:9px 0;color:#174d3b;font-size:19px}
+.public-academic-body p,.public-academic-full{color:#63796c;line-height:1.65;white-space:pre-wrap}
+.public-academic-body details{margin-top:12px;color:#176348}
+.public-academic-body summary{cursor:pointer;font-weight:700}
+.public-academic-body>a{display:inline-block;margin-top:12px;color:#176348;font-weight:700;text-decoration:underline}

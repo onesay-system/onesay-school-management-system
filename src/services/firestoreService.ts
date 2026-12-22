@@ -1283,3 +1283,105 @@ export async function setPublicAchievementPublished(schoolId: string, id: string
   if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Data prestasi tidak ditemukan.");
   await updateDoc(ref, { isPublished, updatedBy: user.uid, updatedAt: serverTimestamp() });
 }
+
+
+// ============================================================
+// 17. INFORMASI AKADEMIK PUBLIK
+// ============================================================
+const PUBLIC_ACADEMIC_COLLECTION = "public_akademik";
+
+export async function getManagedPublicAcademic(schoolId: string) {
+  await assertPublicPortalAdmin(schoolId);
+  const snap = await getDocs(query(
+    collection(db, PUBLIC_ACADEMIC_COLLECTION),
+    where("schoolId", "==", schoolId)
+  ));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0));
+}
+
+export async function getPublishedPublicAcademic() {
+  const snap = await getDocs(query(
+    collection(db, PUBLIC_ACADEMIC_COLLECTION),
+    where("isPublished", "==", true)
+  ));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) =>
+      Number(a.urutan || 0) - Number(b.urutan || 0) ||
+      String(a.judul || "").localeCompare(String(b.judul || ""), "id")
+    );
+}
+
+export async function savePublicAcademic(
+  schoolId: string,
+  input: Record<string, unknown>,
+  id?: string
+) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const judul = String(input.judul || "").trim();
+  const ringkasan = String(input.ringkasan || "").trim();
+  const isi = String(input.isi || "").trim();
+  const kategori = String(input.kategori || "Informasi Kurikulum").trim();
+  const tahunPelajaran = String(input.tahunPelajaran || "").trim();
+  const semester = String(input.semester || "").trim();
+  const coverUrl = String(input.coverUrl || "").trim();
+  const tautan = String(input.tautan || "").trim();
+  const urutan = Number(input.urutan || 0);
+
+  if (!judul || !ringkasan || !isi) {
+    throw new Error("Judul, ringkasan, dan isi informasi wajib diisi.");
+  }
+  if (coverUrl && !/^https:\/\//i.test(coverUrl)) {
+    throw new Error("URL gambar sampul harus menggunakan HTTPS.");
+  }
+  if (tautan && !/^https:\/\//i.test(tautan)) {
+    throw new Error("Tautan dokumen harus menggunakan HTTPS.");
+  }
+  if (!Number.isFinite(urutan) || urutan < 0) {
+    throw new Error("Urutan tampilan tidak valid.");
+  }
+
+  const ref = id
+    ? doc(db, PUBLIC_ACADEMIC_COLLECTION, id)
+    : doc(collection(db, PUBLIC_ACADEMIC_COLLECTION));
+  const payload = {
+    schoolId, judul, ringkasan, isi, kategori, tahunPelajaran, semester,
+    coverUrl, tautan, urutan, updatedBy: user.uid, updatedAt: serverTimestamp()
+  };
+
+  if (id) {
+    await runTransaction(db, async transaction => {
+      const existing = await transaction.get(ref);
+      if (!existing.exists() || existing.data().schoolId !== schoolId) {
+        throw new Error("Informasi akademik tidak ditemukan.");
+      }
+      transaction.update(ref, payload);
+    });
+  } else {
+    await runTransaction(db, async transaction => {
+      transaction.set(ref, {
+        ...payload, isPublished: false,
+        createdBy: user.uid, createdAt: serverTimestamp()
+      });
+    });
+  }
+}
+
+export async function setPublicAcademicPublished(
+  schoolId: string,
+  id: string,
+  isPublished: boolean
+) {
+  if (typeof isPublished !== "boolean") throw new Error("Status publikasi tidak valid.");
+  const user = await assertPublicPortalAdmin(schoolId);
+  const ref = doc(db, PUBLIC_ACADEMIC_COLLECTION, id);
+  await runTransaction(db, async transaction => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists() || snap.data().schoolId !== schoolId) {
+      throw new Error("Informasi akademik tidak ditemukan.");
+    }
+    transaction.update(ref, {
+      isPublished, updatedBy: user.uid, updatedAt: serverTimestamp()
+    });
+  });
+}
