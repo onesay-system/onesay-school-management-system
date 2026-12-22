@@ -196,7 +196,9 @@
   outline: 3px solid rgba(246, 221, 151, .78);
   outline-offset: 3px;
 }
-.login-role-option:last-child { grid-column: 1 / -1; }
+
+.login-public-option { text-decoration: none; }
+.login-public-option:visited { color: #f4fff9; }
 .login-role-icon {
   width: 41px;
   height: 41px;
@@ -289,7 +291,6 @@
   .login-page { padding: 26px 14px; }
   .login-card { padding: 22px 17px; border-radius: 20px; }
   .login-role-grid { grid-template-columns: 1fr; }
-  .login-role-option:last-child { grid-column: auto; }
   .login-heading h1 { font-size: 25px; }
   .login-brand { margin-bottom: 18px; }
   .login-hero-background { background-position: 58% center; opacity: .38; }

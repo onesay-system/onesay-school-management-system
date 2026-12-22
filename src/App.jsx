@@ -7,6 +7,8 @@ import AdminAccountsPage from "./features/adminAccounts/AdminAccountsPage";
 import AdminSchoolProfilePage from "./features/portal-induk/AdminSchoolProfilePage";
 import AdminPublicGtkPage from "./features/portal-induk/AdminPublicGtkPage";
 import AdminPublicNewsPage from "./features/portal-induk/AdminPublicNewsPage";
+import AdminPublicAchievementsPage from "./features/portal-induk/AdminPublicAchievementsPage";
+import AdminPublicGalleryPage from "./features/portal-induk/AdminPublicGalleryPage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
 import {
@@ -31,10 +33,12 @@ import {
   EyeOff,
   GraduationCap,
   Home,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
   Newspaper,
+  Trophy,
   MoreVertical,
   RefreshCw,
   Search,
@@ -117,6 +121,8 @@ const navigation = [
   { id: "school-profile", label: "Profil Sekolah", icon: Building2 },
   { id: "public-gtk", label: "GTK Publik", icon: Users },
   { id: "public-news", label: "Berita Publik", icon: Newspaper },
+  { id: "public-achievements", label: "Prestasi Publik", icon: Trophy },
+  { id: "public-gallery", label: "Galeri Publik", icon: Images },
   { id: "gtk", label: "PTK", icon: Users },
   { id: "sarpras", label: "Sarpras", icon: Building2 },
   { id: "kurikulum", label: "Kurikulum", icon: BookOpen },
@@ -167,7 +173,7 @@ function App() {
   );
 
   const visibleNavigation = navigation.filter((item) => {
-    if (["portal", "laporan", "pengaturan", "accounts", "school-profile", "public-gtk", "public-news"].includes(item.id)) {
+    if (["portal", "laporan", "pengaturan", "accounts", "school-profile", "public-gtk", "public-news", "public-achievements", "public-gallery"].includes(item.id)) {
       return role === "admin_induk";
     }
 
@@ -204,15 +210,15 @@ function App() {
       return;
     }
 
-    if (id === "laporan" || id === "pengaturan" || id === "accounts" || id === "school-profile" || id === "public-gtk" || id === "public-news") {
+    if (id === "laporan" || id === "pengaturan" || id === "accounts" || id === "school-profile" || id === "public-gtk" || id === "public-news" || id === "public-achievements" || id === "public-gallery") {
       if (role !== "admin_induk") {
         setNotice("Anda tidak memiliki izin untuk mengakses halaman ini.");
         return;
       }
     }
 
-    if (id === "school-profile" || id === "public-gtk" || id === "public-news") {
-      setActiveMenu("school-profile");
+    if (id === "school-profile" || id === "public-gtk" || id === "public-news" || id === "public-achievements" || id === "public-gallery") {
+      setActiveMenu(id);
       setNotice("");
       return;
     }
@@ -453,6 +459,10 @@ function App() {
           <AdminPublicGtkPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
         ) : activeMenu === "public-news" ? (
           <AdminPublicNewsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "public-achievements" ? (
+          <AdminPublicAchievementsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "public-gallery" ? (
+          <AdminPublicGalleryPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
         ) : activeMenu === "school-profile" ? (
           <AdminSchoolProfilePage
             schoolId={claims?.schoolId || profile?.schoolId}

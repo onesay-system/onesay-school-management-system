@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getPublishedSchoolProfile, getPublicGtkEntries, getPublishedPublicNews } from "../../services/firestoreService";
+import { getPublishedSchoolProfile, getPublicGtkEntries, getPublishedPublicNews, getPublishedPublicAchievements } from "../../services/firestoreService";
 import {
   ArrowRight,
   BookOpen,
@@ -54,11 +54,17 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const [publicGtk, setPublicGtk] = useState([]);
   const [publicNews, setPublicNews] = useState([]);
+  const [publicAchievements, setPublicAchievements] = useState([]);
+  const [publicAlbums, setPublicAlbums] = useState([]);
+  const [activeAlbum, setActiveAlbum] = useState(null);
+  const [albumPhotos, setAlbumPhotos] = useState([]);
+  const [galleryError, setGalleryError] = useState("");
+  const DRIVE_API = (import.meta.env.VITE_ONESAY_DRIVE_API_URL || "http://localhost:8080").replace(/\/$/, "");
 
   useEffect(() => {
     let active = true;
-    Promise.all([getPublishedSchoolProfile(), getPublicGtkEntries(), getPublishedPublicNews()])
-      .then(([data, gtk, news]) => { if (active) { setSchoolProfile(data); setPublicGtk(gtk); setPublicNews(news); } })
+    Promise.all([getPublishedSchoolProfile(), getPublicGtkEntries(), getPublishedPublicNews(), getPublishedPublicAchievements(), fetch(`${DRIVE_API}/gallery/public/albums`).then(r => r.ok ? r.json() : { albums: [] }).catch(() => ({ albums: [] }))])
+      .then(([data, gtk, news, achievements, gallery]) => { if (active) { setSchoolProfile(data); setPublicGtk(gtk); setPublicNews(news); setPublicAchievements(achievements); setPublicAlbums(gallery.albums || []); } })
       .catch((error) => {
         console.error("Gagal memuat profil sekolah publik:", error);
         if (active) setProfileLoadFailed(true);
@@ -66,6 +72,12 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
     return () => { active = false; };
   }, []);
   const logoUrl = `${basePath}/assets/images/logo-onesay.png`.replace(/\\/g, "/");
+  const openAlbum = async (album) => {
+    setGalleryError(""); setActiveAlbum(album); setAlbumPhotos([]);
+    try { const response = await fetch(`${DRIVE_API}/gallery/public/albums/${encodeURIComponent(album.id)}/photos`); const data = await response.json(); if (!response.ok || !data.success) throw new Error(data.message || "Foto album gagal dimuat."); setAlbumPhotos(data.photos || []); }
+    catch (error) { setGalleryError(error.message || "Foto album gagal dimuat."); }
+  };
+  const closeAlbum = () => { setActiveAlbum(null); setAlbumPhotos([]); };
   const goAdmin = () => {
     setMobileOpen(false);
     onNavigate("/admin");
@@ -175,10 +187,12 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
                 <span className="public-content-icon"><Icon size={23} /></span>
                 <div><span className="public-section-kicker">INFORMASI SEKOLAH</span><h2>{title}</h2><p>{description}</p></div>
               </div>
-              {id === "gtk" ? (publicGtk.length ? <div className="public-gtk-grid">{publicGtk.map((person) => <article className="public-gtk-card" key={person.id}><div className="public-gtk-photo">{person.fotoUrl ? <img src={person.fotoUrl} alt={`Foto ${person.namaTampil}`} loading="lazy"/> : <Users size={28}/>}</div><div><span>{person.kelompok || "GTK"}</span><h3>{person.namaTampil}</h3><p>{person.jabatanTampil}</p></div></article>)}</div> : <ContentPlaceholder title="GTK" />) : id === "berita" ? (publicNews.length ? <div className="public-news-grid">{publicNews.map((item) => <article className="public-news-card" key={item.id}>{item.coverUrl && <img src={item.coverUrl} alt="" loading="lazy"/>}<div className="public-news-body"><span>{item.kategori || "Berita"}</span><h3>{item.judul}</h3><p>{item.ringkasan}</p><details><summary>Baca selengkapnya</summary><div className="public-news-full">{item.isi}</div></details></div></article>)}</div> : <ContentPlaceholder title="berita dan pengumuman" />) : <ContentPlaceholder title={title.toLowerCase()} />}
+              {id === "gtk" ? (publicGtk.length ? <div className="public-gtk-grid">{publicGtk.map((person) => <article className="public-gtk-card" key={person.id}><div className="public-gtk-photo">{person.fotoUrl ? <img src={person.fotoUrl} alt={`Foto ${person.namaTampil}`} loading="lazy"/> : <Users size={28}/>}</div><div><span>{person.kelompok || "GTK"}</span><h3>{person.namaTampil}</h3><p>{person.jabatanTampil}</p></div></article>)}</div> : <ContentPlaceholder title="GTK" />) : id === "berita" ? (publicNews.length ? <div className="public-news-grid">{publicNews.map((item) => <article className="public-news-card" key={item.id}>{item.coverUrl && <img src={item.coverUrl} alt="" loading="lazy"/>}<div className="public-news-body"><span>{item.kategori || "Berita"}</span><h3>{item.judul}</h3><p>{item.ringkasan}</p><details><summary>Baca selengkapnya</summary><div className="public-news-full">{item.isi}</div></details></div></article>)}</div> : <ContentPlaceholder title="berita dan pengumuman" />) : id === "prestasi" ? (publicAchievements.length ? <div className="public-achievements-grid">{publicAchievements.map((item) => <article className="public-achievement-card" key={item.id}>{item.fotoUrl && <img src={item.fotoUrl} alt={`Dokumentasi ${item.judul}`} loading="lazy"/>}<div className="public-achievement-body"><span>{item.tingkat || "Sekolah"}{item.peringkat ? ` · ${item.peringkat}` : ""}</span><h3>{item.judul}</h3><p>{item.deskripsi}</p><time dateTime={item.tanggal}>{item.tanggal}</time></div></article>)}</div> : <ContentPlaceholder title="prestasi" />) : id === "galeri" ? (publicAlbums.length ? <div className="public-gallery-grid">{publicAlbums.map(album => <button className="public-gallery-card" type="button" key={album.id} onClick={() => openAlbum(album)}><img src={`${DRIVE_API}${album.coverUrl}`} alt={album.judul} loading="lazy"/><span>{album.kategori} · {album.tanggal}</span><strong>{album.judul}</strong><small>{album.photoCount} foto</small></button>)}</div> : <ContentPlaceholder title="galeri kegiatan" />) : <ContentPlaceholder title={title.toLowerCase()} />}
             </section>
           ))}
         </section>
+
+        {activeAlbum && <div className="public-gallery-modal" role="dialog" aria-modal="true" aria-label={`Album ${activeAlbum.judul}`} onClick={closeAlbum}><div className="public-gallery-modal-panel" onClick={e => e.stopPropagation()}><button className="public-gallery-close" type="button" onClick={closeAlbum} aria-label="Tutup">×</button><span>{activeAlbum.kategori} · {activeAlbum.tanggal}</span><h2>{activeAlbum.judul}</h2>{activeAlbum.deskripsi && <p>{activeAlbum.deskripsi}</p>}{galleryError && <p>{galleryError}</p>}<div className="public-gallery-photo-grid">{albumPhotos.map(photo => <img key={photo.id} src={`${DRIVE_API}${photo.url}`} alt={activeAlbum.judul} loading="lazy" />)}</div>{!albumPhotos.length && !galleryError && <p>Memuat foto album...</p>}</div></div>}
 
         <section className="public-admin-cta">
           <div><span className="public-section-kicker">AREA INTERNAL</span><h2>Pengelolaan sekolah dalam satu sistem.</h2><p>Pengguna yang memiliki akun dapat masuk ke portal administrasi sesuai hak akses masing-masing.</p></div>

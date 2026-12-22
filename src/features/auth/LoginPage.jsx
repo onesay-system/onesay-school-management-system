@@ -2,7 +2,7 @@ import { useState } from "react";
 import { loginUser } from "../../services/authService";
 import {
   ArrowLeft, ArrowRight, BookOpen, Building2, Eye, EyeOff,
-  GraduationCap, KeyRound, LockKeyhole, Mail, ShieldCheck, Users,
+  GraduationCap, KeyRound, LockKeyhole, Mail, ShieldCheck, Users, Globe,
 } from "lucide-react";
 import "./login.css";
 
@@ -98,6 +98,15 @@ function LoginPage({ onRoleSelected, initialError = "" }) {
                     <ArrowRight className="login-role-arrow" size={17} />
                   </button>
                 ))}
+                <a
+                  className="login-role-option login-public-option"
+                  href={import.meta.env.BASE_URL}
+                  aria-label="Kembali ke halaman publik ONESAY"
+                >
+                  <span className="login-role-icon"><Globe size={21} /></span>
+                  <span className="login-role-copy"><strong>Publik</strong><small>Kembali ke halaman publik ONESAY</small></span>
+                  <ArrowRight className="login-role-arrow" size={17} />
+                </a>
               </div>
             </>
           ) : (

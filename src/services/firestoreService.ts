@@ -1232,3 +1232,54 @@ export async function setPublicNewsPublished(schoolId: string, id: string, isPub
   if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Berita tidak ditemukan.");
   await updateDoc(ref, { isPublished, publishedAt: isPublished ? serverTimestamp() : null, updatedBy: user.uid, updatedAt: serverTimestamp() });
 }
+
+
+// ============================================================
+// 16. PRESTASI PUBLIK SEKOLAH DAN MURID
+// ============================================================
+const PUBLIC_ACHIEVEMENTS_COLLECTION = "public_prestasi";
+
+export async function getManagedPublicAchievements(schoolId: string) {
+  await assertPublicPortalAdmin(schoolId);
+  const snap = await getDocs(query(collection(db, PUBLIC_ACHIEVEMENTS_COLLECTION), where("schoolId", "==", schoolId)));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => String(b.tanggal || "").localeCompare(String(a.tanggal || "")) || Number(a.urutan || 0) - Number(b.urutan || 0));
+}
+
+export async function getPublishedPublicAchievements() {
+  const snap = await getDocs(query(collection(db, PUBLIC_ACHIEVEMENTS_COLLECTION), where("isPublished", "==", true)));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => String(b.tanggal || "").localeCompare(String(a.tanggal || "")) || Number(a.urutan || 0) - Number(b.urutan || 0));
+}
+
+export async function savePublicAchievement(schoolId: string, input: Record<string, unknown>, id?: string) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const judul = String(input.judul || "").trim();
+  const deskripsi = String(input.deskripsi || "").trim();
+  const tingkat = String(input.tingkat || "Sekolah").trim();
+  const peringkat = String(input.peringkat || "").trim();
+  const tanggal = String(input.tanggal || "").trim();
+  const fotoUrl = String(input.fotoUrl || "").trim();
+  const urutan = Number(input.urutan || 0);
+  if (!judul || !deskripsi || !tanggal) throw new Error("Judul, deskripsi, dan tanggal prestasi wajib diisi.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || Number.isNaN(Date.parse(tanggal))) throw new Error("Tanggal prestasi tidak valid.");
+  if (fotoUrl && !/^https:\/\//i.test(fotoUrl)) throw new Error("URL dokumentasi harus menggunakan HTTPS.");
+  if (!Number.isFinite(urutan) || urutan < 0) throw new Error("Urutan tidak valid.");
+  const ref = id ? doc(db, PUBLIC_ACHIEVEMENTS_COLLECTION, id) : doc(collection(db, PUBLIC_ACHIEVEMENTS_COLLECTION));
+  const payload = { schoolId, judul, deskripsi, tingkat, peringkat, tanggal, fotoUrl, urutan, updatedBy: user.uid, updatedAt: serverTimestamp() };
+  if (id) {
+    const existing = await getDoc(ref);
+    if (!existing.exists() || existing.data().schoolId !== schoolId) throw new Error("Data prestasi tidak ditemukan.");
+    await updateDoc(ref, payload);
+  } else {
+    await addDoc(collection(db, PUBLIC_ACHIEVEMENTS_COLLECTION), { ...payload, isPublished: false, createdBy: user.uid, createdAt: serverTimestamp() });
+  }
+}
+
+export async function setPublicAchievementPublished(schoolId: string, id: string, isPublished: boolean) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const ref = doc(db, PUBLIC_ACHIEVEMENTS_COLLECTION, id);
+  const snap = await getDoc(ref);
+  if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Data prestasi tidak ditemukan.");
+  await updateDoc(ref, { isPublished, updatedBy: user.uid, updatedAt: serverTimestamp() });
+}
