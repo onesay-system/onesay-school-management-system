@@ -1,0 +1,194 @@
+import { useEffect, useState } from "react";
+import { getPublishedSchoolProfile, getPublicGtkEntries, getPublishedPublicNews } from "../../services/firestoreService";
+import {
+  ArrowRight,
+  BookOpen,
+  Building2,
+  CalendarDays,
+  ChevronRight,
+  GraduationCap,
+  Images,
+  Menu,
+  Newspaper,
+  School,
+  Trophy,
+  Users,
+  X,
+} from "lucide-react";
+import "./public-portal.css";
+
+const navigation = [
+  { label: "Beranda", href: "#beranda" },
+  { label: "Profil", href: "#profil" },
+  { label: "Akademik", href: "#akademik" },
+  { label: "GTK", href: "#gtk" },
+  { label: "Sarpras", href: "#sarpras" },
+  { label: "Berita", href: "#berita" },
+];
+
+const services = [
+  { id: "akademik", title: "Akademik", description: "Informasi kurikulum, kalender pendidikan, dan kegiatan pembelajaran.", icon: BookOpen, eyebrow: "PEMBELAJARAN" },
+  { id: "gtk", title: "Guru dan Tenaga Kependidikan", description: "Informasi GTK yang telah disetujui untuk ditampilkan kepada publik.", icon: Users, eyebrow: "SUMBER DAYA MANUSIA" },
+  { id: "sarpras", title: "Sarana dan Prasarana", description: "Informasi fasilitas, ruang, dan lingkungan sekolah.", icon: Building2, eyebrow: "FASILITAS SEKOLAH" },
+  { id: "kesiswaan", title: "Kesiswaan", description: "Informasi kegiatan, layanan, dan aktivitas peserta didik.", icon: GraduationCap, eyebrow: "PESERTA DIDIK" },
+  { id: "berita", title: "Berita dan Pengumuman", description: "Kabar, agenda, dan pengumuman resmi sekolah.", icon: Newspaper, eyebrow: "INFORMASI TERKINI" },
+  { id: "prestasi", title: "Prestasi", description: "Dokumentasi pencapaian dan penghargaan sekolah maupun peserta didik.", icon: Trophy, eyebrow: "CAPAIAN SEKOLAH" },
+  { id: "galeri", title: "Galeri", description: "Dokumentasi foto dan kegiatan sekolah yang dipublikasikan.", icon: Images, eyebrow: "DOKUMENTASI" },
+];
+
+function ContentPlaceholder({ title }) {
+  return (
+    <div className="public-empty-state">
+      <span className="public-empty-icon"><CalendarDays size={20} /></span>
+      <div>
+        <strong>Konten {title} sedang disiapkan</strong>
+        <p>Informasi akan ditampilkan setelah diverifikasi dan dipublikasikan oleh pengelola sekolah.</p>
+      </div>
+    </div>
+  );
+}
+
+export default function PublicPortal({ onNavigate, basePath = "" }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [schoolProfile, setSchoolProfile] = useState(null);
+  const [profileLoadFailed, setProfileLoadFailed] = useState(false);
+  const [publicGtk, setPublicGtk] = useState([]);
+  const [publicNews, setPublicNews] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getPublishedSchoolProfile(), getPublicGtkEntries(), getPublishedPublicNews()])
+      .then(([data, gtk, news]) => { if (active) { setSchoolProfile(data); setPublicGtk(gtk); setPublicNews(news); } })
+      .catch((error) => {
+        console.error("Gagal memuat profil sekolah publik:", error);
+        if (active) setProfileLoadFailed(true);
+      });
+    return () => { active = false; };
+  }, []);
+  const logoUrl = `${basePath}/assets/images/logo-onesay.png`.replace(/\\/g, "/");
+  const goAdmin = () => {
+    setMobileOpen(false);
+    onNavigate("/admin");
+  };
+
+  return (
+    <div className="public-site" id="beranda">
+      <header className="public-header">
+        <a className="public-brand" href="#beranda" aria-label="ONESAY Beranda" onClick={() => setMobileOpen(false)}>
+          <img src={logoUrl} alt="Logo ONESAY" />
+          <span><strong>ONESAY</strong><small>PORTAL DIGITAL SEKOLAH</small></span>
+        </a>
+
+        <button
+          className="public-mobile-toggle"
+          type="button"
+          aria-label={mobileOpen ? "Tutup navigasi" : "Buka navigasi"}
+          aria-expanded={mobileOpen}
+          aria-controls="public-main-navigation"
+          onClick={() => setMobileOpen((open) => !open)}
+        >
+          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+
+        <nav id="public-main-navigation" className={`public-nav ${mobileOpen ? "is-open" : ""}`} aria-label="Navigasi utama">
+          {navigation.map((item) => (
+            <a key={item.label} href={item.href} onClick={() => setMobileOpen(false)}>{item.label}</a>
+          ))}
+          <button className="public-login-mobile" type="button" onClick={goAdmin}>Login Admin <ArrowRight size={16} /></button>
+        </nav>
+
+        <button className="public-login-button" type="button" onClick={goAdmin}>
+          Login Admin <ArrowRight size={16} />
+        </button>
+      </header>
+
+      <main>
+        <section className="public-hero" style={{ "--public-hero-image": `url("${basePath}/assets/images/hero-beground.png")` }}>
+          <div className="public-hero-glow" aria-hidden="true" />
+          <div className="public-hero-photo" aria-hidden="true" />
+          <div className="public-hero-content">
+            <span className="public-eyebrow">SATU SEKOLAH · SATU EKOSISTEM · TANPA BATAS</span>
+            <h1>Selamat Datang di <span>{schoolProfile?.namaSekolah || "ONESAY"}</span></h1>
+            <p>Portal informasi dan layanan digital sekolah yang menghubungkan informasi, kegiatan, serta ekosistem pendidikan dalam satu ruang.</p>
+            <div className="public-hero-actions">
+              <a className="public-primary-link" href="#jelajahi">Jelajahi Portal <ArrowRight size={18} /></a>
+              <button className="public-secondary-link" type="button" onClick={goAdmin}>Masuk Administrasi <ChevronRight size={17} /></button>
+            </div>
+            <div className="public-hero-trust"><span className="public-trust-dot" /> Informasi resmi yang dikelola sekolah</div>
+          </div>
+          <div className="public-hero-art" aria-hidden="true">
+            <div className="public-orbit orbit-one" />
+            <div className="public-orbit orbit-two" />
+            <div className="public-emblem"><School size={76} strokeWidth={1.25} /><span>ONESAY</span></div>
+            <span className="public-float float-a">Pendidikan</span>
+            <span className="public-float float-b">Kolaborasi</span>
+            <span className="public-float float-c">Digitalisasi</span>
+          </div>
+          <div className="public-hero-bottom"><span>PORTAL DIGITAL SEKOLAH</span><span>INFORMASI · LAYANAN · KOLABORASI</span></div>
+        </section>
+
+        <section className="public-intro" id="profil">
+          <div>
+            <span className="public-section-kicker">MENGENAL ONESAY</span>
+            <h2>Satu portal untuk mengenal sekolah lebih dekat.</h2>
+          </div>
+          <div className="public-intro-copy">
+            <p>ONESAY menjadi pintu informasi sekolah bagi masyarakat, orang tua, peserta didik, dan seluruh warga sekolah.</p>
+            {schoolProfile ? <>
+              <p>{schoolProfile.sambutan || `Selamat datang di ${schoolProfile.namaSekolah}. Portal ini menyajikan informasi resmi sekolah.`}</p>
+              <div className="public-school-profile-details">
+                {schoolProfile.kepalaSekolah && <p><strong>Kepala Sekolah:</strong> {schoolProfile.kepalaSekolah}</p>}
+                {schoolProfile.alamat && <p><strong>Alamat:</strong> {schoolProfile.alamat}{schoolProfile.kecamatan ? `, ${schoolProfile.kecamatan}` : ""}{schoolProfile.kabupaten ? `, ${schoolProfile.kabupaten}` : ""}{schoolProfile.provinsi ? `, ${schoolProfile.provinsi}` : ""}</p>}
+                {schoolProfile.email && <p><strong>Email:</strong> {schoolProfile.email}</p>}
+                {schoolProfile.telepon && <p><strong>Telepon:</strong> {schoolProfile.telepon}</p>}
+                {schoolProfile.website && <p><strong>Website:</strong> <a href={schoolProfile.website} target="_blank" rel="noreferrer">{schoolProfile.website}</a></p>}
+              </div>
+              {schoolProfile.visi && <div className="public-school-vision"><strong>Visi Sekolah</strong><p>{schoolProfile.visi}</p></div>}
+              {schoolProfile.misi && <div className="public-school-vision"><strong>Misi Sekolah</strong><p>{schoolProfile.misi}</p></div>}
+            </> : <ContentPlaceholder title={profileLoadFailed ? "profil sekolah (gagal dimuat)" : "profil sekolah"} />}
+          </div>
+        </section>
+
+        <section className="public-feature-section" id="jelajahi">
+          <div className="public-section-heading">
+            <span className="public-section-kicker">JELAJAHI ONESAY</span>
+            <h2>Informasi dan layanan sekolah</h2>
+            <p>Pilih bagian yang ingin Anda ketahui.</p>
+          </div>
+          <div className="public-feature-grid">
+            {services.map(({ id, title, description, icon: Icon, eyebrow }) => (
+              <a className="public-feature-card" href={`#${id}`} key={id}>
+                <span className="public-feature-icon"><Icon size={24} /></span>
+                <span className="public-card-eyebrow">{eyebrow}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <span className="public-feature-arrow"><ArrowRight size={18} /></span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="public-content-sections" aria-label="Informasi publik sekolah">
+          {services.map(({ id, title, description, icon: Icon }, index) => (
+            <section className={`public-content-section ${index % 2 ? "is-soft" : ""}`} id={id} key={id}>
+              <div className="public-content-heading">
+                <span className="public-content-icon"><Icon size={23} /></span>
+                <div><span className="public-section-kicker">INFORMASI SEKOLAH</span><h2>{title}</h2><p>{description}</p></div>
+              </div>
+              {id === "gtk" ? (publicGtk.length ? <div className="public-gtk-grid">{publicGtk.map((person) => <article className="public-gtk-card" key={person.id}><div className="public-gtk-photo">{person.fotoUrl ? <img src={person.fotoUrl} alt={`Foto ${person.namaTampil}`} loading="lazy"/> : <Users size={28}/>}</div><div><span>{person.kelompok || "GTK"}</span><h3>{person.namaTampil}</h3><p>{person.jabatanTampil}</p></div></article>)}</div> : <ContentPlaceholder title="GTK" />) : id === "berita" ? (publicNews.length ? <div className="public-news-grid">{publicNews.map((item) => <article className="public-news-card" key={item.id}>{item.coverUrl && <img src={item.coverUrl} alt="" loading="lazy"/>}<div className="public-news-body"><span>{item.kategori || "Berita"}</span><h3>{item.judul}</h3><p>{item.ringkasan}</p><details><summary>Baca selengkapnya</summary><div className="public-news-full">{item.isi}</div></details></div></article>)}</div> : <ContentPlaceholder title="berita dan pengumuman" />) : <ContentPlaceholder title={title.toLowerCase()} />}
+            </section>
+          ))}
+        </section>
+
+        <section className="public-admin-cta">
+          <div><span className="public-section-kicker">AREA INTERNAL</span><h2>Pengelolaan sekolah dalam satu sistem.</h2><p>Pengguna yang memiliki akun dapat masuk ke portal administrasi sesuai hak akses masing-masing.</p></div>
+          <button className="public-login-button" type="button" onClick={goAdmin}>Login Admin <ArrowRight size={16} /></button>
+        </section>
+      </main>
+
+      <footer className="public-footer">
+        <div className="public-footer-bottom"><strong>© ONESAY School Management System</strong><span>Developed by Rohu - CP: <a href="https://wa.me/628993248127" target="_blank" rel="noopener noreferrer">08993248127</a></span></div>
+      </footer>
+    </div>
+  );
+}

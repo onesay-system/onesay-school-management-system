@@ -8,6 +8,7 @@ import {
   updateDoc,
   query,
   where,
+  limit,
   serverTimestamp,
   runTransaction,
   type DocumentData,
@@ -1009,4 +1010,225 @@ export async function updateActiveSemester(
       updatedAt: serverTimestamp(),
     });
   });
+}
+
+
+// ============================================================
+// 13. PROFIL SEKOLAH PUBLIK
+// ============================================================
+
+const PUBLIC_SCHOOL_PROFILE_COLLECTION = "public_profil";
+
+/** Membaca profil publik sekolah tertentu untuk area Admin Induk. */
+export async function getPublicSchoolProfile(schoolId: string) {
+  if (!schoolId || typeof schoolId !== "string") {
+    throw new Error("Identitas sekolah tidak valid.");
+  }
+
+  const user = getAuthenticatedUser();
+  const token = await getIdTokenResult(user, true);
+  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) {
+    throw new Error("Hanya Admin Induk sekolah terkait yang dapat mengelola profil publik.");
+  }
+
+  const snapshot = await getDoc(doc(db, PUBLIC_SCHOOL_PROFILE_COLLECTION, schoolId));
+  if (!snapshot.exists()) return null;
+  const data = snapshot.data();
+  if (data.schoolId !== schoolId) {
+    throw new Error("Data profil publik tidak cocok dengan identitas sekolah.");
+  }
+  return { id: snapshot.id, ...data };
+}
+
+/** Menyimpan draf atau menerbitkan proyeksi profil sekolah yang aman untuk publik. */
+export async function savePublicSchoolProfile(
+  schoolId: string,
+  input: Record<string, unknown>,
+  isPublished: boolean
+): Promise<void> {
+  if (!schoolId || typeof schoolId !== "string") {
+    throw new Error("Identitas sekolah tidak valid.");
+  }
+  if (!input || typeof input !== "object" || typeof isPublished !== "boolean") {
+    throw new Error("Data profil publik tidak valid.");
+  }
+
+  const user = getAuthenticatedUser();
+  const token = await getIdTokenResult(user, true);
+  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) {
+    throw new Error("Hanya Admin Induk sekolah terkait yang dapat mengelola profil publik.");
+  }
+
+  const allowedFields = [
+    "namaSekolah", "npsn", "alamat", "kecamatan", "kabupaten", "provinsi",
+    "kodePos", "email", "telepon", "website", "logoUrl", "coverUrl",
+    "visi", "misi", "sejarah", "sambutan", "kepalaSekolah",
+  ] as const;
+  const profile: Record<string, unknown> = {};
+  for (const key of allowedFields) {
+    const value = input[key];
+    profile[key] = typeof value === "string" ? value.trim() : "";
+  }
+  if (!String(profile.namaSekolah || "").trim()) {
+    throw new Error("Nama sekolah wajib diisi.");
+  }
+
+  const ref = doc(db, PUBLIC_SCHOOL_PROFILE_COLLECTION, schoolId);
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) {
+      transaction.set(ref, {
+        ...profile, schoolId, isPublished,
+        createdBy: user.uid, updatedBy: user.uid,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      });
+      return;
+    }
+
+    const existing = snapshot.data();
+    if (existing.schoolId !== schoolId) {
+      throw new Error("Profil publik tidak termasuk sekolah yang sedang digunakan.");
+    }
+    transaction.update(ref, {
+      ...profile, isPublished, updatedBy: user.uid, updatedAt: serverTimestamp(),
+    });
+  });
+}
+
+/** Pengunjung hanya mengambil satu profil yang telah dipublikasikan. */
+export async function getPublishedSchoolProfile() {
+  const publishedQuery = query(
+    collection(db, PUBLIC_SCHOOL_PROFILE_COLLECTION),
+    where("isPublished", "==", true),
+    limit(1)
+  );
+  const snapshot = await getDocs(publishedQuery);
+  if (snapshot.empty) return null;
+  return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+}
+
+
+// ============================================================
+// 14. GTK PUBLIK — PROYEKSI DATA AMAN
+// ============================================================
+const PUBLIC_GTK_COLLECTION = "public_gtk";
+
+export async function getPublicGtkEntries(schoolId?: string) {
+  const constraints = [where("isPublished", "==", true)];
+  if (schoolId) constraints.push(where("schoolId", "==", schoolId));
+  const snap = await getDocs(query(collection(db, PUBLIC_GTK_COLLECTION), ...constraints));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0));
+}
+
+export async function getManagedPublicGtk(schoolId: string) {
+  const user = getAuthenticatedUser();
+  const token = await getIdTokenResult(user, true);
+  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) {
+    throw new Error("Hanya Admin Induk sekolah terkait yang dapat mengelola GTK publik.");
+  }
+  const snap = await getDocs(query(collection(db, PUBLIC_GTK_COLLECTION), where("schoolId", "==", schoolId)));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0));
+}
+
+export async function savePublicGtkEntry(schoolId: string, input: Record<string, unknown>, id?: string) {
+  const user = getAuthenticatedUser();
+  const token = await getIdTokenResult(user, true);
+  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) {
+    throw new Error("Hanya Admin Induk sekolah terkait yang dapat mengelola GTK publik.");
+  }
+  const namaTampil = String(input.namaTampil || "").trim();
+  const jabatanTampil = String(input.jabatanTampil || "").trim();
+  const fotoUrl = String(input.fotoUrl || "").trim();
+  const kelompok = String(input.kelompok || "Guru").trim();
+  const urutan = Number(input.urutan || 0);
+  if (!namaTampil || !jabatanTampil) throw new Error("Nama dan jabatan tampilan wajib diisi.");
+  if (fotoUrl && !/^https:\/\//i.test(fotoUrl)) throw new Error("URL foto harus menggunakan HTTPS.");
+  if (!Number.isFinite(urutan) || urutan < 0) throw new Error("Urutan tampilan tidak valid.");
+  const ref = id ? doc(db, PUBLIC_GTK_COLLECTION, id) : doc(collection(db, PUBLIC_GTK_COLLECTION));
+  const payload = { schoolId, namaTampil, jabatanTampil, fotoUrl, kelompok, urutan, updatedBy: user.uid, updatedAt: serverTimestamp() };
+  if (id) {
+    const existing = await getDoc(ref);
+    if (!existing.exists() || existing.data().schoolId !== schoolId) throw new Error("Data GTK publik tidak ditemukan.");
+    await updateDoc(ref, payload);
+  } else {
+    await runTransaction(db, async (tx) => tx.set(ref, { ...payload, isPublished: false, createdBy: user.uid, createdAt: serverTimestamp() }));
+  }
+}
+
+export async function setPublicGtkPublished(schoolId: string, id: string, isPublished: boolean) {
+  const user = getAuthenticatedUser();
+  const token = await getIdTokenResult(user, true);
+  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) throw new Error("Akses ditolak.");
+  const ref = doc(db, PUBLIC_GTK_COLLECTION, id);
+  const snap = await getDoc(ref);
+  if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Data GTK publik tidak ditemukan.");
+  await updateDoc(ref, { isPublished, updatedBy: user.uid, updatedAt: serverTimestamp() });
+}
+
+
+// ============================================================
+// 15. BERITA DAN PENGUMUMAN PUBLIK
+// ============================================================
+const PUBLIC_NEWS_COLLECTION = "public_berita";
+
+function makeNewsSlug(value: string): string {
+  return value.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
+}
+
+async function assertPublicPortalAdmin(schoolId: string) {
+  const user = getAuthenticatedUser();
+  const token = await getIdTokenResult(user, true);
+  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) {
+    throw new Error("Hanya Admin Induk sekolah terkait yang dapat mengelola konten publik.");
+  }
+  return user;
+}
+
+export async function getManagedPublicNews(schoolId: string) {
+  await assertPublicPortalAdmin(schoolId);
+  const snap = await getDocs(query(collection(db, PUBLIC_NEWS_COLLECTION), where("schoolId", "==", schoolId)));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => Number(b.urutan || 0) - Number(a.urutan || 0));
+}
+
+export async function getPublishedPublicNews() {
+  const snap = await getDocs(query(collection(db, PUBLIC_NEWS_COLLECTION), where("isPublished", "==", true)));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) => {
+      const ad = a.publishedAt?.toMillis?.() || 0;
+      const bd = b.publishedAt?.toMillis?.() || 0;
+      return bd - ad || Number(a.urutan || 0) - Number(b.urutan || 0);
+    });
+}
+
+export async function savePublicNews(schoolId: string, input: Record<string, unknown>, id?: string) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const judul = String(input.judul || "").trim();
+  const ringkasan = String(input.ringkasan || "").trim();
+  const isi = String(input.isi || "").trim();
+  const coverUrl = String(input.coverUrl || "").trim();
+  const kategori = String(input.kategori || "Berita").trim();
+  const urutan = Number(input.urutan || 0);
+  if (!judul || !ringkasan || !isi) throw new Error("Judul, ringkasan, dan isi berita wajib diisi.");
+  if (coverUrl && !/^https:\/\//i.test(coverUrl)) throw new Error("URL gambar sampul harus menggunakan HTTPS.");
+  if (!Number.isFinite(urutan) || urutan < 0) throw new Error("Urutan tidak valid.");
+  const ref = id ? doc(db, PUBLIC_NEWS_COLLECTION, id) : doc(collection(db, PUBLIC_NEWS_COLLECTION));
+  const payload = { schoolId, judul, slug: makeNewsSlug(judul), ringkasan, isi, coverUrl, kategori, urutan, updatedBy: user.uid, updatedAt: serverTimestamp() };
+  if (id) {
+    const existing = await getDoc(ref);
+    if (!existing.exists() || existing.data().schoolId !== schoolId) throw new Error("Berita tidak ditemukan.");
+    await updateDoc(ref, payload);
+  } else {
+    await addDoc(collection(db, PUBLIC_NEWS_COLLECTION), { ...payload, isPublished: false, publishedAt: null, createdBy: user.uid, createdAt: serverTimestamp() });
+  }
+}
+
+export async function setPublicNewsPublished(schoolId: string, id: string, isPublished: boolean) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const ref = doc(db, PUBLIC_NEWS_COLLECTION, id);
+  const snap = await getDoc(ref);
+  if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Berita tidak ditemukan.");
+  await updateDoc(ref, { isPublished, publishedAt: isPublished ? serverTimestamp() : null, updatedBy: user.uid, updatedAt: serverTimestamp() });
 }

@@ -4,6 +4,9 @@ import SarprasModule from "./features/sarpras/SarprasModule";
 import KurikulumModule from "./features/kurikulum/KurikulumModule";
 import PesertaDidikModule from "./features/peserta-didik/PesertaDidikModule";
 import AdminAccountsPage from "./features/adminAccounts/AdminAccountsPage";
+import AdminSchoolProfilePage from "./features/portal-induk/AdminSchoolProfilePage";
+import AdminPublicGtkPage from "./features/portal-induk/AdminPublicGtkPage";
+import AdminPublicNewsPage from "./features/portal-induk/AdminPublicNewsPage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
 import {
@@ -31,6 +34,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Newspaper,
   MoreVertical,
   RefreshCw,
   Search,
@@ -110,6 +114,9 @@ const modules = [
 
 const navigation = [
   { id: "portal", label: "Portal", icon: Home },
+  { id: "school-profile", label: "Profil Sekolah", icon: Building2 },
+  { id: "public-gtk", label: "GTK Publik", icon: Users },
+  { id: "public-news", label: "Berita Publik", icon: Newspaper },
   { id: "gtk", label: "PTK", icon: Users },
   { id: "sarpras", label: "Sarpras", icon: Building2 },
   { id: "kurikulum", label: "Kurikulum", icon: BookOpen },
@@ -160,7 +167,7 @@ function App() {
   );
 
   const visibleNavigation = navigation.filter((item) => {
-    if (["portal", "laporan", "pengaturan", "accounts"].includes(item.id)) {
+    if (["portal", "laporan", "pengaturan", "accounts", "school-profile", "public-gtk", "public-news"].includes(item.id)) {
       return role === "admin_induk";
     }
 
@@ -197,11 +204,17 @@ function App() {
       return;
     }
 
-    if (id === "laporan" || id === "pengaturan" || id === "accounts") {
+    if (id === "laporan" || id === "pengaturan" || id === "accounts" || id === "school-profile" || id === "public-gtk" || id === "public-news") {
       if (role !== "admin_induk") {
         setNotice("Anda tidak memiliki izin untuk mengakses halaman ini.");
         return;
       }
+    }
+
+    if (id === "school-profile" || id === "public-gtk" || id === "public-news") {
+      setActiveMenu("school-profile");
+      setNotice("");
+      return;
     }
 
     if (id === "pengaturan") {
@@ -434,6 +447,15 @@ function App() {
         ) : activeMenu === "account" ? (
           <AccountSettingsPage
             user={user}
+            onBack={() => setActiveMenu("portal")}
+          />
+        ) : activeMenu === "public-gtk" ? (
+          <AdminPublicGtkPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "public-news" ? (
+          <AdminPublicNewsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
+        ) : activeMenu === "school-profile" ? (
+          <AdminSchoolProfilePage
+            schoolId={claims?.schoolId || profile?.schoolId}
             onBack={() => setActiveMenu("portal")}
           />
         ) : activeMenu === "accounts" ? (

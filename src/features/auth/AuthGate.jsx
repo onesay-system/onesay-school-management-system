@@ -26,7 +26,7 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-function AuthGate({ children }) {
+export function AuthProvider({ children }) {
   const [authState, setAuthState] = useState({
     loading: true,
     user: null,
@@ -35,7 +35,6 @@ function AuthGate({ children }) {
     error: "",
   });
 
-  const [loggingOut, setLoggingOut] = useState(false);
 
   const expectedRoleRef = useRef("");
   const pendingErrorRef = useRef("");
@@ -189,19 +188,29 @@ function AuthGate({ children }) {
     };
   }, [rejectAccess]);
 
-  const handleLogout = async () => {
-    setLoggingOut(true);
+  return (
+    <AuthContext.Provider
+      value={{
+        user: authState.user,
+        profile: authState.profile,
+        claims: authState.claims,
+        role: authState.claims?.role,
+        modules: authState.claims?.modules || {},
+        loading: authState.loading,
+        error: authState.error,
+        onRoleSelected: handleRoleSelected,
+        logout: logoutUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
 
-    try {
-      await logoutUser();
-      expectedRoleRef.current = "";
-    } catch (error) {
-      console.error("Logout error:", error);
-      setLoggingOut(false);
-    }
-  };
+export function AdminGate({ children }) {
+  const { user, loading, error, onRoleSelected } = useAuth();
 
-  if (authState.loading) {
+  if (loading) {
     return (
       <div style={screenStyle}>
         <div style={loadingStyle}>
@@ -213,30 +222,19 @@ function AuthGate({ children }) {
     );
   }
 
-  if (!authState.user) {
+  if (!user) {
     return (
       <LoginPage
-        onRoleSelected={handleRoleSelected}
-        initialError={authState.error}
+        onRoleSelected={onRoleSelected}
+        initialError={error}
       />
     );
   }
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user: authState.user,
-        profile: authState.profile,
-        claims: authState.claims,
-        role: authState.claims?.role,
-        modules: authState.claims?.modules || {},
-        logout: logoutUser,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return children;
 }
+
+export default AuthProvider;
 
 function roleLabel(role) {
   const labels = {
@@ -275,5 +273,3 @@ const spinnerStyle = {
   borderRadius: "50%",
   animation: "onesay-spin 0.8s linear infinite",
 };
-
-export default AuthGate;

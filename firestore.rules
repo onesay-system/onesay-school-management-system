@@ -588,6 +588,124 @@ service cloud.firestore {
     // 13. KOLEKSI GTK LAINNYA
     // ==========================================
 
+    // ==========================================
+    // KOLEKSI KEPEGAWAIAN ONESAY
+    // ==========================================
+    // Tahap fondasi: koleksi khusus Kepegawaian.
+    // Seluruh dokumen harus terikat ke PTK aktif pada sekolah yang sama.
+    // Penghapusan permanen dilarang; gunakan soft delete.
+
+    function validGtkChildBase(data) {
+      return data.keys().hasAll([
+          'gtkId',
+          'schoolId',
+          'isDeleted',
+          'createdBy',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.gtkId is string
+        && data.gtkId.size() > 0
+        && data.schoolId is string
+        && data.schoolId == currentSchoolId()
+        && data.isDeleted is bool
+        && data.createdBy is string
+        && data.updatedBy is string;
+    }
+
+    function validGtkChildCreate() {
+      return validGtkChildBase(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && !request.resource.data.keys().hasAny(['deletedAt', 'deletedBy'])
+        && exists(/databases/$(database)/documents/gtk/$(request.resource.data.gtkId))
+        && get(/databases/$(database)/documents/gtk/$(request.resource.data.gtkId)).data.schoolId == currentSchoolId()
+        && get(/databases/$(database)/documents/gtk/$(request.resource.data.gtkId)).data.isDeleted == false;
+    }
+
+    function validGtkChildUpdate() {
+      return resource.data.isDeleted == false
+        && validGtkChildBase(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.gtkId == resource.data.gtkId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'jenisPegawai', 'nomorSKPengangkatan', 'tanggalSKPengangkatan',
+            'tmt', 'statusAdministrasi', 'instansi', 'unitKerja',
+            'jenisPeristiwa', 'tanggalPeristiwa', 'tanggalEfektif',
+            'nomorSK', 'tanggalSK', 'uraian',
+            'pangkat', 'golongan', 'tmtPangkat',
+            'updatedAt', 'updatedBy'
+          ]);
+    }
+
+    function validGtkChildSoftDelete() {
+      return resource.data.isDeleted == false
+        && request.resource.data.isDeleted == true
+        && request.resource.data.gtkId == resource.data.gtkId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.deletedBy == request.auth.uid
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['isDeleted', 'deletedAt', 'deletedBy', 'updatedAt', 'updatedBy']);
+    }
+
+    match /gtk_kepegawaian/{docId} {
+      allow get, list: if canAccessGtk()
+        && sameSchool(resource.data);
+      allow create: if canAccessGtk()
+        && validGtkChildCreate();
+      allow update: if canAccessGtk()
+        && sameSchool(resource.data)
+        && (
+          validGtkChildUpdate()
+          || validGtkChildSoftDelete()
+        );
+      allow delete: if false;
+    }
+
+    match /gtk_riwayat_kepegawaian/{docId} {
+      allow get, list: if canAccessGtk()
+        && sameSchool(resource.data);
+      allow create: if canAccessGtk()
+        && validGtkChildCreate();
+      allow update: if canAccessGtk()
+        && sameSchool(resource.data)
+        && (
+          validGtkChildUpdate()
+          || validGtkChildSoftDelete()
+        );
+      allow delete: if false;
+    }
+
+    match /gtk_pangkat_golongan/{docId} {
+      allow get, list: if canAccessGtk()
+        && sameSchool(resource.data);
+      allow create: if canAccessGtk()
+        && validGtkChildCreate();
+      allow update: if canAccessGtk()
+        && sameSchool(resource.data)
+        && (
+          validGtkChildUpdate()
+          || validGtkChildSoftDelete()
+        );
+      allow delete: if false;
+    }
+
+    // Koleksi pendukung lain tetap ditutup sampai modul masing-masing dibangun.
     match /gtk_data_pribadi/{docId} {
       allow read, write: if false;
     }
@@ -832,7 +950,223 @@ service cloud.firestore {
     }
 
     // ==========================================
-    // 17. DEFAULT DENY
+    // 17. PUBLIC PORTAL - DATA YANG DIPUBLIKASIKAN
+    // ==========================================
+
+    function canManagePublicPortal() {
+      return signedIn()
+        && request.auth.token.role == 'admin_induk'
+        && request.auth.token.schoolId is string
+        && request.auth.token.schoolId.size() > 0;
+    }
+
+    function validPublicPortalBase(data) {
+      return data.schoolId is string
+        && data.schoolId.size() > 0
+        && data.isPublished is bool
+        && data.createdBy is string
+        && data.updatedBy is string
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function validPublicPortalUpdate() {
+      return resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.isPublished is bool;
+    }
+
+    // Profil sekolah: hanya informasi institusi yang aman untuk publik.
+    match /public_profil/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'namaSekolah', 'npsn', 'alamat',
+          'kecamatan', 'kabupaten', 'provinsi', 'kodePos', 'email',
+          'telepon', 'website', 'logoUrl', 'coverUrl', 'visi', 'misi',
+          'sejarah', 'sambutan', 'kepalaSekolah', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'namaSekolah', 'npsn', 'alamat',
+          'kecamatan', 'kabupaten', 'provinsi', 'kodePos', 'email',
+          'telepon', 'website', 'logoUrl', 'coverUrl', 'visi', 'misi',
+          'sejarah', 'sambutan', 'kepalaSekolah', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // GTK publik: tidak mengizinkan NIK, NIP, alamat, kontak pribadi,
+    // data kepegawaian rinci, maupun dokumen personal.
+    match /public_gtk/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'namaTampil', 'jabatanTampil',
+          'fotoUrl', 'kelompok', 'urutan', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'namaTampil', 'jabatanTampil',
+          'fotoUrl', 'kelompok', 'urutan', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // Informasi akademik publik.
+    match /public_akademik/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'ringkasan', 'isi', 'kategori',
+          'tahunPelajaran', 'semester', 'coverUrl', 'tautan', 'urutan',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'ringkasan', 'isi', 'kategori',
+          'tahunPelajaran', 'semester', 'coverUrl', 'tautan', 'urutan',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // Informasi fasilitas/sarpras yang layak ditampilkan kepada publik.
+    match /public_sarpras/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'nama', 'deskripsi', 'kategori',
+          'fotoUrl', 'urutan', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'nama', 'deskripsi', 'kategori',
+          'fotoUrl', 'urutan', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // Berita dan pengumuman.
+    match /public_berita/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'slug', 'ringkasan', 'isi',
+          'coverUrl', 'kategori', 'publishedAt', 'urutan', 'createdBy',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'slug', 'ringkasan', 'isi',
+          'coverUrl', 'kategori', 'publishedAt', 'urutan', 'createdBy',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // Prestasi sekolah dan murid (tanpa data pribadi sensitif).
+    match /public_prestasi/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'deskripsi', 'tingkat',
+          'peringkat', 'tanggal', 'fotoUrl', 'urutan', 'createdBy',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'deskripsi', 'tingkat',
+          'peringkat', 'tanggal', 'fotoUrl', 'urutan', 'createdBy',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // Galeri foto kegiatan.
+    match /public_galeri/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'deskripsi', 'fotoUrl',
+          'album', 'tanggal', 'urutan', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'deskripsi', 'fotoUrl',
+          'album', 'tanggal', 'urutan', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 18. DEFAULT DENY
     // ==========================================
 
     match /{document=**} {
