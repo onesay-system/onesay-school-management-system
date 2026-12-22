@@ -1,4 +1,6 @@
 import PortalInduk from "./features/portal-induk/PortalInduk";
+import PublicManagementPage from "./features/portal-induk/PublicManagementPage";
+import "./features/portal-induk/public-management.css";
 import GtkModule from "./features/gtk/GtkModule";
 import SarprasModule from "./features/sarpras/SarprasModule";
 import KurikulumModule from "./features/kurikulum/KurikulumModule";
@@ -34,6 +36,7 @@ import {
   EyeOff,
   GraduationCap,
   Home,
+  Globe2,
   Images,
   LayoutDashboard,
   LogOut,
@@ -119,12 +122,7 @@ const modules = [
 
 const navigation = [
   { id: "portal", label: "Portal", icon: Home },
-  { id: "school-profile", label: "Profil Sekolah", icon: Building2 },
-  { id: "public-gtk", label: "GTK Publik", icon: Users },
-  { id: "public-news", label: "Berita Publik", icon: Newspaper },
-  { id: "public-achievements", label: "Prestasi Publik", icon: Trophy },
-  { id: "public-academic", label: "Informasi Akademik", icon: BookOpen },
-  { id: "public-gallery", label: "Galeri Publik", icon: Images },
+  { id: "public", label: "Publik", icon: Globe2 },
   { id: "gtk", label: "PTK", icon: Users },
   { id: "sarpras", label: "Sarpras", icon: Building2 },
   { id: "kurikulum", label: "Kurikulum", icon: BookOpen },
@@ -143,6 +141,7 @@ function App() {
   const modulesAccess = claims?.modules || {};
 
   const [activeMenu, setActiveMenu] = useState("portal");
+  const [activePublicSection, setActivePublicSection] = useState("dashboard");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showToken, setShowToken] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -175,7 +174,7 @@ function App() {
   );
 
   const visibleNavigation = navigation.filter((item) => {
-    if (["portal", "laporan", "pengaturan", "accounts", "school-profile", "public-gtk", "public-news", "public-achievements", "public-academic", "public-gallery"].includes(item.id)) {
+    if (["portal", "public", "laporan", "pengaturan", "accounts"].includes(item.id)) {
       return role === "admin_induk";
     }
 
@@ -201,28 +200,32 @@ function App() {
       return;
     }
 
+    if (id === "public") {
+      if (role !== "admin_induk") {
+        setNotice("Hanya Admin Induk yang dapat mengelola portal publik.");
+        return;
+      }
+      setActivePublicSection("dashboard");
+      setActiveMenu("public");
+      setNotice("");
+      return;
+    }
+
     if (MODULE_PERMISSIONS[id]) {
       if (!canAccessModule(id)) {
         setNotice("Anda tidak memiliki izin untuk mengakses modul ini.");
         return;
       }
-
       setActiveMenu(id);
       setNotice("");
       return;
     }
 
-    if (id === "laporan" || id === "pengaturan" || id === "accounts" || id === "school-profile" || id === "public-gtk" || id === "public-news" || id === "public-achievements" || id === "public-academic" || id === "public-gallery") {
+    if (id === "laporan" || id === "pengaturan" || id === "accounts") {
       if (role !== "admin_induk") {
         setNotice("Anda tidak memiliki izin untuk mengakses halaman ini.");
         return;
       }
-    }
-
-    if (id === "school-profile" || id === "public-gtk" || id === "public-news" || id === "public-achievements" || id === "public-academic" || id === "public-gallery") {
-      setActiveMenu(id);
-      setNotice("");
-      return;
     }
 
     if (id === "pengaturan") {
@@ -457,21 +460,26 @@ function App() {
             user={user}
             onBack={() => setActiveMenu("portal")}
           />
-        ) : activeMenu === "public-gtk" ? (
-          <AdminPublicGtkPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
-        ) : activeMenu === "public-news" ? (
-          <AdminPublicNewsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
-        ) : activeMenu === "public-achievements" ? (
-          <AdminPublicAchievementsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
-        ) : activeMenu === "public-academic" ? (
-          <AdminPublicAcademicPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
-        ) : activeMenu === "public-gallery" ? (
-          <AdminPublicGalleryPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActiveMenu("portal")} />
-        ) : activeMenu === "school-profile" ? (
-          <AdminSchoolProfilePage
-            schoolId={claims?.schoolId || profile?.schoolId}
+        ) : activeMenu === "public" ? (
+          <PublicManagementPage
+            activeSection={activePublicSection}
+            onSectionChange={setActivePublicSection}
             onBack={() => setActiveMenu("portal")}
-          />
+          >
+            {activePublicSection === "school-profile" ? (
+              <AdminSchoolProfilePage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : activePublicSection === "public-gtk" ? (
+              <AdminPublicGtkPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : activePublicSection === "public-news" ? (
+              <AdminPublicNewsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : activePublicSection === "public-achievements" ? (
+              <AdminPublicAchievementsPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : activePublicSection === "public-academic" ? (
+              <AdminPublicAcademicPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : activePublicSection === "public-gallery" ? (
+              <AdminPublicGalleryPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : null}
+          </PublicManagementPage>
         ) : activeMenu === "accounts" ? (
           <AdminAccountsPage
             user={user}
