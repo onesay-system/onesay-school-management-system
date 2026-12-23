@@ -6,7 +6,7 @@ import {
 const sections = [
   { id: "dashboard", label: "Dashboard Publik", icon: LayoutDashboard, description: "Ringkasan pengelolaan konten publik sekolah." },
   { id: "school-profile", label: "Profil Sekolah", icon: Building2, description: "Identitas dan informasi resmi sekolah." },
-  { id: "public-gtk", label: "GTK Publik", icon: Users, description: "Profil guru dan tenaga kependidikan." },
+  { id: "public-gtk", label: "PTK Publik", icon: Users, description: "Profil Pendidik dan Tenaga Kependidikan." },
   { id: "public-news", label: "Berita Publik", icon: Newspaper, description: "Berita, informasi, dan pengumuman sekolah." },
   { id: "public-achievements", label: "Prestasi Publik", icon: Trophy, description: "Prestasi sekolah dan murid." },
   { id: "public-academic", label: "Informasi Akademik", icon: BookOpen, description: "Kalender, kurikulum, dan informasi pembelajaran." },
