@@ -22,3 +22,27 @@
  .spa-section-heading{padding:15px}.spa-form-section .spa-form-grid{padding:16px}.spa-image-previews{grid-template-columns:1fr;padding:0 16px 16px}
  .spa-image-previews img{max-height:130px}.spa-image-previews .spa-cover-preview img{height:130px}
 }
+
+
+/* Upload identitas visual sekolah */
+.spa-upload-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;padding:21px 22px}
+.spa-upload-card{min-width:0;padding:17px;border:1px solid #dcebe1;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#f5fbf6 72%,#fff9e9 100%);box-shadow:0 9px 24px rgba(20,82,54,.045)}
+.spa-upload-copy{margin-bottom:13px}
+.spa-upload-label{display:block;color:#245440;font-size:13px;font-weight:850}
+.spa-upload-copy p{margin:5px 0 0;color:#74877d;font-size:11px;line-height:1.5}
+.spa-upload-preview{display:grid;place-items:center;overflow:hidden;border:1px dashed #bfd8c8;border-radius:13px;background:radial-gradient(ellipse at 20% 15%,rgba(212,239,220,.8),transparent 48%),linear-gradient(135deg,#f3faf5,#fffaf0)}
+.spa-upload-preview.is-logo{height:180px}
+.spa-upload-preview.is-cover{aspect-ratio:16/5;min-height:120px;max-height:190px}
+.spa-upload-preview img{display:block;width:100%;height:100%;max-height:190px;object-fit:contain}
+.spa-upload-preview.is-cover img{object-fit:cover}
+.spa-upload-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:#8aa496;font-size:11px;font-weight:700}
+.spa-upload-input{display:none}
+.spa-upload-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+.spa-upload-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.spa-upload-actions button:disabled{opacity:.55;cursor:wait}
+.spa-upload-button{border:1px solid #b9dfca;background:linear-gradient(110deg,#e4f7eb,#fff7df);color:#176443}
+.spa-upload-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 14px rgba(20,111,73,.12)}
+.spa-upload-remove{border:1px solid #f0d4cc;background:#fff5f1;color:#a64c39}
+.spa-upload-hint{display:block;margin-top:10px;color:#87988e;font-size:10px;line-height:1.5}
+@media(max-width:720px){.spa-upload-grid{grid-template-columns:1fr;padding:16px}.spa-upload-preview.is-logo{height:150px}.spa-upload-preview.is-cover{min-height:115px}.spa-upload-actions{display:grid;grid-template-columns:1fr 1fr}.spa-upload-actions button{width:100%}}
+@media(max-width:420px){.spa-upload-actions{grid-template-columns:1fr}}

@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, Globe2, Save, ShieldCheck, Eye, EyeOff, RefreshCw,
-  Building2, MapPin, Phone, Image as ImageIcon, BookOpen, UserRound,
+  Building2, MapPin, Phone, Image as ImageIcon, BookOpen, Upload,
+  Trash2,
 } from "lucide-react";
+import { auth } from "../../config/firebase";
 import { getPublicSchoolProfile, savePublicSchoolProfile } from "../../services/firestoreService";
 import "./admin-school-profile.css";
 
@@ -36,13 +38,6 @@ const GROUPS = [
     ],
   },
   {
-    id: "visual", title: "Identitas Visual", description: "Gunakan tautan gambar HTTPS yang dapat diakses publik.", icon: ImageIcon,
-    fields: [
-      ["logoUrl", "URL logo sekolah", "url"],
-      ["coverUrl", "URL gambar sampul profil", "url"],
-    ],
-  },
-  {
     id: "about", title: "Profil dan Arah Sekolah", description: "Konten naratif yang akan dibaca pengunjung portal.", icon: BookOpen,
     fields: [
       ["sambutan", "Sambutan kepala sekolah", "textarea"],
@@ -52,6 +47,10 @@ const GROUPS = [
     ],
   },
 ];
+
+const DRIVE_API = (import.meta.env.VITE_ONESAY_DRIVE_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function validOptionalUrl(value, label) {
   if (!value.trim()) return "";
@@ -64,14 +63,31 @@ function validOptionalUrl(value, label) {
   return "";
 }
 
+function getManagedAsset(url, type) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    const match = parsed.pathname.match(new RegExp(`/school-profile/public/[^/]+/${type}/([^/]+)$`));
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function AdminSchoolProfilePage({ schoolId, onBack }) {
   const [form, setForm] = useState(EMPTY);
   const [published, setPublished] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingAsset, setUploadingAsset] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [localPreviews, setLocalPreviews] = useState({ logo: "", cover: "" });
+  const localPreviewUrls = useRef({ logo: "", cover: "" });
+  const logoInput = useRef(null);
+  const coverInput = useRef(null);
+  const previousAssets = useRef({ logoUrl: "", coverUrl: "" });
 
   const load = async () => {
     if (!schoolId) {
@@ -88,10 +104,32 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
         const next = { ...EMPTY };
         for (const key of Object.keys(EMPTY)) next[key] = data[key] ?? "";
         setForm(next);
+        previousAssets.current = { logoUrl: next.logoUrl, coverUrl: next.coverUrl };
         setPublished(data.isPublished === true);
         setUpdatedAt(data.updatedAt?.toDate?.() || null);
+        const user = auth.currentUser;
+        if (user) {
+          const token = await user.getIdToken();
+          const previewEntries = await Promise.all(["logo", "cover"].map(async (type) => {
+            const field = type === "logo" ? "logoUrl" : "coverUrl";
+            const fileId = getManagedAsset(next[field], type);
+            if (!fileId) return [type, ""];
+            const response = await fetch(`${DRIVE_API}/school-profile/assets/${type}/${encodeURIComponent(fileId)}/preview`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!response.ok) return [type, ""];
+            const blob = await response.blob();
+            if (!blob.type.startsWith("image/")) return [type, ""];
+            return [type, URL.createObjectURL(blob)];
+          }));
+          previewEntries.forEach(([type, url]) => {
+            if (url) localPreviewUrls.current[type] = url;
+          });
+          setLocalPreviews(Object.fromEntries(previewEntries));
+        }
       } else {
         setForm(EMPTY);
+        previousAssets.current = { logoUrl: "", coverUrl: "" };
         setPublished(false);
         setUpdatedAt(null);
       }
@@ -106,7 +144,88 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
 
   useEffect(() => { load(); }, [schoolId]);
 
+  useEffect(() => () => {
+    Object.values(localPreviewUrls.current).forEach((url) => { if (url) URL.revokeObjectURL(url); });
+  }, []);
+
   const change = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+
+  const uploadAsset = async (type, file) => {
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setNotice("Gambar harus berformat JPG, PNG, atau WebP.");
+      setError(true);
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setNotice("Ukuran gambar maksimal 5 MB.");
+      setError(true);
+      return;
+    }
+    const user = auth.currentUser;
+    if (!user) {
+      setNotice("Sesi login tidak ditemukan. Silakan login kembali.");
+      setError(true);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    if (localPreviewUrls.current[type]) URL.revokeObjectURL(localPreviewUrls.current[type]);
+    localPreviewUrls.current[type] = previewUrl;
+    setLocalPreviews((current) => ({ ...current, [type]: previewUrl }));
+    setUploadingAsset(type);
+    setNotice("Mengunggah gambar ke Google Drive sekolah...");
+    setError(false);
+
+    try {
+      const token = await user.getIdToken();
+      const body = new FormData();
+      body.append("asset", file);
+      const response = await fetch(`${DRIVE_API}/school-profile/assets/${type}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success || !result.url) {
+        throw new Error(result.message || "Upload gambar gagal.");
+      }
+      const field = type === "logo" ? "logoUrl" : "coverUrl";
+      change(field, result.url);
+      setNotice(`${type === "logo" ? "Logo sekolah" : "Gambar sampul"} berhasil diunggah. Klik Simpan Draf atau Simpan & Publikasikan untuk menerapkan perubahan.`);
+    } catch (e) {
+      if (localPreviewUrls.current[type]) URL.revokeObjectURL(localPreviewUrls.current[type]);
+      localPreviewUrls.current[type] = "";
+      setLocalPreviews((current) => ({ ...current, [type]: "" }));
+      console.error("Upload identitas visual gagal:", e);
+      setNotice(e?.message || "Upload gambar gagal. Periksa koneksi ONESAY Drive API.");
+      setError(true);
+    } finally {
+      setUploadingAsset("");
+    }
+  };
+
+  const cleanupReplacedAssets = async (oldAssets, newAssets) => {
+    const user = auth.currentUser;
+    if (!user) return;
+    const token = await user.getIdToken();
+    const tasks = [
+      ["logo", oldAssets.logoUrl, newAssets.logoUrl],
+      ["cover", oldAssets.coverUrl, newAssets.coverUrl],
+    ];
+    for (const [type, oldUrl, newUrl] of tasks) {
+      const oldFileId = getManagedAsset(oldUrl, type);
+      if (!oldFileId || oldUrl === newUrl) continue;
+      try {
+        await fetch(`${DRIVE_API}/school-profile/assets/${type}/${encodeURIComponent(oldFileId)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch (cleanupError) {
+        console.warn("Pembersihan aset profil lama ditunda:", cleanupError);
+      }
+    }
+  };
 
   const save = async (nextPublished = published) => {
     if (!schoolId) return;
@@ -120,11 +239,14 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
       setError(true);
       return;
     }
-    const urlError = validOptionalUrl(form.website, "Website")
-      || validOptionalUrl(form.logoUrl, "URL logo")
-      || validOptionalUrl(form.coverUrl, "URL gambar sampul");
+    const urlError = validOptionalUrl(form.website, "Website");
     if (urlError) {
       setNotice(urlError);
+      setError(true);
+      return;
+    }
+    if (uploadingAsset) {
+      setNotice("Tunggu hingga upload gambar selesai.");
       setError(true);
       return;
     }
@@ -133,7 +255,10 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
     setNotice("");
     setError(false);
     try {
+      const oldAssets = previousAssets.current;
       await savePublicSchoolProfile(schoolId, form, nextPublished);
+      await cleanupReplacedAssets(oldAssets, form);
+      previousAssets.current = { logoUrl: form.logoUrl, coverUrl: form.coverUrl };
       setPublished(nextPublished);
       setUpdatedAt(new Date());
       setNotice(nextPublished
@@ -146,6 +271,54 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const renderAsset = (type, label, hint, inputRef) => {
+    const field = type === "logo" ? "logoUrl" : "coverUrl";
+    const preview = localPreviews[type] || form[field];
+    const isUploading = uploadingAsset === type;
+    return (
+      <div className={`spa-upload-card ${type === "cover" ? "is-cover" : "is-logo"}`} key={type}>
+        <div className="spa-upload-copy">
+          <span className="spa-upload-label">{label}</span>
+          <p>{hint}</p>
+        </div>
+        <div className={`spa-upload-preview ${type === "logo" ? "is-logo" : "is-cover"}`}>
+          {preview ? (
+            <img src={preview} alt={`Pratinjau ${label}`} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          ) : (
+            <div className="spa-upload-empty"><ImageIcon size={type === "logo" ? 32 : 38} /><span>Belum ada gambar</span></div>
+          )}
+        </div>
+        <input
+          ref={inputRef}
+          className="spa-upload-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) uploadAsset(type, file);
+            e.target.value = "";
+          }}
+        />
+        <div className="spa-upload-actions">
+          <button type="button" className="spa-upload-button" disabled={saving || Boolean(uploadingAsset)} onClick={() => inputRef.current?.click()}>
+            <Upload size={15} /> {isUploading ? "Mengunggah..." : preview ? "Ganti gambar" : "Upload gambar"}
+          </button>
+          {form[field] && (
+            <button type="button" className="spa-upload-remove" disabled={saving || Boolean(uploadingAsset)} onClick={() => {
+              change(field, "");
+              if (localPreviewUrls.current[type]) URL.revokeObjectURL(localPreviewUrls.current[type]);
+              localPreviewUrls.current[type] = "";
+              setLocalPreviews((current) => ({ ...current, [type]: "" }));
+            }}>
+              <Trash2 size={14} /> Hapus
+            </button>
+          )}
+        </div>
+        <small className="spa-upload-hint">{type === "logo" ? "PNG transparan disarankan · Maks. 5 MB" : "Rasio 16:5 atau 16:9 disarankan · Maks. 5 MB"}</small>
+      </div>
+    );
   };
 
   return (
@@ -168,7 +341,7 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
 
       <div className="spa-security">
         <ShieldCheck size={19} />
-        <span>Data disimpan pada koleksi <b>public_profil</b>. Pengunjung hanya dapat membaca profil setelah diterbitkan. Data internal sekolah tidak diubah.</span>
+        <span>Logo dan gambar sampul disimpan pada folder <b>8. PUBLIC_PROFILE</b> Google Drive sekolah. Pengunjung hanya dapat melihat gambar ketika profil dipublikasikan.</span>
       </div>
 
       {loading ? (
@@ -200,21 +373,25 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
                             type={type}
                             value={form[key]}
                             onChange={(e) => change(key, e.target.value)}
-                            placeholder={type === "url" ? "https://..." : `Masukkan ${label.toLowerCase()}`}
+                            placeholder={`Masukkan ${label.toLowerCase()}`}
                           />
                         )}
                       </label>
                     ))}
                   </div>
-                  {group.id === "visual" && (form.logoUrl || form.coverUrl) && (
-                    <div className="spa-image-previews">
-                      {form.logoUrl && <div><span>Pratinjau logo</span><img src={form.logoUrl} alt="Pratinjau logo sekolah" onError={(e) => { e.currentTarget.style.display = "none"; }} /></div>}
-                      {form.coverUrl && <div className="spa-cover-preview"><span>Pratinjau sampul</span><img src={form.coverUrl} alt="Pratinjau sampul sekolah" onError={(e) => { e.currentTarget.style.display = "none"; }} /></div>}
-                    </div>
-                  )}
                 </section>
               );
             })}
+            <section className="spa-form-section spa-visual-section">
+              <div className="spa-section-heading">
+                <span className="spa-section-icon"><ImageIcon size={19} /></span>
+                <div><h2>Identitas Visual</h2><p>Upload logo dan foto sampul yang akan ditampilkan pada profil publik sekolah.</p></div>
+              </div>
+              <div className="spa-upload-grid">
+                {renderAsset("logo", "Logo Sekolah", "Logo resmi untuk identitas sekolah pada portal publik.", logoInput)}
+                {renderAsset("cover", "Gambar Sampul", "Foto utama sekolah untuk memperkuat tampilan profil publik.", coverInput)}
+              </div>
+            </section>
           </div>
 
           <div className="spa-actions">
@@ -224,10 +401,10 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
               {updatedAt && <small>Terakhir diperbarui: {updatedAt.toLocaleString("id-ID")}</small>}
             </div>
             <div className="spa-action-buttons">
-              <button className="spa-save-draft" disabled={saving} onClick={() => save(false)}>
+              <button className="spa-save-draft" disabled={saving || Boolean(uploadingAsset)} onClick={() => save(false)}>
                 <EyeOff size={16} /> Simpan Draf
               </button>
-              <button className="spa-publish" disabled={saving} onClick={() => save(true)}>
+              <button className="spa-publish" disabled={saving || Boolean(uploadingAsset)} onClick={() => save(true)}>
                 <Eye size={16} /> {saving ? "Menyimpan..." : "Simpan & Publikasikan"}
               </button>
             </div>
