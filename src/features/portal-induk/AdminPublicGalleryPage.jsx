@@ -61,6 +61,12 @@ export default function AdminPublicGalleryPage({ schoolId, onBack }) {
     try { const data = await request(`/gallery/albums/${encodeURIComponent(album.id)}/photos`); setPhotos(v => ({ ...v, [album.id]: data.photos || [] })); }
     catch (e) { setError(e.message); }
   };
+  const addPhotos = async (album, selectedFiles) => {
+    if (!selectedFiles?.length) return;
+    setBusy(true); setError(''); setMessage('');
+    try { const body = new FormData(); Array.from(selectedFiles).forEach(file => body.append('photos', file)); await request(`/gallery/albums/${encodeURIComponent(album.id)}/photos`, { method: 'POST', body }); setMessage('Foto berhasil ditambahkan ke album.'); setExpanded(album.id); const data = await request(`/gallery/albums/${encodeURIComponent(album.id)}/photos`); setPhotos(v => ({ ...v, [album.id]: data.photos || [] })); await load(); }
+    catch (e) { setError(e.message); } finally { setBusy(false); }
+  };
   const removePhoto = async (album, photo) => {
     if (!window.confirm('Hapus foto ini dari album?')) return;
     setBusy(true); setError('');
@@ -85,7 +91,7 @@ export default function AdminPublicGalleryPage({ schoolId, onBack }) {
         {busy && !albums.length ? <p>Memuat album...</p> : !albums.length ? <p className="apg-empty">Belum ada album kegiatan.</p> : albums.map(album => <article className="apg-album" key={album.id}>
           <div className="apg-album-info"><strong>{album.judul}</strong><span>{album.kategori} · {album.tanggal} · {album.photoCount || 0} foto · {album.isPublished ? 'Terbit' : 'Draf'}</span>{album.deskripsi && <small>{album.deskripsi}</small>}</div>
           <div className="apg-album-actions"><button type="button" onClick={()=>showPhotos(album)}>Foto</button><button type="button" className={album.isPublished?'apg-muted':'apg-publish'} disabled={busy} onClick={()=>togglePublish(album)}>{album.isPublished?<><EyeOff size={15}/> Tarik</>:<><Eye size={15}/> Terbitkan</>}</button><button type="button" className="apg-danger" disabled={busy} onClick={()=>removeAlbum(album)} aria-label="Hapus album"><Trash2 size={15}/></button></div>
-          {expanded === album.id && <div className="apg-photos">{(photos[album.id] || []).map(photo => <div className="apg-photo" key={photo.id}><img src={`${API}${photo.url}`} alt={photo.originalName || 'Foto kegiatan'}/><button type="button" disabled={busy} onClick={()=>removePhoto(album, photo)}><Trash2 size={14}/></button></div>)}</div>}
+          {expanded === album.id && <div className="apg-photos"><label className="apg-upload apg-upload-inline"><UploadCloud size={16}/><span>Tambah foto ke album (maks. 20 foto, 8 MB/foto)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={e=>{addPhotos(album,e.target.files);e.target.value="";}}/></label>{(photos[album.id] || []).map(photo => <div className="apg-photo" key={photo.id}><img src={`${API}${photo.url}`} alt={photo.originalName || 'Foto kegiatan'}/><button type="button" disabled={busy} onClick={()=>removePhoto(album, photo)}><Trash2 size={14}/></button></div>)}</div>}
         </article>)}
       </section>
     </div>

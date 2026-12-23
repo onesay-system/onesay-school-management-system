@@ -32,7 +32,7 @@ const activities = [
     color: "success",
   },
   {
-    title: "Sinkronisasi data GTK selesai",
+    title: "Sinkronisasi data PTK selesai",
     time: "15 menit yang lalu",
     icon: RefreshCw,
     color: "blue",
@@ -124,7 +124,7 @@ export default function PortalInduk({
 
         if (!active) return;
 
-        // Sama dengan GTK: menghitung seluruh data aktif pada koleksi gtk.
+        // Sama dengan PTK: menghitung seluruh data aktif pada koleksi gtk.
         const totalPTK = gtkRows.filter(
           (item) => item.isDeleted !== true
         ).length;
