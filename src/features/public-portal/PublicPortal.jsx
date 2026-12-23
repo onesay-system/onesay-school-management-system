@@ -9,9 +9,12 @@ import {
   GraduationCap,
   Images,
   Menu,
+  MapPin,
   Newspaper,
+  Phone,
   School,
   Trophy,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -140,26 +143,75 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
           <div className="public-hero-bottom"><span>PORTAL DIGITAL SEKOLAH</span><span>INFORMASI · LAYANAN · KOLABORASI</span></div>
         </section>
 
-        <section className="public-intro" id="profil">
-          <div>
-            <span className="public-section-kicker">MENGENAL ONESAY</span>
-            <h2>Satu portal untuk mengenal sekolah lebih dekat.</h2>
+        <section className="public-profile-section" id="profil">
+          <div className="public-profile-heading">
+            <span className="public-section-kicker">PROFIL RESMI SEKOLAH</span>
+            <h2>Mengenal {schoolProfile?.namaSekolah || "sekolah"} lebih dekat.</h2>
+            <p>Informasi identitas, kepemimpinan, dan arah pengembangan sekolah.</p>
           </div>
-          <div className="public-intro-copy">
-            <p>ONESAY menjadi pintu informasi sekolah bagi masyarakat, orang tua, peserta didik, dan seluruh warga sekolah.</p>
-            {schoolProfile ? <>
-              <p>{schoolProfile.sambutan || `Selamat datang di ${schoolProfile.namaSekolah}. Portal ini menyajikan informasi resmi sekolah.`}</p>
-              <div className="public-school-profile-details">
-                {schoolProfile.kepalaSekolah && <p><strong>Kepala Sekolah:</strong> {schoolProfile.kepalaSekolah}</p>}
-                {schoolProfile.alamat && <p><strong>Alamat:</strong> {schoolProfile.alamat}{schoolProfile.kecamatan ? `, ${schoolProfile.kecamatan}` : ""}{schoolProfile.kabupaten ? `, ${schoolProfile.kabupaten}` : ""}{schoolProfile.provinsi ? `, ${schoolProfile.provinsi}` : ""}</p>}
-                {schoolProfile.email && <p><strong>Email:</strong> {schoolProfile.email}</p>}
-                {schoolProfile.telepon && <p><strong>Telepon:</strong> {schoolProfile.telepon}</p>}
-                {schoolProfile.website && <p><strong>Website:</strong> <a href={schoolProfile.website} target="_blank" rel="noreferrer">{schoolProfile.website}</a></p>}
+
+          {schoolProfile ? (
+            <div className="public-profile-layout">
+              <article className="public-profile-visual">
+                <div
+                  className="public-profile-cover"
+                  style={schoolProfile.coverUrl ? { backgroundImage: `linear-gradient(180deg,rgba(4,49,35,.08),rgba(4,49,35,.72)),url("${schoolProfile.coverUrl}")` } : undefined}
+                >
+                  {schoolProfile.logoUrl ? (
+                    <img
+                      className="public-profile-logo"
+                      src={schoolProfile.logoUrl}
+                      alt={`Logo ${schoolProfile.namaSekolah || "sekolah"}`}
+                      onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    />
+                  ) : (
+                    <div className="public-profile-logo-fallback"><School size={42} /></div>
+                  )}
+                  <div className="public-profile-cover-caption">
+                    <span>IDENTITAS SEKOLAH</span>
+                    <h3>{schoolProfile.namaSekolah}</h3>
+                    {schoolProfile.npsn && <span className="public-profile-npsn">NPSN {schoolProfile.npsn}</span>}
+                  </div>
+                </div>
+                <div className="public-profile-contact">
+                  {schoolProfile.kepalaSekolah && <div><UserRound size={17} /><span><small>Kepala Sekolah</small><strong>{schoolProfile.kepalaSekolah}</strong></span></div>}
+                  {schoolProfile.alamat && <div><MapPin size={17} /><span><small>Alamat</small><strong>{[schoolProfile.alamat, schoolProfile.kecamatan, schoolProfile.kabupaten, schoolProfile.provinsi].filter(Boolean).join(", ")}</strong></span></div>}
+                  {schoolProfile.email && <div><Globe2 size={17} /><span><small>Email</small><a href={`mailto:${schoolProfile.email}`}>{schoolProfile.email}</a></span></div>}
+                  {schoolProfile.telepon && <div><Phone size={17} /><span><small>Telepon</small><a href={`tel:${schoolProfile.telepon.replace(/[^\d+]/g, "")}`}>{schoolProfile.telepon}</a></span></div>}
+                  {schoolProfile.website && <div><ArrowRight size={17} /><span><small>Website</small><a href={schoolProfile.website} target="_blank" rel="noreferrer">{schoolProfile.website}</a></span></div>}
+                </div>
+              </article>
+
+              <div className="public-profile-story">
+                {schoolProfile.sambutan && (
+                  <article className="public-profile-welcome">
+                    <span className="public-profile-label">SAMBUTAN KEPALA SEKOLAH</span>
+                    <p>{schoolProfile.sambutan}</p>
+                  </article>
+                )}
+                {schoolProfile.visi && (
+                  <article className="public-profile-value public-profile-vision">
+                    <span className="public-profile-label">VISI SEKOLAH</span>
+                    <p>{schoolProfile.visi}</p>
+                  </article>
+                )}
+                {schoolProfile.misi && (
+                  <article className="public-profile-value public-profile-mission">
+                    <span className="public-profile-label">MISI SEKOLAH</span>
+                    <p>{schoolProfile.misi}</p>
+                  </article>
+                )}
+                {schoolProfile.sejarah && (
+                  <article className="public-profile-history">
+                    <span className="public-profile-label">SEJARAH SINGKAT</span>
+                    <p>{schoolProfile.sejarah}</p>
+                  </article>
+                )}
               </div>
-              {schoolProfile.visi && <div className="public-school-vision"><strong>Visi Sekolah</strong><p>{schoolProfile.visi}</p></div>}
-              {schoolProfile.misi && <div className="public-school-vision"><strong>Misi Sekolah</strong><p>{schoolProfile.misi}</p></div>}
-            </> : <ContentPlaceholder title={profileLoadFailed ? "profil sekolah (gagal dimuat)" : "profil sekolah"} />}
-          </div>
+            </div>
+          ) : (
+            <ContentPlaceholder title={profileLoadFailed ? "profil sekolah (gagal dimuat)" : "profil sekolah"} />
+          )}
         </section>
 
         <section className="public-feature-section" id="jelajahi">
