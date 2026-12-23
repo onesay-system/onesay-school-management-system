@@ -12,6 +12,7 @@ import AdminPublicNewsPage from "./features/portal-induk/AdminPublicNewsPage";
 import AdminPublicAchievementsPage from "./features/portal-induk/AdminPublicAchievementsPage";
 import AdminPublicAcademicPage from "./features/portal-induk/AdminPublicAcademicPage";
 import AdminPublicGalleryPage from "./features/portal-induk/AdminPublicGalleryPage";
+import AdminPublicSarprasPage from "./features/portal-induk/AdminPublicSarprasPage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./features/auth/AuthGate";
 import {
@@ -478,6 +479,8 @@ function App() {
               <AdminPublicAcademicPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
             ) : activePublicSection === "public-gallery" ? (
               <AdminPublicGalleryPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
+            ) : activePublicSection === "public-sarpras" ? (
+              <AdminPublicSarprasPage schoolId={claims?.schoolId || profile?.schoolId} onBack={() => setActivePublicSection("dashboard")} />
             ) : null}
           </PublicManagementPage>
         ) : activeMenu === "accounts" ? (

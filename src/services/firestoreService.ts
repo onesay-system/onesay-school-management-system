@@ -1385,3 +1385,106 @@ export async function setPublicAcademicPublished(
     });
   });
 }
+
+
+// ============================================================
+// 18. INFORMASI SARANA DAN PRASARANA PUBLIK
+// ============================================================
+const PUBLIC_SARPRAS_COLLECTION = "public_sarpras";
+
+export async function getManagedPublicSarpras(schoolId: string) {
+  await assertPublicPortalAdmin(schoolId);
+  const snap = await getDocs(query(
+    collection(db, PUBLIC_SARPRAS_COLLECTION),
+    where("schoolId", "==", schoolId)
+  ));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) =>
+      Number(a.urutan || 0) - Number(b.urutan || 0) ||
+      String(a.nama || "").localeCompare(String(b.nama || ""), "id")
+    );
+}
+
+export async function getPublishedPublicSarpras() {
+  const snap = await getDocs(query(
+    collection(db, PUBLIC_SARPRAS_COLLECTION),
+    where("isPublished", "==", true)
+  ));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a: any, b: any) =>
+      Number(a.urutan || 0) - Number(b.urutan || 0) ||
+      String(a.nama || "").localeCompare(String(b.nama || ""), "id")
+    );
+}
+
+export async function savePublicSarpras(
+  schoolId: string,
+  input: Record<string, unknown>,
+  id?: string
+) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const nama = String(input.nama || "").trim();
+  const deskripsi = String(input.deskripsi || "").trim();
+  const kategori = String(input.kategori || "Fasilitas Lainnya").trim();
+  const fotoUrl = String(input.fotoUrl || "").trim();
+  const urutan = Number(input.urutan || 0);
+
+  if (!nama || !deskripsi || !kategori) {
+    throw new Error("Nama, kategori, dan deskripsi fasilitas wajib diisi.");
+  }
+  if (fotoUrl && !/^https:\/\//i.test(fotoUrl)) {
+    throw new Error("URL foto fasilitas harus menggunakan HTTPS.");
+  }
+  if (!Number.isFinite(urutan) || urutan < 0) {
+    throw new Error("Urutan tampilan tidak valid.");
+  }
+
+  const ref = id
+    ? doc(db, PUBLIC_SARPRAS_COLLECTION, id)
+    : doc(collection(db, PUBLIC_SARPRAS_COLLECTION));
+  const payload = {
+    schoolId, nama, deskripsi, kategori, fotoUrl, urutan,
+    updatedBy: user.uid, updatedAt: serverTimestamp()
+  };
+
+  await runTransaction(db, async transaction => {
+    if (id) {
+      const existing = await transaction.get(ref);
+      if (!existing.exists() || existing.data().schoolId !== schoolId) {
+        throw new Error("Data fasilitas tidak ditemukan.");
+      }
+      transaction.update(ref, payload);
+    } else {
+      transaction.set(ref, {
+        ...payload,
+        isPublished: false,
+        createdBy: user.uid,
+        createdAt: serverTimestamp()
+      });
+    }
+  });
+}
+
+export async function setPublicSarprasPublished(
+  schoolId: string,
+  id: string,
+  isPublished: boolean
+) {
+  if (typeof isPublished !== "boolean") {
+    throw new Error("Status publikasi tidak valid.");
+  }
+  const user = await assertPublicPortalAdmin(schoolId);
+  const ref = doc(db, PUBLIC_SARPRAS_COLLECTION, id);
+
+  await runTransaction(db, async transaction => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists() || snap.data().schoolId !== schoolId) {
+      throw new Error("Data fasilitas tidak ditemukan.");
+    }
+    transaction.update(ref, {
+      isPublished,
+      updatedBy: user.uid,
+      updatedAt: serverTimestamp()
+    });
+  });
+}

@@ -7,6 +7,7 @@ const sections = [
   { id: "dashboard", label: "Dashboard Publik", icon: LayoutDashboard, description: "Ringkasan pengelolaan konten publik sekolah." },
   { id: "school-profile", label: "Profil Sekolah", icon: Building2, description: "Identitas dan informasi resmi sekolah." },
   { id: "public-gtk", label: "PTK Publik", icon: Users, description: "Profil Pendidik dan Tenaga Kependidikan." },
+  { id: "public-sarpras", label: "Sarpras Publik", icon: Building2, description: "Informasi fasilitas, ruang, dan lingkungan sekolah." },
   { id: "public-news", label: "Berita Publik", icon: Newspaper, description: "Berita, informasi, dan pengumuman sekolah." },
   { id: "public-achievements", label: "Prestasi Publik", icon: Trophy, description: "Prestasi sekolah dan murid." },
   { id: "public-academic", label: "Informasi Akademik", icon: BookOpen, description: "Kalender, kurikulum, dan informasi pembelajaran." },
@@ -60,7 +61,7 @@ export default function PublicManagementPage({ activeSection, onSectionChange, o
                 <div className="public-management-heading-icon"><LayoutDashboard size={25}/></div>
               </div>
               <div className="public-management-summary">
-                <div className="public-management-summary-card"><span className="summary-icon"><Globe2 size={19}/></span><div><strong>7</strong><small>Area pengelolaan publik</small></div></div>
+                <div className="public-management-summary-card"><span className="summary-icon"><Globe2 size={19}/></span><div><strong>8</strong><small>Area pengelolaan publik</small></div></div>
                 <div className="public-management-summary-card"><span className="summary-icon"><ShieldCheck size={19}/></span><div><strong>Terpusat</strong><small>Kontrol publik sekolah</small></div></div>
                 <div className="public-management-summary-card"><span className="summary-icon"><CalendarDays size={19}/></span><div><strong>Terstruktur</strong><small>Konten dan dokumentasi</small></div></div>
               </div>
