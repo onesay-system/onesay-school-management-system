@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChevronRight,
   GraduationCap,
+  Globe2,
   Images,
   Menu,
   MapPin,
