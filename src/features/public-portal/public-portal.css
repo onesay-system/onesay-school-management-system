@@ -224,3 +224,149 @@
  .public-profile-contact{padding-inline:16px}
  .public-profile-welcome,.public-profile-value,.public-profile-history{padding:18px}
 }
+
+/* ONESAY GTK � foto seragam dan identitas selalu terbaca */
+.public-gtk-grid {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  align-items: stretch;
+}
+
+.public-gtk-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(10, 123, 80, .18);
+  border-radius: 17px;
+  background: #073e2f;
+  box-shadow: 0 12px 28px rgba(18, 73, 47, .10);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.public-gtk-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 17px 34px rgba(18, 73, 47, .16);
+}
+
+.public-gtk-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #e7f3e9, #d9eadf);
+}
+
+.public-gtk-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.public-gtk-card > div:last-child {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  background: linear-gradient(145deg, #07543d, #063b2e);
+  border-top: 2px solid #c9a64f;
+}
+
+.public-gtk-card span {
+  display: inline-block;
+  margin-bottom: 5px;
+  color: #f0d58a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.public-gtk-card h3 {
+  margin: 4px 0 7px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.public-gtk-card p {
+  margin: 0;
+  color: #d7e9df;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+  .public-gtk-photo {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .public-gtk-card > div:last-child {
+    padding: 12px;
+  }
+
+  .public-gtk-card h3 {
+    font-size: 12px;
+  }
+
+  .public-gtk-card p {
+    font-size: 10px;
+  }
+}
+
+/* Foto berita dan prestasi � tampilkan seluruh gambar tanpa pemotongan */
+.public-news-card > img,
+.public-achievement-card > img {
+  display: block;
+  width: 100%;
+  height: clamp(190px, 28vw, 340px);
+  object-fit: contain;
+  object-position: center;
+  background: #eaf2ed;
+}
+
+@media (max-width: 600px) {
+  .public-news-card > img,
+  .public-achievement-card > img {
+    height: 220px;
+    object-fit: contain;
+  }
+}
+
+/* FIX: Tampilkan foto Akademik dan Galeri secara utuh */
+.public-academic-card > img {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  background: #edf5ef;
+}
+
+.public-gallery-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  object-position: center;
+  background: #edf5ef;
+}
+
+.public-gallery-photo-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  object-position: center;
+  background: #edf5ef;
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  .public-academic-card > img {
+    height: 190px;
+  }
+}
