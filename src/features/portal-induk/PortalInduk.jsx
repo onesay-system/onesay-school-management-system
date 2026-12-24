@@ -204,7 +204,7 @@ export default function PortalInduk({
         <div className="dashboard-main-column">
           <section className="stats-grid">
             <StatCard
-              label="Pendidik & Tenaga Kependidikan"
+              label="Pendidik dan Tenaga Kependidikan"
               value={schoolStats.gtk}
               icon={Users}
               color="blue"
