@@ -236,19 +236,6 @@ export default function AdminPublicSarprasPage({ schoolId, onBack }) {
           )}
 
           <label>
-            Atau URL foto HTTPS
-            <input
-              type="url"
-              value={form.fotoUrl}
-              onChange={e => {
-                change("fotoUrl", e.target.value);
-                setImageFile(null);
-              }}
-              placeholder="https://..."
-            />
-          </label>
-
-          <label>
             Urutan tampilan
             <input
               type="number"

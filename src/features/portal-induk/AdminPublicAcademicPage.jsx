@@ -4,7 +4,7 @@ import { getManagedPublicAcademic, savePublicAcademic, setPublicAcademicPublishe
 import { uploadPublicContentImage } from "../../services/publicContentUpload";
 import "./admin-public-academic.css";
 
-const empty = { judul: "", ringkasan: "", isi: "", kategori: "Informasi Kurikulum", tahunPelajaran: "", semester: "", coverUrl: "", tautan: "", urutan: 0 };
+const empty = { judul: "", ringkasan: "", isi: "", kategori: "Informasi Kurikulum", tahunPelajaran: "", semester: "", coverUrl: "", urutan: 0 };
 
 export default function AdminPublicAcademicPage({ schoolId, onBack }) {
   const [rows, setRows] = useState([]);
@@ -29,7 +29,7 @@ export default function AdminPublicAcademicPage({ schoolId, onBack }) {
   const reset = () => { setImageFile(null); setEditing(null); setForm({ ...empty, urutan: rows.length + 1 }); };
   const edit = row => {
     setEditing(row.id);
-    setForm({ judul: row.judul || "", ringkasan: row.ringkasan || "", isi: row.isi || "", kategori: row.kategori || "Informasi Kurikulum", tahunPelajaran: row.tahunPelajaran || "", semester: row.semester || "", coverUrl: row.coverUrl || "", tautan: row.tautan || "", urutan: Number(row.urutan || 0) });
+    setForm({ judul: row.judul || "", ringkasan: row.ringkasan || "", isi: row.isi || "", kategori: row.kategori || "Informasi Kurikulum", tahunPelajaran: row.tahunPelajaran || "", semester: row.semester || "", coverUrl: row.coverUrl || "", urutan: Number(row.urutan || 0) });
     setMessage(""); setError("");
   };
   const save = async event => {
@@ -56,8 +56,7 @@ export default function AdminPublicAcademicPage({ schoolId, onBack }) {
         <label>Isi informasi<textarea required rows="6" maxLength="8000" value={form.isi} onChange={e => change("isi", e.target.value)} placeholder="Tuliskan informasi akademik secara lengkap."/></label>
         <div className="apa-form-row"><label>Kategori<select value={form.kategori} onChange={e => change("kategori", e.target.value)}><option>Kalender Pendidikan</option><option>Informasi Kurikulum</option><option>Tahun Pelajaran</option><option>Program Pembelajaran</option><option>Pengumuman Akademik</option><option>Dokumen Akademik</option></select></label><label>Semester<select value={form.semester} onChange={e => change("semester", e.target.value)}><option value="">Tidak ditentukan</option><option>Ganjil</option><option>Genap</option></select></label></div>
         <label>Tahun pelajaran<input maxLength="20" value={form.tahunPelajaran} onChange={e => change("tahunPelajaran", e.target.value)} placeholder="2026/2027"/></label>
-        <label>Unggah gambar sampul (JPG/PNG/WEBP, maks. 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setImageFile(e.target.files?.[0]||null)}/></label>{form.coverUrl&&<img className="public-content-preview" src={form.coverUrl} alt="Pratinjau sampul"/>}<label>Atau URL gambar HTTPS<input type="url" value={form.coverUrl} onChange={e => change("coverUrl", e.target.value)} placeholder="https://..."/></label>
-        <label>Tautan dokumen / informasi (HTTPS)<input type="url" value={form.tautan} onChange={e => change("tautan", e.target.value)} placeholder="https://..."/></label>
+        <label>Unggah gambar sampul (JPG/PNG/WEBP, maks. 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setImageFile(e.target.files?.[0]||null)}/></label>{form.coverUrl&&<img className="public-content-preview" src={form.coverUrl} alt="Pratinjau sampul"/>}
         <label>Urutan tampilan<input type="number" min="0" value={form.urutan} onChange={e => change("urutan", e.target.value)}/></label>
         <div className="apa-actions"><button disabled={busy||uploading} type="submit"><Save size={16}/> {uploading?"Mengunggah...":"Simpan Draf"}</button>{editing && <button type="button" className="apa-light" onClick={reset}>Batal</button>}</div>
       </form>
