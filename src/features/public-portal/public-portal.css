@@ -1569,230 +1569,426 @@
 }
 
 
-/* ONESAY responsive media layout — tampilkan foto utuh tanpa pemotongan */
-.public-news-grid,
-.public-achievements-grid,
-.public-academic-grid,
-.public-sarpras-grid,
-.public-gallery-grid {
-  align-items: start;
-  grid-auto-flow: row;
-}
+/* =========================================================
+   ONESAY — Premium Internal Area & Footer Refinement
+   ========================================================= */
 
-.public-news-card,
-.public-achievement-card,
-.public-academic-card,
-.public-sarpras-card,
-.public-gallery-card {
-  min-width: 0;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid rgba(18, 125, 79, .15);
-  border-radius: 19px;
+/* Area internal: lebih ramping, bersih, dan berkilau */
+.public-admin-cta {
+  min-height: 0;
+  padding: clamp(27px, 3vw, 38px) clamp(24px, 6vw, 88px);
+  align-items: center;
+  gap: clamp(18px, 3vw, 34px);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(225, 198, 123, .15), transparent 44%),
-    linear-gradient(145deg, #ffffff 0%, #f2faf4 66%, #fcf7e9 100%);
+    radial-gradient(ellipse at 14% 8%, rgba(181, 244, 204, .22), transparent 34%),
+    radial-gradient(ellipse at 78% 0%, rgba(235, 211, 145, .18), transparent 31%),
+    radial-gradient(ellipse at 92% 100%, rgba(139, 225, 174, .20), transparent 36%),
+    linear-gradient(112deg, #064633 0%, #087b53 47%, #0b704d 76%, #07543d 100%);
+  border-top: 1px solid rgba(221, 241, 213, .24);
+  border-bottom: 1px solid rgba(239, 215, 151, .28);
   box-shadow:
-    0 14px 34px rgba(12, 75, 48, .075),
-    0 2px 8px rgba(183, 151, 70, .045),
-    inset 0 1px 0 rgba(255,255,255,.96);
+    inset 0 1px 0 rgba(255,255,255,.10),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 12px 34px rgba(3, 55, 38, .13);
+  isolation: isolate;
 }
 
-/* Tinggi gambar mengikuti rasio asli; object-fit: contain mencegah bagian foto terpotong. */
-.public-news-card > img,
-.public-achievement-card > img,
-.public-academic-card > img,
-.public-sarpras-card > img,
-.public-gallery-card > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: min(58vw, 430px);
-  aspect-ratio: auto;
-  object-fit: contain;
-  object-position: center;
+.public-admin-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -55% -12%;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse at 15% 10%, rgba(160, 226, 180, .28), transparent 48%),
-    linear-gradient(135deg, #e5f3e8 0%, #f8f8ed 55%, #f3ead0 100%);
+    radial-gradient(ellipse at 18% 48%, rgba(186, 244, 202, .24), transparent 25%),
+    radial-gradient(ellipse at 57% 52%, rgba(232, 211, 151, .16), transparent 24%),
+    radial-gradient(ellipse at 86% 35%, rgba(148, 235, 184, .22), transparent 26%);
+  filter: blur(25px);
+  transform: rotate(-7deg);
 }
 
-/* Beri batas tinggi yang nyaman tanpa mengubah rasio foto. */
-.public-gallery-card > img {
-  max-height: min(52vw, 390px);
-}
-
-.public-gallery-photo-grid img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 360px;
-  aspect-ratio: auto;
-  object-fit: contain;
-  object-position: center;
-  background: linear-gradient(135deg, #e5f3e8, #f8f3df);
-  border: 1px solid rgba(19, 125, 80, .12);
-  border-radius: 13px;
-}
-
-.public-news-body,
-.public-achievement-body,
-.public-academic-body,
-.public-sarpras-body {
-  min-width: 0;
-  padding: clamp(15px, 1.6vw, 21px);
+.public-admin-cta::after {
+  width: 56%;
+  height: 220%;
+  right: -7%;
+  top: -58%;
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(222, 194, 119, .11), transparent 46%),
-    linear-gradient(135deg, rgba(255,255,255,.98), rgba(241,249,243,.96) 70%, rgba(251,247,234,.96));
+    linear-gradient(108deg,
+      transparent 8%,
+      rgba(190, 245, 205, .05) 28%,
+      rgba(235, 215, 157, .20) 48%,
+      rgba(165, 237, 190, .18) 62%,
+      transparent 88%);
+  filter: blur(25px);
+  transform: rotate(-16deg);
 }
 
-.public-news-body h3,
-.public-achievement-body h3,
-.public-academic-body h3,
-.public-sarpras-body h3,
-.public-gallery-card strong {
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+.public-admin-cta > * {
+  position: relative;
+  z-index: 1;
 }
 
-.public-gallery-card {
-  height: auto;
-  padding-bottom: 15px;
-  gap: 9px;
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(224, 197, 124, .14), transparent 48%),
-    linear-gradient(145deg, #ffffff, #f0f8f2 72%, #fbf7e9);
+.public-admin-cta .public-section-kicker {
+  color: #f0d995;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .22em;
+  text-shadow: 0 0 12px rgba(245, 222, 158, .28);
 }
 
-.public-gallery-card span,
-.public-gallery-card strong,
-.public-gallery-card small {
-  display: block;
-  overflow-wrap: anywhere;
-}
-
-/* PTK: nama dan gelar tetap satu baris; ukuran huruf mengecil secara responsif. */
-.public-gtk-card h3 {
-  width: 100%;
-  max-width: 100%;
-  white-space: nowrap;
-  word-break: normal;
-  overflow-wrap: normal;
-  font-size: clamp(9px, 1.08vw, 15px);
+.public-admin-cta h2 {
+  margin: 7px 0 6px;
+  color: #fff;
+  font-size: clamp(21px, 2.55vw, 31px);
+  line-height: 1.18;
   letter-spacing: -.035em;
-  line-height: 1.45;
-  overflow: visible;
-  text-overflow: clip;
+  text-shadow: 0 2px 18px rgba(207, 247, 218, .16);
 }
 
-.public-gtk-card > div:last-child {
-  min-width: 0;
+.public-admin-cta p {
+  max-width: 650px;
+  color: rgba(226, 247, 233, .86);
+  font-size: clamp(11px, 1vw, 13px);
+  line-height: 1.6;
+  text-shadow: 0 1px 10px rgba(190, 239, 205, .12);
 }
 
-@media (min-width: 1200px) {
-  .public-news-card > img,
-  .public-achievement-card > img,
-  .public-academic-card > img,
-  .public-sarpras-card > img {
-    max-height: 430px;
-  }
+.public-login-button {
+  border: 1px solid rgba(255, 244, 199, .68);
+  box-shadow:
+    0 5px 18px rgba(2, 43, 30, .20),
+    inset 0 1px 0 rgba(255,255,255,.55),
+    0 0 18px rgba(236, 216, 157, .18);
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
 }
 
+.public-login-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 8px 22px rgba(2, 43, 30, .24),
+    inset 0 1px 0 rgba(255,255,255,.68),
+    0 0 24px rgba(236, 216, 157, .28);
+}
+
+/* Footer: sambungan gradasi halus dari Area Internal */
+.public-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 13px clamp(24px, 6vw, 88px);
+  border-top: 1px solid rgba(221, 235, 194, .24);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(167, 234, 187, .18), transparent 38%),
+    radial-gradient(ellipse at 86% 100%, rgba(222, 197, 126, .13), transparent 35%),
+    linear-gradient(108deg, #06432f 0%, #075b3e 48%, #075039 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.07),
+    0 -8px 28px rgba(4, 58, 39, .12);
+}
+
+.public-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -85% -10% auto;
+  height: 190%;
+  pointer-events: none;
+  background:
+    linear-gradient(105deg,
+      transparent 10%,
+      rgba(175, 239, 194, .12) 34%,
+      rgba(239, 215, 151, .13) 52%,
+      rgba(175, 239, 194, .10) 69%,
+      transparent 90%);
+  filter: blur(24px);
+  transform: rotate(-4deg);
+}
+
+.public-footer-bottom {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 22px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(219, 244, 226, .88);
+}
+
+.public-footer-bottom strong {
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: .015em;
+  color: #e9d99f;
+  text-shadow: 0 0 12px rgba(235, 216, 157, .24);
+}
+
+.public-footer-bottom span {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .01em;
+  color: #c9ead3;
+  text-shadow: 0 0 10px rgba(178, 236, 194, .18);
+}
+
+.public-footer-bottom a {
+  color: #f0d995;
+  font-weight: 550;
+  text-decoration: none;
+  text-decoration-color: rgba(240, 217, 149, .72);
+  text-underline-offset: 3px;
+  text-shadow: 0 0 12px rgba(240, 217, 149, .28);
+}
+
+.public-footer-bottom a:hover {
+  color: #fff0bd;
+  text-decoration: underline;
+}
+
+/* Tablet */
 @media (max-width: 900px) {
-  .public-news-card > img,
-  .public-achievement-card > img,
-  .public-academic-card > img,
-  .public-sarpras-card > img {
-    max-height: min(68vw, 390px);
+  .public-admin-cta {
+    padding: 28px clamp(22px, 5vw, 42px);
   }
-  .public-gallery-card > img {
-    max-height: min(60vw, 340px);
+
+  .public-admin-cta h2 {
+    font-size: clamp(20px, 3.2vw, 27px);
   }
-  .public-gtk-card h3 {
-    font-size: clamp(9px, 1.5vw, 13px);
+
+  .public-footer {
+    padding: 12px clamp(22px, 5vw, 42px);
   }
 }
 
+/* HP: susunan vertikal, teks tetap terbaca */
 @media (max-width: 680px) {
-  .public-news-grid,
-  .public-achievements-grid,
-  .public-academic-grid,
-  .public-sarpras-grid,
-  .public-gallery-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  .public-admin-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 25px 20px;
+    gap: 15px;
   }
 
-  .public-news-card,
-  .public-achievement-card,
-  .public-academic-card,
-  .public-sarpras-card,
-  .public-gallery-card {
-    border-radius: 15px;
+  .public-admin-cta h2 {
+    max-width: 100%;
+    font-size: clamp(20px, 5.6vw, 25px);
   }
 
-  .public-news-card > img,
-  .public-achievement-card > img,
-  .public-academic-card > img,
-  .public-sarpras-card > img {
-    max-height: min(72vw, 330px);
+  .public-admin-cta p {
+    font-size: 11px;
+    line-height: 1.55;
   }
 
-  .public-gallery-card > img {
-    max-height: min(58vw, 260px);
+  .public-login-button {
+    align-self: flex-start;
   }
 
-  .public-news-body,
-  .public-achievement-body,
-  .public-academic-body,
-  .public-sarpras-body {
-    padding: 12px;
+  .public-footer {
+    padding: 12px 20px;
   }
 
-  .public-gtk-card h3 {
-    font-size: clamp(9px, 2.15vw, 12px);
-    letter-spacing: -.045em;
+  .public-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 9px;
   }
 
-  .public-gallery-photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .public-footer-bottom strong,
+  .public-footer-bottom span {
+    font-size: 9px;
   }
 }
 
-@media (max-width: 420px) {
-  .public-news-grid,
-  .public-achievements-grid,
-  .public-academic-grid,
-  .public-sarpras-grid,
-  .public-gallery-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 380px) {
+  .public-admin-cta {
+    padding-inline: 16px;
   }
 
-  .public-news-card > img,
-  .public-achievement-card > img,
-  .public-academic-card > img,
-  .public-sarpras-card > img,
-  .public-gallery-card > img {
-    max-height: min(105vw, 420px);
+  .public-admin-cta h2 {
+    font-size: 19px;
   }
 
-  .public-news-body,
-  .public-achievement-body,
-  .public-academic-body,
-  .public-sarpras-body {
-    padding: 16px;
-  }
-
-  .public-gtk-card h3 {
-    font-size: clamp(10px, 3vw, 14px);
+  .public-footer {
+    padding-inline: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .public-news-card,
-  .public-achievement-card,
-  .public-academic-card,
-  .public-sarpras-card,
-  .public-gallery-card {
-    transition: none !important;
+  .public-login-button {
+    transition: none;
+  }
+  .public-login-button:hover {
+    transform: none;
+  }
+}
+
+
+/* =========================================================
+   ONESAY — Distinct Aurora Transition: Internal Area / Footer
+   ========================================================= */
+
+/* Area Internal: emerald lebih terang dengan sapuan aurora emas */
+.public-admin-cta {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 48% 110% at 12% 4%, rgba(177, 246, 197, .25), transparent 66%),
+    radial-gradient(ellipse 38% 95% at 72% 0%, rgba(231, 207, 139, .20), transparent 68%),
+    linear-gradient(112deg, #07533b 0%, #087c55 42%, #119263 70%, #086044 100%);
+  border-top: 1px solid rgba(201, 246, 210, .30);
+  border-bottom: 1px solid rgba(232, 211, 151, .42);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    inset 0 -2px 0 rgba(232, 211, 151, .10),
+    0 10px 30px rgba(2, 46, 32, .16);
+}
+
+.public-admin-cta::before {
+  inset: -65% -15%;
+  background:
+    radial-gradient(ellipse at 18% 48%, rgba(190, 250, 207, .28), transparent 25%),
+    radial-gradient(ellipse at 53% 55%, rgba(242, 220, 158, .22), transparent 22%),
+    radial-gradient(ellipse at 83% 38%, rgba(161, 239, 190, .25), transparent 25%);
+  filter: blur(22px);
+  transform: rotate(-8deg);
+}
+
+.public-admin-cta::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  width: 72%;
+  height: 250%;
+  right: -13%;
+  top: -78%;
+  opacity: .88;
+  background:
+    linear-gradient(108deg,
+      transparent 0 18%,
+      rgba(193, 248, 207, .05) 27%,
+      rgba(231, 211, 151, .19) 39%,
+      rgba(247, 229, 177, .10) 44%,
+      rgba(167, 242, 194, .19) 53%,
+      rgba(193, 248, 207, .04) 65%,
+      transparent 78%);
+  filter: blur(17px);
+  transform: rotate(-17deg);
+}
+
+/* Footer: warna lebih dalam, berbeda jelas dari Area Internal */
+.public-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 44% 125% at 8% 100%, rgba(135, 211, 158, .17), transparent 68%),
+    radial-gradient(ellipse 38% 100% at 88% 0%, rgba(199, 172, 105, .13), transparent 68%),
+    linear-gradient(108deg, #033a2b 0%, #064634 48%, #043b2d 100%);
+  border-top: 1px solid rgba(239, 221, 168, .44);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 -9px 25px rgba(2, 40, 29, .18);
+}
+
+.public-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -100% -12% auto;
+  height: 230%;
+  pointer-events: none;
+  opacity: .9;
+  background:
+    linear-gradient(105deg,
+      transparent 8%,
+      rgba(156, 231, 177, .03) 24%,
+      rgba(184, 239, 196, .16) 37%,
+      rgba(235, 211, 151, .20) 49%,
+      rgba(172, 235, 187, .13) 61%,
+      transparent 82%);
+  filter: blur(19px);
+  transform: rotate(-5deg);
+}
+
+.public-footer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 46%;
+  height: 160%;
+  left: 30%;
+  top: -78%;
+  pointer-events: none;
+  background:
+    linear-gradient(112deg,
+      transparent 28%,
+      rgba(229, 207, 146, .10) 44%,
+      rgba(175, 237, 190, .12) 52%,
+      transparent 69%);
+  filter: blur(16px);
+  transform: rotate(-12deg);
+}
+
+/* Garis transisi emas-hijau muda yang halus di batas dua area */
+.public-footer {
+  border-top-color: transparent;
+}
+
+.public-footer::marker {
+  content: none;
+}
+
+.public-footer-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.public-footer-bottom strong {
+  color: rgba(238, 220, 165, .94);
+  font-weight: 450;
+  letter-spacing: .025em;
+  text-shadow:
+    0 0 5px rgba(244, 226, 171, .28),
+    0 0 14px rgba(228, 207, 145, .18);
+}
+
+.public-footer-bottom span {
+  color: rgba(202, 237, 211, .94);
+  font-weight: 350;
+  text-shadow:
+    0 0 5px rgba(184, 238, 197, .22),
+    0 0 13px rgba(161, 226, 178, .16);
+}
+
+.public-footer-bottom a {
+  color: #f0dda5;
+  font-weight: 450;
+  text-shadow:
+    0 0 5px rgba(241, 220, 160, .30),
+    0 0 13px rgba(241, 220, 160, .18);
+}
+
+/* Menjaga komposisi aurora pada layar kecil */
+@media (max-width: 680px) {
+  .public-admin-cta::after {
+    width: 110%;
+    right: -30%;
+    opacity: .65;
+  }
+
+  .public-footer::before {
+    inset: -70% -28% auto;
+    height: 190%;
+  }
+
+  .public-footer::after {
+    width: 75%;
+    left: 18%;
+    opacity: .7;
   }
 }
