@@ -1104,6 +1104,31 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Informasi Kesiswaan publik: kegiatan, organisasi, ekstrakurikuler,
+    // layanan, dan dokumentasi. Hindari data pribadi murid.
+    match /public_kesiswaan/{docId} {
+      allow get, list: if resource.data.isPublished == true
+        || (canManagePublicPortal()
+          && resource.data.schoolId == request.auth.token.schoolId);
+      allow create: if canManagePublicPortal()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'deskripsi', 'kategori',
+          'fotoUrl', 'urutan', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalBase(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if canManagePublicPortal()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.keys().hasOnly([
+          'schoolId', 'isPublished', 'judul', 'deskripsi', 'kategori',
+          'fotoUrl', 'urutan', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && validPublicPortalUpdate();
+      allow delete: if false;
+    }
+
     // Berita dan pengumuman.
     match /public_berita/{docId} {
       allow get, list: if resource.data.isPublished == true

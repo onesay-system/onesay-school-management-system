@@ -1488,3 +1488,46 @@ export async function setPublicSarprasPublished(
     });
   });
 }
+
+
+// ============================================================
+// 19. INFORMASI KESISWAAN PUBLIK
+// ============================================================
+const PUBLIC_KESISWAAN_COLLECTION = "public_kesiswaan";
+
+export async function getManagedPublicKesiswaan(schoolId: string) {
+  await assertPublicPortalAdmin(schoolId);
+  const snap = await getDocs(query(collection(db, PUBLIC_KESISWAAN_COLLECTION), where("schoolId", "==", schoolId)));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() })).sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0) || String(a.judul || "").localeCompare(String(b.judul || ""), "id"));
+}
+
+export async function getPublishedPublicKesiswaan() {
+  const snap = await getDocs(query(collection(db, PUBLIC_KESISWAAN_COLLECTION), where("isPublished", "==", true)));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() })).sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0) || String(a.judul || "").localeCompare(String(b.judul || ""), "id"));
+}
+
+export async function savePublicKesiswaan(schoolId: string, input: Record<string, unknown>, id?: string) {
+  const user = await assertPublicPortalAdmin(schoolId);
+  const judul = String(input.judul || "").trim();
+  const deskripsi = String(input.deskripsi || "").trim();
+  const kategori = String(input.kategori || "").trim();
+  const fotoUrl = String(input.fotoUrl || "").trim();
+  const urutan = Number(input.urutan || 0);
+  if (!judul || !deskripsi || !kategori) throw new Error("Judul, kategori, dan deskripsi wajib diisi.");
+  if (fotoUrl && !/^https:\/\//i.test(fotoUrl)) throw new Error("Foto hasil unggahan tidak valid.");
+  if (!Number.isFinite(urutan) || urutan < 0) throw new Error("Urutan tampilan tidak valid.");
+  const allowed = ["Kegiatan Murid", "Organisasi Murid", "Ekstrakurikuler", "Layanan Kesiswaan", "Dokumentasi"];
+  if (!allowed.includes(kategori)) throw new Error("Kategori kesiswaan tidak valid.");
+  const ref = id ? doc(db, PUBLIC_KESISWAAN_COLLECTION, id) : doc(collection(db, PUBLIC_KESISWAAN_COLLECTION));
+  const payload = { schoolId, judul, deskripsi, kategori, fotoUrl, urutan, updatedBy: user.uid, updatedAt: serverTimestamp() };
+  await runTransaction(db, async transaction => {
+    if (id) { const existing = await transaction.get(ref); if (!existing.exists() || existing.data().schoolId !== schoolId) throw new Error("Informasi kesiswaan tidak ditemukan."); transaction.update(ref, payload); }
+    else transaction.set(ref, { ...payload, isPublished: false, createdBy: user.uid, createdAt: serverTimestamp() });
+  });
+}
+
+export async function setPublicKesiswaanPublished(schoolId: string, id: string, isPublished: boolean) {
+  if (typeof isPublished !== "boolean") throw new Error("Status publikasi tidak valid.");
+  const user = await assertPublicPortalAdmin(schoolId); const ref = doc(db, PUBLIC_KESISWAAN_COLLECTION, id);
+  await runTransaction(db, async transaction => { const snap = await transaction.get(ref); if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Informasi kesiswaan tidak ditemukan."); transaction.update(ref, { isPublished, updatedBy: user.uid, updatedAt: serverTimestamp() }); });
+}
