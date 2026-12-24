@@ -1386,3 +1386,413 @@
     opacity: .68;
   }
 }
+
+
+/* PTK cards — readable identity panel independent from portrait photo */
+.public-gtk-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 22px);
+}
+
+.public-gtk-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(17, 119, 77, .16);
+  border-radius: 20px;
+  background: linear-gradient(155deg, #ffffff 0%, #f4faf5 58%, #fbf7e9 100%);
+  box-shadow:
+    0 14px 34px rgba(10, 76, 49, .085),
+    0 2px 8px rgba(183, 151, 70, .055),
+    inset 0 1px 0 rgba(255,255,255,.98);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.public-gtk-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(17, 135, 84, .28);
+  box-shadow:
+    0 20px 42px rgba(10, 76, 49, .12),
+    0 0 22px rgba(155, 224, 177, .13),
+    inset 0 1px 0 rgba(255,255,255,.98);
+}
+
+.public-gtk-photo {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(220px, 25vw, 310px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #087b52;
+  background:
+    radial-gradient(ellipse at 18% 10%, rgba(169, 231, 187, .42), transparent 45%),
+    linear-gradient(145deg, #e7f5e9 0%, #d8eee0 56%, #f6efd9 100%);
+}
+
+.public-gtk-photo::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.12), transparent 42%),
+    linear-gradient(0deg, rgba(4, 50, 34, .10), transparent 28%);
+}
+
+.public-gtk-photo img {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  transition: transform .45s ease;
+}
+
+.public-gtk-card:hover .public-gtk-photo img {
+  transform: scale(1.035);
+}
+
+/* Nama dan jabatan sengaja diletakkan di panel terpisah, bukan di atas foto. */
+.public-gtk-card > div:last-child {
+  position: relative;
+  flex: 1;
+  min-height: 112px;
+  padding: 17px 18px 19px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 197, 123, .13), transparent 48%),
+    linear-gradient(135deg, #ffffff 0%, #f3faf4 68%, #fbf8ed 100%);
+  border-top: 1px solid rgba(18, 126, 79, .10);
+}
+
+.public-gtk-card > div:last-child > span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid rgba(174, 143, 63, .18);
+  border-radius: 999px;
+  color: #86651f;
+  background: linear-gradient(100deg, #fbf4df, #eaf6eb);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.public-gtk-card h3 {
+  margin: 10px 0 5px;
+  color: #07583d;
+  background: linear-gradient(100deg, #07583d 0%, #12845a 62%, #987631 115%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.public-gtk-card p {
+  margin: 0;
+  color: #536d60;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .public-gtk-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  }
+  .public-gtk-photo {
+    height: clamp(205px, 31vw, 270px);
+  }
+}
+
+@media (max-width: 680px) {
+  .public-gtk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .public-gtk-card {
+    border-radius: 16px;
+  }
+  .public-gtk-photo {
+    height: clamp(165px, 48vw, 235px);
+  }
+  .public-gtk-card > div:last-child {
+    min-height: 105px;
+    padding: 12px 12px 14px;
+  }
+  .public-gtk-card > div:last-child > span {
+    font-size: 8px;
+    padding: 4px 7px;
+  }
+  .public-gtk-card h3 {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .public-gtk-card p {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .public-gtk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-gtk-photo {
+    height: 260px;
+  }
+  .public-gtk-card > div:last-child {
+    min-height: 0;
+    padding: 14px 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-gtk-card,
+  .public-gtk-photo img {
+    transition: none !important;
+  }
+}
+
+
+/* ONESAY responsive media layout — tampilkan foto utuh tanpa pemotongan */
+.public-news-grid,
+.public-achievements-grid,
+.public-academic-grid,
+.public-sarpras-grid,
+.public-gallery-grid {
+  align-items: start;
+  grid-auto-flow: row;
+}
+
+.public-news-card,
+.public-achievement-card,
+.public-academic-card,
+.public-sarpras-card,
+.public-gallery-card {
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(18, 125, 79, .15);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(225, 198, 123, .15), transparent 44%),
+    linear-gradient(145deg, #ffffff 0%, #f2faf4 66%, #fcf7e9 100%);
+  box-shadow:
+    0 14px 34px rgba(12, 75, 48, .075),
+    0 2px 8px rgba(183, 151, 70, .045),
+    inset 0 1px 0 rgba(255,255,255,.96);
+}
+
+/* Tinggi gambar mengikuti rasio asli; object-fit: contain mencegah bagian foto terpotong. */
+.public-news-card > img,
+.public-achievement-card > img,
+.public-academic-card > img,
+.public-sarpras-card > img,
+.public-gallery-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(58vw, 430px);
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(160, 226, 180, .28), transparent 48%),
+    linear-gradient(135deg, #e5f3e8 0%, #f8f8ed 55%, #f3ead0 100%);
+}
+
+/* Beri batas tinggi yang nyaman tanpa mengubah rasio foto. */
+.public-gallery-card > img {
+  max-height: min(52vw, 390px);
+}
+
+.public-gallery-photo-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+  background: linear-gradient(135deg, #e5f3e8, #f8f3df);
+  border: 1px solid rgba(19, 125, 80, .12);
+  border-radius: 13px;
+}
+
+.public-news-body,
+.public-achievement-body,
+.public-academic-body,
+.public-sarpras-body {
+  min-width: 0;
+  padding: clamp(15px, 1.6vw, 21px);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(222, 194, 119, .11), transparent 46%),
+    linear-gradient(135deg, rgba(255,255,255,.98), rgba(241,249,243,.96) 70%, rgba(251,247,234,.96));
+}
+
+.public-news-body h3,
+.public-achievement-body h3,
+.public-academic-body h3,
+.public-sarpras-body h3,
+.public-gallery-card strong {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.public-gallery-card {
+  height: auto;
+  padding-bottom: 15px;
+  gap: 9px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 197, 124, .14), transparent 48%),
+    linear-gradient(145deg, #ffffff, #f0f8f2 72%, #fbf7e9);
+}
+
+.public-gallery-card span,
+.public-gallery-card strong,
+.public-gallery-card small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/* PTK: nama dan gelar tetap satu baris; ukuran huruf mengecil secara responsif. */
+.public-gtk-card h3 {
+  width: 100%;
+  max-width: 100%;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  font-size: clamp(9px, 1.08vw, 15px);
+  letter-spacing: -.035em;
+  line-height: 1.45;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.public-gtk-card > div:last-child {
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .public-news-card > img,
+  .public-achievement-card > img,
+  .public-academic-card > img,
+  .public-sarpras-card > img {
+    max-height: 430px;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-news-card > img,
+  .public-achievement-card > img,
+  .public-academic-card > img,
+  .public-sarpras-card > img {
+    max-height: min(68vw, 390px);
+  }
+  .public-gallery-card > img {
+    max-height: min(60vw, 340px);
+  }
+  .public-gtk-card h3 {
+    font-size: clamp(9px, 1.5vw, 13px);
+  }
+}
+
+@media (max-width: 680px) {
+  .public-news-grid,
+  .public-achievements-grid,
+  .public-academic-grid,
+  .public-sarpras-grid,
+  .public-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .public-news-card,
+  .public-achievement-card,
+  .public-academic-card,
+  .public-sarpras-card,
+  .public-gallery-card {
+    border-radius: 15px;
+  }
+
+  .public-news-card > img,
+  .public-achievement-card > img,
+  .public-academic-card > img,
+  .public-sarpras-card > img {
+    max-height: min(72vw, 330px);
+  }
+
+  .public-gallery-card > img {
+    max-height: min(58vw, 260px);
+  }
+
+  .public-news-body,
+  .public-achievement-body,
+  .public-academic-body,
+  .public-sarpras-body {
+    padding: 12px;
+  }
+
+  .public-gtk-card h3 {
+    font-size: clamp(9px, 2.15vw, 12px);
+    letter-spacing: -.045em;
+  }
+
+  .public-gallery-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .public-news-grid,
+  .public-achievements-grid,
+  .public-academic-grid,
+  .public-sarpras-grid,
+  .public-gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-news-card > img,
+  .public-achievement-card > img,
+  .public-academic-card > img,
+  .public-sarpras-card > img,
+  .public-gallery-card > img {
+    max-height: min(105vw, 420px);
+  }
+
+  .public-news-body,
+  .public-achievement-body,
+  .public-academic-body,
+  .public-sarpras-body {
+    padding: 16px;
+  }
+
+  .public-gtk-card h3 {
+    font-size: clamp(10px, 3vw, 14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-news-card,
+  .public-achievement-card,
+  .public-academic-card,
+  .public-sarpras-card,
+  .public-gallery-card {
+    transition: none !important;
+  }
+}
