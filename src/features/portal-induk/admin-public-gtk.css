@@ -5,3 +5,39 @@
 /* ONESAY Emerald Light Premium responsive finish */
 @media (max-width: 900px){.apg-layout,.aptk-layout,.apn-layout,.apa-layout,.apach-layout{grid-template-columns:minmax(0,1fr)!important}.apg-form,.aptk-form,.apn-form,.apa-form,.apach-form{position:static!important;width:100%;min-width:0}.apg-list,.aptk-list,.apn-list,.apa-list,.apach-list{min-width:0;width:100%}}
 @media (max-width: 640px){.apg-heading,.aptk-heading,.apn-heading,.apa-heading,.apach-heading{gap:12px;align-items:flex-start;flex-direction:column}.apg-row,.aptk-row,.apn-row,.apa-row,.apach-row{flex-wrap:wrap;min-width:0}.apg-row-info,.aptk-row-info,.apn-row-info,.apa-row-info,.apach-row-info{min-width:0;flex:1 1 100%}.apg-actions,.aptk-actions,.apn-actions,.apa-actions,.apach-actions{flex-wrap:wrap}.apg-actions button,.aptk-actions button,.apn-actions button,.apa-actions button,.apach-actions button{flex:1 1 auto}}
+
+
+/* Aksi hapus PTK publik — sejajar dengan tombol Edit */
+.aptk-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+.aptk-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid rgba(176, 65, 54, .18);
+  border-radius: 9px;
+  color: #a53f35;
+  background: linear-gradient(135deg, #fff, #fff2ef);
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.aptk-delete:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #fff7f5, #ffe8e3);
+  box-shadow: 0 6px 16px rgba(154, 55, 45, .10);
+}
+.aptk-delete:disabled { opacity: .55; cursor: not-allowed; }
+.aptk-row-actions button:disabled { opacity: .55; cursor: not-allowed; }
+@media(max-width:560px) {
+  .aptk-row-actions { flex: 1 1 auto; }
+  .aptk-row-actions button { flex: 1 1 0; }
+}
