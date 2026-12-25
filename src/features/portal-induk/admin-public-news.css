@@ -5,3 +5,37 @@
 /* ONESAY Emerald Light Premium responsive finish */
 @media (max-width: 900px){.apg-layout,.aptk-layout,.apn-layout,.apa-layout,.apach-layout{grid-template-columns:minmax(0,1fr)!important}.apg-form,.aptk-form,.apn-form,.apa-form,.apach-form{position:static!important;width:100%;min-width:0}.apg-list,.aptk-list,.apn-list,.apa-list,.apach-list{min-width:0;width:100%}}
 @media (max-width: 640px){.apg-heading,.aptk-heading,.apn-heading,.apa-heading,.apach-heading{gap:12px;align-items:flex-start;flex-direction:column}.apg-row,.aptk-row,.apn-row,.apa-row,.apach-row{flex-wrap:wrap;min-width:0}.apg-row-info,.aptk-row-info,.apn-row-info,.apa-row-info,.apach-row-info{min-width:0;flex:1 1 100%}.apg-actions,.aptk-actions,.apn-actions,.apa-actions,.apach-actions{flex-wrap:wrap}.apg-actions button,.aptk-actions button,.apn-actions button,.apa-actions button,.apach-actions button{flex:1 1 auto}}
+
+
+/* Rich text editor — ONESAY Emerald Light Premium */
+.apn-editor-field{margin-top:15px}
+.apn-editor-field>label{display:block;font-size:13px;font-weight:800;color:#426254;margin-bottom:7px}
+.apn-editor-shell{border:1px solid #cfe3d6;border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 8px 24px rgba(20,103,68,.07)}
+.apn-editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px;background:linear-gradient(115deg,#f0faf4,#fff9e9);border-bottom:1px solid #dcebe0}
+.apn-toolbar-group{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #dce9df;border-radius:10px;background:rgba(255,255,255,.88)}
+.apn-toolbar-group button{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:transparent;color:#24634b;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease}
+.apn-toolbar-group button svg{width:16px;height:16px;stroke-width:2}
+.apn-toolbar-group button:hover{background:linear-gradient(120deg,#dff5e8,#fff0c7);color:#946f1e;transform:translateY(-1px)}
+.apn-toolbar-selects{gap:6px;padding:4px 7px}
+.apn-toolbar-select{display:flex;align-items:center;gap:5px;color:#327153}
+.apn-toolbar-select select,.apn-toolbar-spacing select{border:0;background:transparent;color:#315b48;font-family:inherit;font-size:12px;font-weight:600;outline:none;max-width:130px;cursor:pointer;padding:5px 3px}
+.apn-toolbar-selects .apn-toolbar-select+ .apn-toolbar-select{border-left:1px solid #e2ece4;padding-left:8px}
+.apn-toolbar-spacing{gap:8px;padding:5px 8px}
+.apn-toolbar-spacing label{display:flex;align-items:center;gap:4px;margin:0;color:#648071;font-size:10px;font-weight:800}
+.apn-toolbar-spacing label+label{border-left:1px solid #e2ece4;padding-left:8px}
+.apn-toolbar-spacing select{font-size:11px;max-width:76px}
+.apn-rich-editor{min-height:270px;max-height:620px;overflow:auto;padding:17px 18px;color:#294b3a;font:14px/1.5 Arial,sans-serif;outline:none;overflow-wrap:anywhere}
+.apn-rich-editor:focus{box-shadow:inset 0 0 0 2px rgba(31,143,94,.13)}
+.apn-rich-editor:empty:before{content:attr(data-placeholder);color:#9aaa9f;pointer-events:none}
+.apn-rich-editor p{margin:0 0 12px}
+.apn-rich-editor ul,.apn-rich-editor ol{padding-left:28px;margin:8px 0 14px}
+.apn-rich-editor li{margin:4px 0}
+.apn-rich-editor sup{font-size:.75em;vertical-align:super}
+.apn-editor-hint{padding:8px 13px;border-top:1px solid #edf3ee;background:#fbfdfb;color:#84968b;font-size:10px}
+@media(max-width:700px){
+ .apn-editor-toolbar{gap:6px;padding:8px}
+ .apn-toolbar-group{max-width:100%;flex-wrap:wrap}
+ .apn-toolbar-selects{flex:1 1 100%;justify-content:flex-start}
+ .apn-toolbar-spacing{flex:1 1 100%;justify-content:flex-start}
+ .apn-rich-editor{min-height:230px;padding:13px;font-size:14px}
+}

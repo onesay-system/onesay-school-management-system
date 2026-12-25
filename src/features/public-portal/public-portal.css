@@ -149,7 +149,41 @@
 
 
 /* Berita dan pengumuman publik */
-.public-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}.public-news-card{overflow:hidden;border:1px solid #dcebe0;border-radius:18px;background:linear-gradient(145deg,#fff,#f5faf5);box-shadow:0 12px 30px #1b69400c}.public-news-card>img{width:100%;height:190px;object-fit:cover;display:block}.public-news-body{padding:20px}.public-news-body>span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a17a2d}.public-news-body h3{margin:8px 0;color:#174d3b;font-size:19px}.public-news-body p{color:#667d70;line-height:1.65}.public-news-body details{border-top:1px solid #e0ebe3;padding-top:12px;color:#25644a}.public-news-body summary{cursor:pointer;font-weight:700}.public-news-full{white-space:pre-wrap;color:#496457;line-height:1.75;margin-top:12px}
+.public-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}.public-news-card{overflow:hidden;border:1px solid #dcebe0;border-radius:18px;background:linear-gradient(145deg,#fff,#f5faf5);box-shadow:0 12px 30px #1b69400c}.public-news-card>img{width:100%;height:190px;object-fit:cover;display:block}.public-news-body{padding:20px}.public-news-body>span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a17a2d}.public-news-body h3{margin:8px 0;color:#174d3b;font-size:19px}.public-news-body p{color:#667d70;line-height:1.65}.public-news-body details{border-top:1px solid #e0ebe3;padding-top:12px;color:#25644a}.public-news-body summary{cursor:pointer;font-weight:700}.public-news-full {
+  margin-top: 12px;
+  color: #496457;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.public-news-full p,
+.public-news-full div {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.public-news-full ol,
+.public-news-full ul {
+  padding-left: 26px;
+  margin: 8px 0 14px;
+}
+
+.public-news-full li {
+  margin-bottom: 5px;
+}
+
+.public-news-full blockquote {
+  margin: 10px 0 14px 20px;
+  padding-left: 12px;
+  border-left: 3px solid #b99a50;
+}
+
+.public-news-full sup,
+.public-news-full sub {
+  line-height: 0;
+}
 
 
 /* Kartu prestasi publik */
