@@ -1118,7 +1118,6 @@ export async function getPublicGtkEntries(schoolId?: string) {
   if (schoolId) constraints.push(where("schoolId", "==", schoolId));
   const snap = await getDocs(query(collection(db, PUBLIC_GTK_COLLECTION), ...constraints));
   return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
-    .filter((item: any) => item.isDeleted !== true)
     .sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0));
 }
 
@@ -1130,7 +1129,6 @@ export async function getManagedPublicGtk(schoolId: string) {
   }
   const snap = await getDocs(query(collection(db, PUBLIC_GTK_COLLECTION), where("schoolId", "==", schoolId)));
   return snap.docs.map((item) => ({ id: item.id, ...item.data() }))
-    .filter((item: any) => item.isDeleted !== true)
     .sort((a: any, b: any) => Number(a.urutan || 0) - Number(b.urutan || 0));
 }
 
@@ -1152,9 +1150,7 @@ export async function savePublicGtkEntry(schoolId: string, input: Record<string,
   const payload = { schoolId, namaTampil, jabatanTampil, fotoUrl, kelompok, urutan, updatedBy: user.uid, updatedAt: serverTimestamp() };
   if (id) {
     const existing = await getDoc(ref);
-    if (!existing.exists() || existing.data().schoolId !== schoolId || existing.data().isDeleted === true) {
-      throw new Error("Data GTK publik tidak ditemukan atau sudah dihapus.");
-    }
+    if (!existing.exists() || existing.data().schoolId !== schoolId) throw new Error("Data GTK publik tidak ditemukan.");
     await updateDoc(ref, payload);
   } else {
     await runTransaction(db, async (tx) => tx.set(ref, { ...payload, isPublished: false, createdBy: user.uid, createdAt: serverTimestamp() }));
@@ -1167,51 +1163,8 @@ export async function setPublicGtkPublished(schoolId: string, id: string, isPubl
   if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) throw new Error("Akses ditolak.");
   const ref = doc(db, PUBLIC_GTK_COLLECTION, id);
   const snap = await getDoc(ref);
-  if (!snap.exists() || snap.data().schoolId !== schoolId || snap.data().isDeleted === true) {
-    throw new Error("Data GTK publik tidak ditemukan atau sudah dihapus.");
-  }
+  if (!snap.exists() || snap.data().schoolId !== schoolId) throw new Error("Data GTK publik tidak ditemukan.");
   await updateDoc(ref, { isPublished, updatedBy: user.uid, updatedAt: serverTimestamp() });
-}
-
-/**
- * Mengarsipkan data PTK publik (soft delete).
- * Dokumen tetap tersimpan di Firestore dan hanya dapat dihapus
- * oleh Admin Induk dari sekolah yang sama.
- */
-export async function deletePublicGtkEntry(schoolId: string, id: string): Promise<void> {
-  const user = getAuthenticatedUser();
-  const token = await getIdTokenResult(user, true);
-
-  if (token.claims.role !== "admin_induk" || token.claims.schoolId !== schoolId) {
-    throw new Error("Hanya Admin Induk sekolah terkait yang dapat menghapus data GTK publik.");
-  }
-
-  if (!id || typeof id !== "string") {
-    throw new Error("ID data PTK tidak valid.");
-  }
-
-  const ref = doc(db, PUBLIC_GTK_COLLECTION, id);
-
-  await runTransaction(db, async (transaction) => {
-    const snapshot = await transaction.get(ref);
-
-    if (!snapshot.exists() || snapshot.data().schoolId !== schoolId) {
-      throw new Error("Data PTK publik tidak ditemukan.");
-    }
-
-    if (snapshot.data().isDeleted === true) {
-      throw new Error("Data PTK sudah dihapus sebelumnya.");
-    }
-
-    transaction.update(ref, {
-      isDeleted: true,
-      isPublished: false,
-      deletedAt: serverTimestamp(),
-      deletedBy: user.uid,
-      updatedAt: serverTimestamp(),
-      updatedBy: user.uid,
-    });
-  });
 }
 
 
