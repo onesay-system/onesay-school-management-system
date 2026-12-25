@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, Globe2, Save, ShieldCheck, Eye, EyeOff, RefreshCw,
   Building2, MapPin, Phone, Image as ImageIcon, BookOpen, Upload,
-  Trash2,
+  Trash2, Bold, Italic, Underline, List, ListOrdered, AlignLeft, AlignCenter,
+  AlignRight, AlignJustify, Superscript, Indent,
 } from "lucide-react";
 import { auth } from "../../config/firebase";
 import { getPublicSchoolProfile, savePublicSchoolProfile } from "../../services/firestoreService";
@@ -72,6 +73,174 @@ function getManagedAsset(url, type) {
   } catch {
     return null;
   }
+}
+
+
+const FONT_OPTIONS = [
+  ["Arial", "Arial"], ["Georgia", "Georgia"], ["Times New Roman", "Times New Roman"],
+  ["Verdana", "Verdana"], ["Tahoma", "Tahoma"], ["Trebuchet MS", "Trebuchet MS"],
+];
+const FONT_SIZE_OPTIONS = ["10", "11", "12", "14", "16", "18", "20", "24", "28", "32", "36"];
+
+function editorInitialHtml(value = "") {
+  const text = String(value ?? "");
+  if (/<\/?(?:p|div|span|strong|b|em|i|u|ol|ul|li|br|sup|font)\b/i.test(text)) return text;
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\r?\n/g, "<br>");
+}
+
+function RichTextEditor({ label, value, onChange, placeholder }) {
+  const editorRef = useRef(null);
+  const [lineSpacing, setLineSpacing] = useState("1.5");
+  const [paragraphSpacing, setParagraphSpacing] = useState("10");
+  const savedSelection = useRef(null);
+
+  const rememberSelection = () => {
+    const selection = window.getSelection();
+    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
+      savedSelection.current = selection.getRangeAt(0).cloneRange();
+    }
+  };
+  const restoreSelection = () => {
+    const selection = window.getSelection();
+    if (savedSelection.current && editorRef.current) {
+      editorRef.current.focus();
+      selection.removeAllRanges();
+      selection.addRange(savedSelection.current);
+    } else {
+      editorRef.current?.focus();
+    }
+  };
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && editor.innerHTML !== editorInitialHtml(value)) {
+      editor.innerHTML = editorInitialHtml(value);
+    }
+  }, [value]);
+
+  const focusEditor = () => restoreSelection();
+
+  const command = (name, argument = null) => {
+    focusEditor();
+    document.execCommand(name, false, argument);
+    if (editorRef.current) onChange(editorRef.current.innerHTML);
+  };
+
+  const applyFontSize = (size) => {
+    if (!size) return;
+    focusEditor();
+    document.execCommand("fontSize", false, "7");
+    editorRef.current?.querySelectorAll('font[size="7"]').forEach((font) => {
+      const span = document.createElement("span");
+      span.style.fontSize = `${size}pt`;
+      span.innerHTML = font.innerHTML;
+      font.replaceWith(span);
+    });
+    if (editorRef.current) onChange(editorRef.current.innerHTML);
+  };
+
+  const applyBlockSpacing = (property, value) => {
+    focusEditor();
+    const selection = window.getSelection();
+    let node = selection?.anchorNode;
+    if (node?.nodeType === Node.TEXT_NODE) node = node.parentElement;
+    const editor = editorRef.current;
+    while (node && node !== editor && !["P", "DIV", "LI", "H1", "H2", "H3"].includes(node.tagName)) {
+      node = node.parentElement;
+    }
+    if (!node || node === editor) {
+      const paragraph = document.createElement("p");
+      paragraph.innerHTML = "<br>";
+      editor?.appendChild(paragraph);
+      node = paragraph;
+    }
+    node.style[property] = value;
+    if (editor) onChange(editor.innerHTML);
+  };
+
+  const ToolButton = ({ title, icon: Icon, action, active = false }) => (
+    <button type="button" className={`spa-editor-tool${active ? " is-active" : ""}`}
+      title={title} aria-label={title} onMouseDown={(event) => event.preventDefault()}
+      onClick={action}><Icon size={15} /></button>
+  );
+
+  return (
+    <div className="spa-rich-editor">
+      <div className="spa-editor-toolbar" role="toolbar" aria-label={`Format tulisan ${label}`}>
+        <div className="spa-editor-control-group">
+          <select aria-label="Jenis huruf" title="Jenis huruf" defaultValue="Arial"
+            onMouseDown={rememberSelection}
+            onChange={(event) => { restoreSelection(); command("fontName", event.target.value); }}>
+            {FONT_OPTIONS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          </select>
+          <select aria-label="Ukuran huruf" title="Ukuran huruf" defaultValue="14"
+            onMouseDown={rememberSelection}
+            onChange={(event) => { restoreSelection(); applyFontSize(event.target.value); }}>
+            {FONT_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size} pt</option>)}
+          </select>
+        </div>
+        <span className="spa-editor-divider" />
+        <div className="spa-editor-control-group">
+          <ToolButton title="Tebal (Bold)" icon={Bold} action={() => command("bold")} />
+          <ToolButton title="Miring (Italic)" icon={Italic} action={() => command("italic")} />
+          <ToolButton title="Garis bawah (Underline)" icon={Underline} action={() => command("underline")} />
+        </div>
+        <span className="spa-editor-divider" />
+        <div className="spa-editor-control-group">
+          <ToolButton title="Bullets" icon={List} action={() => command("insertUnorderedList")} />
+          <ToolButton title="Numbering" icon={ListOrdered} action={() => command("insertOrderedList")} />
+          <ToolButton title="Multilevel List — tambah tingkat" icon={Indent} action={() => command("indent")} />
+        </div>
+        <span className="spa-editor-divider" />
+        <div className="spa-editor-control-group">
+          <ToolButton title="Rata kiri" icon={AlignLeft} action={() => command("justifyLeft")} />
+          <ToolButton title="Rata tengah" icon={AlignCenter} action={() => command("justifyCenter")} />
+          <ToolButton title="Rata kanan" icon={AlignRight} action={() => command("justifyRight")} />
+          <ToolButton title="Rata kiri-kanan (Justify)" icon={AlignJustify} action={() => command("justifyFull")} />
+        </div>
+        <span className="spa-editor-divider" />
+        <div className="spa-editor-control-group spa-editor-spacing">
+          <label title="Jarak baris">Baris
+            <select aria-label="Jarak baris" value={lineSpacing}
+              onMouseDown={rememberSelection}
+              onChange={(event) => { restoreSelection(); setLineSpacing(event.target.value); applyBlockSpacing("lineHeight", event.target.value); }}>
+              <option value="1">1.0</option><option value="1.15">1.15</option>
+              <option value="1.5">1.5</option><option value="2">2.0</option>
+              <option value="2.5">2.5</option>
+            </select>
+          </label>
+          <label title="Jarak paragraf">Paragraf
+            <select aria-label="Jarak paragraf" value={paragraphSpacing}
+              onMouseDown={rememberSelection}
+              onChange={(event) => { restoreSelection(); setParagraphSpacing(event.target.value); applyBlockSpacing("marginBottom", `${event.target.value}px`); }}>
+              <option value="0">0 px</option><option value="6">6 px</option>
+              <option value="10">10 px</option><option value="16">16 px</option>
+              <option value="24">24 px</option>
+            </select>
+          </label>
+        </div>
+        <span className="spa-editor-divider" />
+        <div className="spa-editor-control-group">
+          <ToolButton title="Superscript (pangkat atas)" icon={Superscript} action={() => command("superscript")} />
+        </div>
+      </div>
+      <div
+        ref={editorRef}
+        className="spa-rich-editor-content"
+        contentEditable
+        suppressContentEditableWarning
+        role="textbox"
+        aria-label={label}
+        aria-multiline="true"
+        data-placeholder={placeholder}
+        onInput={(event) => { rememberSelection(); onChange(event.currentTarget.innerHTML); }}
+        onMouseUp={rememberSelection}
+        onKeyUp={rememberSelection}
+        onBlur={(event) => onChange(event.currentTarget.innerHTML)}
+      />
+    </div>
+  );
 }
 
 export default function AdminSchoolProfilePage({ schoolId, onBack }) {
@@ -361,7 +530,14 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
                     {group.fields.map(([key, label, type, required]) => (
                       <label className={`spa-field ${type === "textarea" ? "is-wide" : ""}`} key={key}>
                         <span>{label}{required && " *"}</span>
-                        {type === "textarea" ? (
+                        {type === "textarea" && group.id === "about" ? (
+                          <RichTextEditor
+                            label={label}
+                            value={form[key]}
+                            onChange={(value) => change(key, value)}
+                            placeholder={`Tuliskan ${label.toLowerCase()}...`}
+                          />
+                        ) : type === "textarea" ? (
                           <textarea
                             rows={key === "sejarah" || key === "sambutan" ? 5 : 3}
                             value={form[key]}
