@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { createRecord, deleteRecord, getRecords } from "../../services/firestoreService";
+import { createRecord, updateRecord, deleteRecord, getRecords } from "../../services/firestoreService";
 import { auth } from "../../config/firebase";
 import {
   Search, RefreshCw, Plus, Save, X, UserRound, AlertCircle,
-  Trash2, CalendarDays, FileBadge, Filter, FileUp, FileText, CheckCircle2, LoaderCircle
+  Trash2, CalendarDays, FileBadge, Filter, FileUp, FileText, CheckCircle2, LoaderCircle,
+  Pencil, Eye, Download, ShieldAlert
 } from "lucide-react";
 
 const JABATAN_ORDER = [
@@ -96,6 +97,13 @@ export default function KepegawaianModule({ gtkData = [] }) {
   const [form, setForm] = useState(emptyForm);
   const [selectedPdf, setSelectedPdf] = useState(null);
   const [modalNotice, setModalNotice] = useState(null);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [viewingRecord, setViewingRecord] = useState(null);
+  const [deletingRecord, setDeletingRecord] = useState(null);
+  const [downloadingRecord, setDownloadingRecord] = useState(null);
+  const [actionSaving, setActionSaving] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   const selectedGtk = gtkData.find((item) => item.id === selectedGtkId);
 
@@ -148,7 +156,7 @@ export default function KepegawaianModule({ gtkData = [] }) {
     );
   }, [records, selectedSkType]);
 
-  const openForm = () => {
+  const openForm = (record = null) => {
     if (!selectedGtkId) {
       setMessage("Pilih PTK terlebih dahulu.");
       return;
@@ -158,7 +166,15 @@ export default function KepegawaianModule({ gtkData = [] }) {
       return;
     }
     setMessage("");
-    setForm({
+    setEditingRecord(record);
+    setForm(record ? {
+      jenisSK: record.jenisSK || record.jenisPeristiwa || "",
+      nomorSK: record.nomorSK || "",
+      tanggalSK: record.tanggalSK || record.tanggalPeristiwa || "",
+      tanggalEfektif: record.tanggalEfektif || "",
+      pejabatPenerbit: record.pejabatPenerbit || "",
+      uraian: record.uraian || "",
+    } : {
       ...emptyForm,
       jenisSK: selectedSkType === ALL_SK ? "" : selectedSkType,
     });
@@ -181,7 +197,7 @@ export default function KepegawaianModule({ gtkData = [] }) {
       });
       return;
     }
-    if (!selectedPdf) {
+    if (!selectedPdf && !editingRecord?.pdfFileId) {
       setModalNotice({
         type: "error",
         text: "Dokumen SK PDF wajib dipilih sebelum menekan Simpan.",
@@ -190,32 +206,45 @@ export default function KepegawaianModule({ gtkData = [] }) {
     }
 
     setSaving(true);
-    setModalNotice({ type: "loading", text: "Mengunggah PDF dan menyimpan data SK..." });
+    setModalNotice({ type: "loading", text: editingRecord ? "Memperbarui data SK..." : "Mengunggah PDF dan menyimpan data SK..." });
     let uploadedFileId = null;
 
     try {
       const user = auth.currentUser;
       if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
 
-      const token = await user.getIdToken();
-      const body = new FormData();
-      body.append("file", selectedPdf);
+      let pdfMetadata = editingRecord ? {
+        pdfFileId: editingRecord.pdfFileId || "",
+        pdfFileName: editingRecord.pdfFileName || "",
+        pdfOriginalName: editingRecord.pdfOriginalName || "",
+        pdfMimeType: editingRecord.pdfMimeType || "application/pdf",
+        pdfSize: Number(editingRecord.pdfSize || 0),
+      } : {};
 
-      const uploadResponse = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body,
-      });
-      const uploadResult = await uploadResponse.json().catch(() => null);
-
-      if (!uploadResponse.ok || !uploadResult?.success || !uploadResult?.file?.fileId) {
-        throw new Error(uploadResult?.message || `Upload PDF gagal (HTTP ${uploadResponse.status}).`);
+      if (selectedPdf) {
+        const body = new FormData();
+        body.append("file", selectedPdf);
+        const uploadResponse = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+          body,
+        });
+        const uploadResult = await uploadResponse.json().catch(() => null);
+        if (!uploadResponse.ok || !uploadResult?.success || !uploadResult?.file?.fileId) {
+          throw new Error(uploadResult?.message || `Upload PDF gagal (HTTP ${uploadResponse.status}).`);
+        }
+        const uploadedFile = uploadResult.file;
+        uploadedFileId = uploadedFile.fileId;
+        pdfMetadata = {
+          pdfFileId: uploadedFile.fileId,
+          pdfFileName: uploadedFile.fileName || selectedPdf.name,
+          pdfOriginalName: uploadedFile.originalName || selectedPdf.name,
+          pdfMimeType: uploadedFile.mimeType || "application/pdf",
+          pdfSize: Number(uploadedFile.size || selectedPdf.size),
+        };
       }
 
-      const uploadedFile = uploadResult.file;
-      uploadedFileId = uploadedFile.fileId;
-
-      await createRecord(COLLECTION, {
+      const recordData = {
         gtkId: selectedGtkId,
         jenisSK: form.jenisSK,
         nomorSK: form.nomorSK.trim(),
@@ -223,17 +252,18 @@ export default function KepegawaianModule({ gtkData = [] }) {
         tanggalEfektif: form.tanggalEfektif,
         pejabatPenerbit: form.pejabatPenerbit.trim(),
         uraian: form.uraian.trim(),
-        pdfFileId: uploadedFile.fileId,
-        pdfFileName: uploadedFile.fileName || selectedPdf.name,
-        pdfOriginalName: uploadedFile.originalName || selectedPdf.name,
-        pdfMimeType: uploadedFile.mimeType || "application/pdf",
-        pdfSize: Number(uploadedFile.size || selectedPdf.size),
-      });
+        ...pdfMetadata,
+      };
+      if (editingRecord) {
+        await updateRecord(COLLECTION, editingRecord.id, recordData);
+      } else {
+        await createRecord(COLLECTION, recordData);
+      }
 
       await loadData();
       setModalNotice({
         type: "success",
-        text: "Berhasil! Dokumen PDF dan data SK sudah tersimpan.",
+        text: editingRecord ? "Perubahan data SK berhasil disimpan." : "Berhasil! Dokumen PDF dan data SK sudah tersimpan.",
       });
       setForm({ ...emptyForm });
       setSelectedPdf(null);
@@ -260,14 +290,76 @@ export default function KepegawaianModule({ gtkData = [] }) {
     }
   };
 
-  const archive = async (id) => {
-    if (!window.confirm("Arsipkan catatan SK ini? Data tidak dihapus permanen.")) return;
+  const closeActionModals = () => {
+    setViewingRecord(null);
+    setDeletingRecord(null);
+    setDownloadingRecord(null);
+    setModalNotice(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl("");
+  };
+
+  const openViewer = async (record) => {
+    setViewingRecord(record);
+    setPreviewLoading(true);
+    setModalNotice({ type: "loading", text: "Memuat dokumen PDF..." });
     try {
-      await deleteRecord(COLLECTION, id);
-      await loadData();
-      setMessage("Catatan SK berhasil diarsipkan.");
+      const user = auth.currentUser;
+      if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
+      if (!record.pdfFileId) throw new Error("Lampiran PDF tidak ditemukan pada data SK ini.");
+      const response = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}/${encodeURIComponent(record.pdfFileId)}`, {
+        headers: { Authorization: `Bearer ${await user.getIdToken()}` }
+      });
+      if (!response.ok) throw new Error(`Dokumen gagal dimuat (HTTP ${response.status}).`);
+      const blob = await response.blob();
+      setPreviewUrl(URL.createObjectURL(new Blob([blob], { type: "application/pdf" })));
+      setModalNotice(null);
     } catch (error) {
-      setMessage(error.message || "Gagal mengarsipkan catatan SK.");
+      setModalNotice({ type: "error", text: error.message || "Dokumen PDF gagal dibuka." });
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const downloadPdf = async (record) => {
+    setActionSaving(true);
+    setModalNotice({ type: "loading", text: "Menyiapkan unduhan PDF..." });
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
+      if (!record.pdfFileId) throw new Error("Lampiran PDF tidak ditemukan pada data SK ini.");
+      const response = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}/${encodeURIComponent(record.pdfFileId)}`, {
+        headers: { Authorization: `Bearer ${await user.getIdToken()}` }
+      });
+      if (!response.ok) throw new Error(`Unduhan gagal (HTTP ${response.status}).`);
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = record.pdfOriginalName || record.pdfFileName || `SK-${record.nomorSK || "dokumen"}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setModalNotice({ type: "success", text: "Unduhan dokumen PDF berhasil dimulai." });
+    } catch (error) {
+      setModalNotice({ type: "error", text: error.message || "Dokumen PDF gagal diunduh." });
+    } finally {
+      setActionSaving(false);
+    }
+  };
+
+  const archive = async () => {
+    if (!deletingRecord) return;
+    setActionSaving(true);
+    setModalNotice({ type: "loading", text: "Mengarsipkan data SK..." });
+    try {
+      await deleteRecord(COLLECTION, deletingRecord.id);
+      await loadData();
+      setModalNotice({ type: "success", text: `Data SK ${deletingRecord.nomorSK || ""} berhasil diarsipkan.` });
+    } catch (error) {
+      setModalNotice({ type: "error", text: error.message || "Gagal mengarsipkan catatan SK." });
+    } finally {
+      setActionSaving(false);
     }
   };
 
@@ -397,14 +489,12 @@ export default function KepegawaianModule({ gtkData = [] }) {
                     {item.pejabatPenerbit && <small>Penerbit: {item.pejabatPenerbit}</small>}
                     {item.uraian && <small>{item.uraian}</small>}
                   </div>
-                  <button
-                    className="gtk-delete-button"
-                    onClick={() => archive(item.id)}
-                    title="Arsipkan catatan SK"
-                    aria-label={`Arsipkan ${item.nomorSK || "catatan SK"}`}
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  <div className="kep-record-actions">
+                    <button type="button" className="view" onClick={() => openViewer(item)} title="Lihat dokumen" aria-label="Lihat dokumen SK"><Eye size={16} /></button>
+                    <button type="button" className="edit" onClick={() => openForm(item)} title="Edit data SK" aria-label="Edit data SK"><Pencil size={16} /></button>
+                    <button type="button" className="download" onClick={() => { setDownloadingRecord(item); setModalNotice(null); downloadPdf(item); }} title="Unduh PDF" aria-label="Unduh PDF"><Download size={16} /></button>
+                    <button type="button" className="danger" onClick={() => { setDeletingRecord(item); setModalNotice(null); }} title="Hapus / arsipkan SK" aria-label="Hapus SK"><Trash2 size={16} /></button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -416,19 +506,19 @@ export default function KepegawaianModule({ gtkData = [] }) {
         <div
           className="gtk-modal-backdrop"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowForm(false);
+            if (event.target === event.currentTarget && !saving) { setShowForm(false); setModalNotice(null); }
           }}
         >
           <form className="gtk-modal kep-modal" onSubmit={handleSave}>
             <div className="gtk-modal-heading">
               <div>
-                <h2>Tambah Dokumen SK</h2>
+                <h2>{editingRecord ? "Edit Dokumen SK" : "Tambah Dokumen SK"}</h2>
                 <p>{selectedGtk?.nama} · {form.jenisSK || "Pilih jenis SK"}</p>
               </div>
               <button
                 type="button"
                 className="gtk-icon-button"
-                onClick={() => setShowForm(false)}
+                onClick={() => { if (!saving) { setShowForm(false); setModalNotice(null); } }}
                 aria-label="Tutup"
               >
                 <X size={18} />
@@ -499,7 +589,7 @@ export default function KepegawaianModule({ gtkData = [] }) {
             <div className="kep-sk-upload-field">
               <div className="kep-sk-upload-heading">
                 <strong><FileText size={17} /> Lampiran Dokumen SK (PDF) <b>*</b></strong>
-                <span>Wajib diunggah sebelum data disimpan.</span>
+                <span>{editingRecord?.pdfFileId ? "Lampiran saat ini dapat dipertahankan atau diganti." : "Wajib diunggah sebelum data disimpan."}</span>
               </div>
               <input
                 id="kep-sk-pdf-input"
@@ -557,13 +647,16 @@ export default function KepegawaianModule({ gtkData = [] }) {
                   marginTop: 10,
                 }}
               >
-                <FileUp size={17} /> Pilih / Upload SK (PDF)
+                <FileUp size={17} /> {editingRecord?.pdfFileId ? "Ganti Lampiran PDF" : "Pilih / Upload SK (PDF)"}
               </label>
               {selectedPdf && (
                 <div className="kep-sk-selected-file">
                   <FileText size={15} />
                   <span>{selectedPdf.name} · {(selectedPdf.size / 1024 / 1024).toFixed(2)} MB</span>
                 </div>
+              )}
+              {!selectedPdf && editingRecord?.pdfFileId && (
+                <div className="kep-sk-selected-file"><FileText size={15} /><span>{editingRecord.pdfOriginalName || editingRecord.pdfFileName || "Lampiran PDF tersimpan"}</span></div>
               )}
             </div>
 
@@ -605,10 +698,57 @@ export default function KepegawaianModule({ gtkData = [] }) {
               </button>
               <button type="submit" className="gtk-button primary" disabled={saving}>
                 {saving ? <LoaderCircle size={16} className="kep-sk-spin" /> : <Save size={16} />}
-                {saving ? "Menyimpan..." : "Simpan SK"}
+                {saving ? "Menyimpan..." : editingRecord ? "Simpan Perubahan" : "Simpan SK"}
               </button>
             </div>
           </form>
+        </div>
+      ), document.body)}
+
+      {deletingRecord && createPortal((
+        <div className="gtk-modal-backdrop kep-action-backdrop">
+          <section className="gtk-modal kep-action-modal" role="dialog" aria-modal="true" aria-labelledby="kep-delete-title">
+            <div className="kep-action-icon danger"><ShieldAlert size={24} /></div>
+            <h2 id="kep-delete-title">Konfirmasi Penghapusan</h2>
+            <p>Catatan <strong>{deletingRecord.nomorSK || "SK ini"}</strong> akan diarsipkan dan tidak lagi tampil pada daftar aktif. Lanjutkan?</p>
+            {modalNotice && <div className={`kep-action-notice ${modalNotice.type}`} role="status">{modalNotice.text}</div>}
+            <div className="gtk-modal-actions">
+              <button className="gtk-button secondary" type="button" onClick={closeActionModals} disabled={actionSaving}>Tutup</button>
+              <button className="gtk-button danger" type="button" onClick={archive} disabled={actionSaving}>{actionSaving ? "Memproses..." : "Ya, Arsipkan"}</button>
+            </div>
+          </section>
+        </div>
+      ), document.body)}
+
+      {downloadingRecord && createPortal((
+        <div className="gtk-modal-backdrop kep-action-backdrop">
+          <section className="gtk-modal kep-action-modal" role="dialog" aria-modal="true" aria-labelledby="kep-download-title">
+            <div className="kep-action-icon"><Download size={24} /></div>
+            <h2 id="kep-download-title">Unduh Dokumen PDF</h2>
+            <p>{downloadingRecord.pdfOriginalName || downloadingRecord.pdfFileName || downloadingRecord.nomorSK}</p>
+            {modalNotice && <div className={`kep-action-notice ${modalNotice.type}`} role="status">{modalNotice.text}</div>}
+            <div className="gtk-modal-actions">
+              <button className="gtk-button secondary" type="button" onClick={closeActionModals} disabled={actionSaving}>Tutup</button>
+              <button className="gtk-button primary" type="button" onClick={() => downloadPdf(downloadingRecord)} disabled={actionSaving}><Download size={15} /> Unduh Ulang</button>
+            </div>
+          </section>
+        </div>
+      ), document.body)}
+
+      {viewingRecord && createPortal((
+        <div className="gtk-modal-backdrop kep-view-backdrop">
+          <section className="gtk-modal kep-view-modal" role="dialog" aria-modal="true" aria-labelledby="kep-view-title">
+            <div className="gtk-modal-heading">
+              <div><h2 id="kep-view-title">Pratinjau Dokumen SK</h2><p>{viewingRecord.nomorSK} · {viewingRecord.jenisSK}</p></div>
+              <button type="button" className="gtk-icon-button" onClick={closeActionModals} aria-label="Tutup"><X size={18} /></button>
+            </div>
+            {modalNotice && <div className={`kep-action-notice ${modalNotice.type}`} role="status">{modalNotice.text}</div>}
+            {previewUrl ? <iframe className="kep-pdf-frame" src={previewUrl} title={`Pratinjau ${viewingRecord.nomorSK}`} /> : !previewLoading && <div className="kep-pdf-empty">Pratinjau PDF belum tersedia.</div>}
+            <div className="gtk-modal-actions">
+              <button type="button" className="gtk-button secondary" onClick={closeActionModals}>Tutup</button>
+              <button type="button" className="gtk-button primary" onClick={() => downloadPdf(viewingRecord)} disabled={actionSaving}><Download size={15} /> Unduh PDF</button>
+            </div>
+          </section>
         </div>
       ), document.body)}
     </section>

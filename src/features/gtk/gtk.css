@@ -2964,3 +2964,38 @@
     bottom: -16px;
   }
 }
+
+
+/* ONESAY — AKSI DAFTAR SK: LIHAT, EDIT, UNDUH, ARSIPKAN */
+.kep-record { align-items:center; }
+.kep-record-actions { display:flex; align-items:center; justify-content:flex-end; flex:0 0 auto; gap:6px; margin-left:8px; }
+.kep-record-actions button { width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid #dcebe2;border-radius:10px;color:#18734f;background:linear-gradient(145deg,#fff,#f1faf4);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease; }
+.kep-record-actions button:hover:not(:disabled) { transform:translateY(-2px);box-shadow:0 5px 13px rgba(12,93,62,.13);color:#fff;background:linear-gradient(135deg,#075344,#16a477); }
+.kep-record-actions button.danger { color:#b54d43;border-color:#f0d9d4;background:#fff8f6; }
+.kep-record-actions button.danger:hover:not(:disabled) { color:#fff;border-color:#b94c42;background:#b94c42; }
+.kep-record-actions button:disabled { opacity:.5;cursor:not-allowed; }
+.kep-action-backdrop,.kep-view-backdrop { z-index:100001 !important; }
+.kep-action-modal { width:min(460px,calc(100vw - 28px));padding:28px;text-align:center; }
+.kep-action-icon { width:58px;height:58px;display:grid;place-items:center;margin:0 auto 15px;border-radius:18px;color:#b34c42;background:linear-gradient(145deg,#fff0ed,#fff8e8); }
+.kep-action-modal h2 { margin:0 0 9px;color:#173f30;font-size:21px; }
+.kep-action-modal p { margin:0;color:#687f73;font-size:13px;line-height:1.7; }
+.kep-action-modal p strong { color:#214e3b; }
+.kep-action-modal .gtk-modal-actions { margin-top:22px; }
+.kep-action-notice { display:flex;margin:15px 0 0;padding:11px 13px;border-radius:10px;text-align:left;font-size:12px;line-height:1.55; }
+.kep-action-notice.success { color:#126b4c;background:#e9f8ef;border:1px solid #bde7cc; }
+.kep-action-notice.error { color:#9b3434;background:#fff0ef;border:1px solid #f0c5c1; }
+.kep-action-notice.loading { color:#315f49;background:#f2f8f4;border:1px solid #d6e6dc; }
+.kep-action-modal .gtk-button.danger { color:#fff;border:0;background:linear-gradient(120deg,#b94d43,#d36c58); }
+.kep-view-modal { width:min(900px,calc(100vw - 32px));max-width:900px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:12px; }
+.kep-view-modal .gtk-modal-heading { flex:0 0 auto; }
+.kep-pdf-frame { width:100%;height:min(68vh,720px);min-height:300px;border:1px solid #dce9e0;border-radius:12px;background:#f4f7f5; }
+.kep-pdf-empty { min-height:220px;display:grid;place-items:center;color:#748a7d;background:#f6faf7;border:1px dashed #d4e5da;border-radius:12px; }
+.kep-view-modal .gtk-modal-actions { flex:0 0 auto; }
+@media(max-width:700px) {
+ .kep-record { align-items:flex-start;flex-wrap:wrap; }
+ .kep-record-actions { width:100%;justify-content:flex-end;margin:5px 0 0; }
+ .kep-view-modal { width:calc(100vw - 20px);padding:14px; }
+ .kep-pdf-frame { height:62dvh;min-height:240px; }
+}
+
+.kep-action-icon:not(.danger) { color:#087b59;background:linear-gradient(145deg,#e7f8ee,#fff8e7); }
