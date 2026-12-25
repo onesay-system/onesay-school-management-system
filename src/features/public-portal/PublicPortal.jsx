@@ -43,6 +43,66 @@ const services = [
   { id: "galeri", title: "Galeri Publik", description: "Dokumentasi foto dan kegiatan sekolah yang dipublikasikan.", icon: Images, eyebrow: "DOKUMENTASI" },
 ];
 
+
+const ALLOWED_RICH_TAGS = new Set(["P", "DIV", "SPAN", "STRONG", "B", "EM", "I", "U", "OL", "UL", "LI", "BR", "SUP", "SUB", "FONT"]);
+const ALLOWED_RICH_STYLES = new Set(["font-family", "font-size", "text-align", "line-height", "margin-bottom"]);
+
+function sanitizeRichHtml(value = "") {
+  const raw = String(value ?? "");
+  if (typeof window === "undefined" || !raw) return "";
+  const doc = new DOMParser().parseFromString(raw, "text/html");
+
+  const cleanNode = (node) => {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === Node.COMMENT_NODE) {
+        child.remove();
+        return;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      if (!ALLOWED_RICH_TAGS.has(child.tagName)) {
+        child.replaceWith(...child.childNodes);
+        return;
+      }
+      if (child.tagName === "FONT") {
+        const span = doc.createElement("span");
+        const face = child.getAttribute("face");
+        const size = child.getAttribute("size");
+        if (face) span.style.fontFamily = face;
+        if (size) {
+          const points = ({ "1": "8pt", "2": "10pt", "3": "12pt", "4": "14pt", "5": "18pt", "6": "24pt", "7": "36pt" })[size];
+          if (points) span.style.fontSize = points;
+        }
+        span.innerHTML = child.innerHTML;
+        child.replaceWith(span);
+        cleanNode(span);
+        return;
+      }
+      [...child.attributes].forEach((attribute) => {
+        if (attribute.name !== "style") child.removeAttribute(attribute.name);
+      });
+      if (child.hasAttribute("style")) {
+        const declarations = [...child.style]
+          .filter((property) => ALLOWED_RICH_STYLES.has(property))
+          .map((property) => `${property}: ${child.style.getPropertyValue(property).replace(/[<>]/g, "")}`)
+          .join("; ");
+        if (declarations) child.setAttribute("style", declarations);
+        else child.removeAttribute("style");
+      }
+      cleanNode(child);
+    });
+  };
+
+  cleanNode(doc.body);
+  return doc.body.innerHTML;
+}
+
+function RichProfileContent({ value, className }) {
+  const raw = String(value ?? "");
+  const containsHtml = /<\/?(?:p|div|span|strong|b|em|i|u|ol|ul|li|br|sup|sub|font)\b/i.test(raw);
+  if (!containsHtml) return <div className={className}>{raw}</div>;
+  return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(raw) }} />;
+}
+
 function ContentPlaceholder({ title }) {
   return (
     <div className="public-empty-state">
@@ -192,25 +252,25 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
                 {schoolProfile.sambutan && (
                   <article className="public-profile-welcome">
                     <span className="public-profile-label">SAMBUTAN KEPALA SEKOLAH</span>
-                    <p>{schoolProfile.sambutan}</p>
+                    <RichProfileContent className="public-profile-rich-content" value={schoolProfile.sambutan} />
                   </article>
                 )}
                 {schoolProfile.visi && (
                   <article className="public-profile-value public-profile-vision">
                     <span className="public-profile-label">VISI SEKOLAH</span>
-                    <p>{schoolProfile.visi}</p>
+                    <RichProfileContent className="public-profile-rich-content" value={schoolProfile.visi} />
                   </article>
                 )}
                 {schoolProfile.misi && (
                   <article className="public-profile-value public-profile-mission">
                     <span className="public-profile-label">MISI SEKOLAH</span>
-                    <p>{schoolProfile.misi}</p>
+                    <RichProfileContent className="public-profile-rich-content" value={schoolProfile.misi} />
                   </article>
                 )}
                 {schoolProfile.sejarah && (
                   <article className="public-profile-history">
                     <span className="public-profile-label">SEJARAH SINGKAT</span>
-                    <p>{schoolProfile.sejarah}</p>
+                    <RichProfileContent className="public-profile-rich-content" value={schoolProfile.sejarah} />
                   </article>
                 )}
               </div>
