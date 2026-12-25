@@ -2614,3 +2614,353 @@
     grid-column: auto;
   }
 }
+
+
+/* ONESAY - daftar SK kepegawaian: aurora emerald dan aksen emas */
+.kepegawaian-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(154, 235, 190, .16), transparent 34%),
+    radial-gradient(ellipse at 94% 4%, rgba(244, 211, 119, .13), transparent 32%),
+    linear-gradient(145deg, rgba(255,255,255,.99), rgba(247,253,248,.98) 58%, rgba(255,252,240,.97));
+  border-color: rgba(35, 145, 101, .16);
+  box-shadow: 0 12px 34px rgba(13, 83, 57, .055), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.kepegawaian-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -145px;
+  right: -95px;
+  width: 390px;
+  height: 250px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(185, 239, 202, .28), rgba(248, 221, 143, .10) 42%, transparent 72%);
+  filter: blur(18px);
+}
+.kepegawaian-panel .kep-ptk-picker {
+  border-color: rgba(31, 143, 96, .2);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(186, 239, 204, .32), transparent 48%),
+    radial-gradient(ellipse at 100% 0%, rgba(255, 225, 151, .25), transparent 44%),
+    linear-gradient(125deg, rgba(239, 251, 243, .96), rgba(255, 252, 239, .94));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 7px 20px rgba(27, 111, 76, .045);
+}
+.kepegawaian-panel .kep-picker-controls select,
+.kepegawaian-panel .kep-form-grid input,
+.kepegawaian-panel .kep-form-grid textarea {
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.kepegawaian-panel .kep-picker-controls select:focus,
+.kepegawaian-panel .kep-form-grid input:focus,
+.kepegawaian-panel .kep-form-grid textarea:focus {
+  border-color: #36a879;
+  box-shadow: 0 0 0 3px rgba(45, 169, 116, .12), 0 0 15px rgba(183, 224, 135, .13);
+}
+.kepegawaian-panel .kep-list-heading {
+  padding: 14px 16px;
+  border: 1px solid rgba(198, 175, 94, .24);
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgba(239, 251, 243, .9), rgba(255, 251, 233, .82));
+}
+.kepegawaian-panel .kep-list-heading h3 {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.kepegawaian-panel .gtk-button.primary {
+  background: linear-gradient(112deg, #087b55 0%, #18a875 58%, #b9953e 130%);
+  box-shadow: 0 7px 17px rgba(13, 125, 82, .2), inset 0 1px 0 rgba(255,255,255,.24);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.kepegawaian-panel .gtk-button.primary:hover:not(:disabled) {
+  filter: saturate(1.08) brightness(1.04);
+  box-shadow: 0 10px 22px rgba(13, 125, 82, .25), 0 0 18px rgba(213, 185, 101, .16);
+}
+.kepegawaian-panel .kep-record {
+  border-color: rgba(30, 132, 89, .14);
+  background: linear-gradient(112deg, rgba(255,255,255,.98), rgba(246,252,247,.98) 70%, rgba(255,252,241,.96));
+  box-shadow: 0 4px 15px rgba(20, 84, 57, .035);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.kepegawaian-panel .kep-record:hover {
+  transform: translateY(-2px);
+  border-color: rgba(190, 157, 66, .38);
+  box-shadow: 0 9px 22px rgba(20, 84, 57, .075), 0 0 14px rgba(224, 197, 117, .10);
+}
+.kepegawaian-panel .kep-record-icon {
+  color: #167c56;
+  border: 1px solid rgba(29, 146, 98, .12);
+  background: linear-gradient(145deg, #ddf6e7, #fff4d8);
+}
+.kep-empty-prompt {
+  min-height: 180px;
+  justify-content: center;
+  background: radial-gradient(ellipse at 15% 0%, rgba(195, 241, 207, .2), transparent 48%), linear-gradient(135deg, #fff, #fbfef9 65%, #fffdf5);
+}
+.kep-modal {
+  border-color: rgba(194, 174, 103, .32);
+  background: linear-gradient(145deg, #fff 0%, #fbfefb 72%, #fffdf5 100%);
+  box-shadow: 0 28px 90px rgba(5, 38, 25, .25), 0 0 28px rgba(210, 185, 104, .12);
+}
+.kep-modal .gtk-modal-heading h2 {
+  color: #174b37;
+}
+.kep-modal .kep-form-grid label b {
+  color: #b47e24;
+}
+@media (max-width: 700px) {
+  .kepegawaian-panel .kep-list-heading {
+    align-items: stretch;
+  }
+  .kepegawaian-panel .kep-list-heading .gtk-button {
+    width: 100%;
+  }
+  .kepegawaian-panel .kep-record {
+    gap: 9px;
+    padding: 11px;
+  }
+  .kepegawaian-panel .kep-record-body strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kepegawaian-panel .kep-record,
+  .kepegawaian-panel .gtk-button.primary,
+  .kepegawaian-panel .kep-picker-controls select,
+  .kepegawaian-panel .kep-form-grid input,
+  .kepegawaian-panel .kep-form-grid textarea {
+    transition: none;
+  }
+  .kepegawaian-panel .kep-record:hover {
+    transform: none;
+  }
+}
+
+
+/* Aksi dokumen SK dan lampiran PDF */
+.kep-record-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.kep-record-actions button {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(29, 133, 91, .18);
+  border-radius: 10px;
+  color: #167c56;
+  background: linear-gradient(145deg, #ffffff, #eaf8ef);
+  box-shadow: 0 3px 9px rgba(20, 100, 68, .06);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.kep-record-actions button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(195, 160, 69, .55);
+  box-shadow: 0 5px 13px rgba(20, 100, 68, .10), 0 0 12px rgba(230, 204, 130, .18);
+}
+.kep-record-actions button.danger {
+  color: #b64c48;
+  border-color: rgba(182, 76, 72, .17);
+  background: linear-gradient(145deg, #fff, #fff0ed);
+}
+.kep-record-actions button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.kep-pdf-attached {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #167c56 !important;
+  overflow-wrap: anywhere;
+}
+.kep-pdf-upload {
+  margin-top: 17px;
+  padding: 15px;
+  border: 1px dashed rgba(29, 143, 96, .38);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(190, 240, 204, .24), transparent 58%),
+    linear-gradient(125deg, rgba(247, 253, 248, .98), rgba(255, 251, 237, .92));
+}
+.kep-pdf-upload label {
+  display: grid;
+  gap: 10px;
+  color: #245c43;
+  font-size: 12px;
+  font-weight: 750;
+}
+.kep-pdf-upload label span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kep-pdf-upload input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid rgba(29, 143, 96, .18);
+  border-radius: 9px;
+  background: rgba(255,255,255,.82);
+  color: #587267;
+  font: inherit;
+  font-size: 11px;
+}
+.kep-pdf-upload small {
+  display: block;
+  margin-top: 8px;
+  color: #75877d;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.kep-modal-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 12px;
+  line-height: 1.55;
+  animation: gtkFadeIn .2s ease;
+}
+.kep-modal-notice.success {
+  color: #126a48;
+  border-color: rgba(34, 157, 103, .24);
+  background: linear-gradient(110deg, #eaf9ef, #fff9e8);
+}
+.kep-modal-notice.error {
+  color: #a33d37;
+  border-color: rgba(190, 76, 68, .2);
+  background: linear-gradient(110deg, #fff0ed, #fff9f4);
+}
+.kep-modal-notice svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.kep-spin {
+  animation: kepSpin .9s linear infinite;
+}
+@keyframes kepSpin {
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 700px) {
+  .kep-record-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 7px;
+    border-top: 1px solid rgba(29, 133, 91, .10);
+  }
+  .kep-record-actions button {
+    width: 36px;
+    height: 36px;
+  }
+  .kep-pdf-upload {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kep-record-actions button,
+  .kep-modal-notice {
+    transition: none;
+    animation: none;
+  }
+  .kep-record-actions button:hover:not(:disabled) {
+    transform: none;
+  }
+  .kep-spin {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   ONESAY — PERBAIKAN MODAL SK KEPEGAWAIAN
+   Modal dirender melalui React Portal ke document.body agar
+   tidak terpotong oleh container halaman/sidebar.
+========================================================= */
+.gtk-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  padding: 20px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+.gtk-modal-backdrop > .gtk-modal.kep-modal {
+  position: relative !important;
+  flex: 0 1 680px !important;
+  width: min(680px, 100%) !important;
+  max-width: 680px !important;
+  max-height: calc(100vh - 40px) !important;
+  max-height: calc(100dvh - 40px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  padding: 22px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  box-sizing: border-box !important;
+  scrollbar-gutter: stable;
+}
+
+.gtk-modal-backdrop > .gtk-modal.kep-modal .gtk-modal-heading {
+  position: sticky;
+  top: -22px;
+  z-index: 2;
+  padding-top: 4px;
+  background: linear-gradient(145deg, #fff 0%, #fbfefb 72%, #fffdf5 100%);
+}
+
+.gtk-modal-backdrop > .gtk-modal.kep-modal .gtk-modal-actions {
+  position: sticky;
+  bottom: -22px;
+  z-index: 2;
+  padding: 14px 0 2px;
+  background: linear-gradient(180deg, rgba(251,254,251,.92), #fbfefb 35%);
+}
+
+@media (max-width: 700px) {
+  .gtk-modal-backdrop {
+    align-items: flex-start !important;
+    padding: 12px !important;
+  }
+
+  .gtk-modal-backdrop > .gtk-modal.kep-modal {
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    max-height: calc(100vh - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: auto !important;
+    padding: 16px !important;
+  }
+
+  .gtk-modal-backdrop > .gtk-modal.kep-modal .gtk-modal-heading {
+    top: -16px;
+  }
+
+  .gtk-modal-backdrop > .gtk-modal.kep-modal .gtk-modal-actions {
+    bottom: -16px;
+  }
+}

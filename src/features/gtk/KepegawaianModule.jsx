@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { createRecord, deleteRecord, getRecords, updateRecord } from "../../services/firestoreService";
+import { createPortal } from "react-dom";
+import { createRecord, deleteRecord, getRecords } from "../../services/firestoreService";
+import { auth } from "../../config/firebase";
 import {
-  BriefcaseBusiness, Search, RefreshCw, Plus, Save, X, History,
-  Award, UserRound, AlertCircle, Trash2, CalendarDays
+  Search, RefreshCw, Plus, Save, X, UserRound, AlertCircle,
+  Trash2, CalendarDays, FileBadge, Filter, FileUp, FileText, CheckCircle2, LoaderCircle
 } from "lucide-react";
 
 const JABATAN_ORDER = [
@@ -19,8 +21,6 @@ const JABATAN_ORDER = [
   "Tenaga Perpustakaan",
   "Kepala Laboratorium",
   "Tenaga Laboratorium",
-  "Kepala UKS",
-  "Tenaga UKS",
   "Petugas Keamanan",
   "Petugas Kebersihan",
   "Penjaga Sekolah",
@@ -41,6 +41,26 @@ const SK_OPTIONS = [
   "SK Kepanitiaan",
 ];
 
+const COLLECTION = "gtk_riwayat_kepegawaian";
+const ALL_SK = "__SEMUA_SK__";
+const DRIVE_RESOURCE = "gtk_documents";
+const API_BASE = (
+  import.meta.env.VITE_ONESAY_DRIVE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://onesay-api-743d74fe.reverhost.com"
+    : "http://localhost:8080")
+).replace(/\/$/, "");
+const MAX_PDF_SIZE = 20 * 1024 * 1024;
+
+const emptyForm = {
+  jenisSK: "",
+  nomorSK: "",
+  tanggalSK: "",
+  tanggalEfektif: "",
+  pejabatPenerbit: "",
+  uraian: "",
+};
+
 const getJabatanPriority = (jabatan = []) => {
   const roles = (Array.isArray(jabatan) ? jabatan : [jabatan])
     .map((role) => String(role || "").trim());
@@ -50,60 +70,35 @@ const getJabatanPriority = (jabatan = []) => {
   return priorities.length ? Math.min(...priorities) : JABATAN_ORDER.length;
 };
 
-const COLLECTIONS = {
-  profile: "gtk_kepegawaian",
-  history: "gtk_riwayat_kepegawaian",
-  rank: "gtk_pangkat_golongan",
-};
-
-const emptyProfile = {
-  jenisPegawai: "PNS",
-  nomorSKPengangkatan: "",
-  tanggalSKPengangkatan: "",
-  tmt: "",
-  statusAdministrasi: "Aktif",
-  instansi: "",
-  unitKerja: "",
-};
-const emptyHistory = {
-  jenisPeristiwa: "SK Pengangkatan Awal",
-  tanggalPeristiwa: "",
-  tanggalEfektif: "",
-  nomorSK: "",
-  tanggalSK: "",
-  uraian: "",
-};
-const emptyRank = {
-  pangkat: "",
-  golongan: "",
-  tmtPangkat: "",
-  nomorSK: "",
-  tanggalSK: "",
-  uraian: "",
-};
 const dateLabel = (value) => {
   if (!value) return "—";
-  const date = typeof value?.toDate === "function" ? value.toDate() : new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  const date = typeof value?.toDate === "function"
+    ? value.toDate()
+    : new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
 };
 
 export default function KepegawaianModule({ gtkData = [] }) {
-  const [section, setSection] = useState("profile");
   const [selectedGtkId, setSelectedGtkId] = useState(gtkData[0]?.id || "");
   const [selectedSkType, setSelectedSkType] = useState("");
-  const [profiles, setProfiles] = useState([]);
-  const [histories, setHistories] = useState([]);
-  const [ranks, setRanks] = useState([]);
+  const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
-  const [profileForm, setProfileForm] = useState(emptyProfile);
-  const [historyForm, setHistoryForm] = useState(emptyHistory);
-  const [rankForm, setRankForm] = useState(emptyRank);
+  const [form, setForm] = useState(emptyForm);
+  const [selectedPdf, setSelectedPdf] = useState(null);
+  const [modalNotice, setModalNotice] = useState(null);
 
   const selectedGtk = gtkData.find((item) => item.id === selectedGtkId);
+
   const filteredGtk = useMemo(() => gtkData
     .filter((item) =>
       `${item.nama || ""} ${item.nip || ""}`.toLowerCase().includes(search.toLowerCase())
@@ -115,145 +110,507 @@ export default function KepegawaianModule({ gtkData = [] }) {
 
   const loadData = async () => {
     if (!selectedGtkId) {
-      setProfiles([]); setHistories([]); setRanks([]); return;
+      setRecords([]);
+      return;
     }
     setLoading(true);
     setMessage("");
     try {
-      const [p, h, r] = await Promise.all([
-        getRecords(COLLECTIONS.profile),
-        getRecords(COLLECTIONS.history),
-        getRecords(COLLECTIONS.rank),
-      ]);
-      setProfiles(p.filter((item) => item.gtkId === selectedGtkId));
-      setHistories(h.filter((item) => item.gtkId === selectedGtkId).sort((a, b) => String(b.tanggalPeristiwa || "").localeCompare(String(a.tanggalPeristiwa || ""))));
-      setRanks(r.filter((item) => item.gtkId === selectedGtkId).sort((a, b) => String(b.tmtPangkat || "").localeCompare(String(a.tmtPangkat || ""))));
+      const data = await getRecords(COLLECTION);
+      setRecords(
+        data
+          .filter((item) => item.gtkId === selectedGtkId)
+          .sort((a, b) =>
+            String(b.tanggalSK || b.tanggalPeristiwa || "")
+              .localeCompare(String(a.tanggalSK || a.tanggalPeristiwa || ""))
+          )
+      );
     } catch (error) {
-      setMessage(error.message || "Data Kepegawaian gagal dimuat.");
-    } finally { setLoading(false); }
+      setMessage(error.message || "Data SK Kepegawaian gagal dimuat.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     if (!selectedGtkId && gtkData[0]?.id) setSelectedGtkId(gtkData[0].id);
   }, [gtkData, selectedGtkId]);
-  useEffect(() => { loadData(); }, [selectedGtkId]);
+
+  useEffect(() => {
+    loadData();
+  }, [selectedGtkId]);
+
+  const visibleRecords = useMemo(() => {
+    if (!selectedSkType) return [];
+    if (selectedSkType === ALL_SK) return records;
+    return records.filter((item) =>
+      (item.jenisSK || item.jenisPeristiwa || "") === selectedSkType
+    );
+  }, [records, selectedSkType]);
 
   const openForm = () => {
+    if (!selectedGtkId) {
+      setMessage("Pilih PTK terlebih dahulu.");
+      return;
+    }
+    if (!selectedSkType) {
+      setMessage("Pilih jenis SK terlebih dahulu.");
+      return;
+    }
     setMessage("");
-    setProfileForm(profiles[0] ? Object.fromEntries(Object.keys(emptyProfile).map((key) => [key, profiles[0][key] ?? emptyProfile[key]])) : { ...emptyProfile, jenisPegawai: selectedGtk?.status || "PNS" });
-    setHistoryForm(emptyHistory);
-    setRankForm(emptyRank);
+    setForm({
+      ...emptyForm,
+      jenisSK: selectedSkType === ALL_SK ? "" : selectedSkType,
+    });
+    setSelectedPdf(null);
+    setModalNotice(null);
     setShowForm(true);
   };
 
-  const saveProfile = async () => {
-    if (!selectedGtkId) throw new Error("Pilih PTK terlebih dahulu.");
-    const data = { gtkId: selectedGtkId, ...profileForm };
-    if (profiles[0]) await updateRecord(COLLECTIONS.profile, profiles[0].id, data);
-    else await createRecord(COLLECTIONS.profile, data);
-  };
-  const saveHistory = async () => {
-    if (!historyForm.tanggalPeristiwa || !historyForm.uraian.trim()) throw new Error("Tanggal peristiwa dan uraian wajib diisi.");
-    await createRecord(COLLECTIONS.history, { gtkId: selectedGtkId, ...historyForm });
-  };
-  const saveRank = async () => {
-    if (selectedGtk?.status !== "PNS") throw new Error("Pencatatan pangkat/golongan pada tahap ini hanya untuk PTK berstatus PNS.");
-    if (!rankForm.pangkat.trim() || !rankForm.golongan.trim() || !rankForm.tmtPangkat) throw new Error("Pangkat, golongan, dan TMT wajib diisi.");
-    await createRecord(COLLECTIONS.rank, { gtkId: selectedGtkId, jenisPegawai: "PNS", ...rankForm });
-  };
   const handleSave = async (event) => {
-    event.preventDefault(); setSaving(true); setMessage("");
+    event.preventDefault();
+
+    if (!selectedGtkId || !form.jenisSK) {
+      setModalNotice({ type: "error", text: "PTK dan jenis SK wajib dipilih." });
+      return;
+    }
+    if (!form.nomorSK.trim() || !form.tanggalSK || !form.uraian.trim()) {
+      setModalNotice({
+        type: "error",
+        text: "Nomor SK, tanggal SK, dan uraian/keterangan wajib diisi.",
+      });
+      return;
+    }
+    if (!selectedPdf) {
+      setModalNotice({
+        type: "error",
+        text: "Dokumen SK PDF wajib dipilih sebelum menekan Simpan.",
+      });
+      return;
+    }
+
+    setSaving(true);
+    setModalNotice({ type: "loading", text: "Mengunggah PDF dan menyimpan data SK..." });
+    let uploadedFileId = null;
+
     try {
-      if (section === "profile") await saveProfile();
-      if (section === "history") await saveHistory();
-      if (section === "rank") await saveRank();
-      setShowForm(false); await loadData();
-      setMessage("Data berhasil disimpan.");
-    } catch (error) { setMessage(error.message || "Data gagal disimpan."); }
-    finally { setSaving(false); }
-  };
-  const archive = async (collection, id) => {
-    if (!window.confirm("Arsipkan catatan ini? Data tidak dihapus permanen.")) return;
-    try { await deleteRecord(collection, id); await loadData(); setMessage("Catatan berhasil diarsipkan."); }
-    catch (error) { setMessage(error.message || "Gagal mengarsipkan catatan."); }
+      const user = auth.currentUser;
+      if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
+
+      const token = await user.getIdToken();
+      const body = new FormData();
+      body.append("file", selectedPdf);
+
+      const uploadResponse = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const uploadResult = await uploadResponse.json().catch(() => null);
+
+      if (!uploadResponse.ok || !uploadResult?.success || !uploadResult?.file?.fileId) {
+        throw new Error(uploadResult?.message || `Upload PDF gagal (HTTP ${uploadResponse.status}).`);
+      }
+
+      const uploadedFile = uploadResult.file;
+      uploadedFileId = uploadedFile.fileId;
+
+      await createRecord(COLLECTION, {
+        gtkId: selectedGtkId,
+        jenisSK: form.jenisSK,
+        nomorSK: form.nomorSK.trim(),
+        tanggalSK: form.tanggalSK,
+        tanggalEfektif: form.tanggalEfektif,
+        pejabatPenerbit: form.pejabatPenerbit.trim(),
+        uraian: form.uraian.trim(),
+        pdfFileId: uploadedFile.fileId,
+        pdfFileName: uploadedFile.fileName || selectedPdf.name,
+        pdfOriginalName: uploadedFile.originalName || selectedPdf.name,
+        pdfMimeType: uploadedFile.mimeType || "application/pdf",
+        pdfSize: Number(uploadedFile.size || selectedPdf.size),
+      });
+
+      await loadData();
+      setModalNotice({
+        type: "success",
+        text: "Berhasil! Dokumen PDF dan data SK sudah tersimpan.",
+      });
+      setForm({ ...emptyForm });
+      setSelectedPdf(null);
+    } catch (error) {
+      if (uploadedFileId) {
+        try {
+          const user = auth.currentUser;
+          if (user) {
+            await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}/${encodeURIComponent(uploadedFileId)}`, {
+              method: "DELETE",
+              headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+            });
+          }
+        } catch (cleanupError) {
+          console.error("Pembersihan PDF setelah gagal menyimpan data:", cleanupError);
+        }
+      }
+      setModalNotice({
+        type: "error",
+        text: error.message || "Data SK gagal disimpan. Silakan coba kembali.",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const title = section === "profile" ? "Profil Kepegawaian" : section === "history" ? "Riwayat Kepegawaian" : "Pangkat & Golongan";
-  const records = section === "profile" ? profiles : section === "history" ? histories : ranks;
+  const archive = async (id) => {
+    if (!window.confirm("Arsipkan catatan SK ini? Data tidak dihapus permanen.")) return;
+    try {
+      await deleteRecord(COLLECTION, id);
+      await loadData();
+      setMessage("Catatan SK berhasil diarsipkan.");
+    } catch (error) {
+      setMessage(error.message || "Gagal mengarsipkan catatan SK.");
+    }
+  };
 
-  return <section className="gtk-content-panel kepegawaian-panel">
-    <div className="gtk-panel-heading">
-      <div><h2>SK & Riwayat Kepegawaian</h2><p>Pencatatan SK, status, TMT, dan perjalanan administrasi kepegawaian setiap PTK.</p></div>
-      <button className="gtk-button secondary" onClick={loadData} disabled={loading}><RefreshCw size={16}/> Muat ulang</button>
-    </div>
-    <div className="kep-ptk-picker">
-      <div className="kep-picker-controls">
-        <label className="kep-picker-search-label" htmlFor="kep-search">Cari PTK
-          <div className="gtk-search-box"><Search size={17}/><input id="kep-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau NIP..."/></div>
-        </label>
-        <label htmlFor="kep-select-ptk">Pilih PTK
-          <select id="kep-select-ptk" value={selectedGtkId} onChange={(e) => setSelectedGtkId(e.target.value)} aria-label="Pilih PTK">
-            <option value="">Pilih PTK</option>
-            {filteredGtk.map((item) => <option key={item.id} value={item.id}>{item.nama} — {item.status || "Non-ASN"}</option>)}
-          </select>
-        </label>
-        <label htmlFor="kep-select-sk">Pilih SK
-          <select id="kep-select-sk" value={selectedSkType} onChange={(e) => setSelectedSkType(e.target.value)} aria-label="Pilih SK">
-            <option value="">Pilih SK</option>
-            {SK_OPTIONS.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </label>
+  return (
+    <section className="gtk-content-panel kepegawaian-panel">
+      <div className="gtk-panel-heading">
+        <div>
+          <h2>SK & Riwayat Kepegawaian</h2>
+          <p>Pencatatan dokumen SK dan riwayat administrasi kepegawaian setiap PTK.</p>
+        </div>
+        <button className="gtk-button secondary" onClick={loadData} disabled={loading}>
+          <RefreshCw size={16} /> Muat ulang
+        </button>
       </div>
-      {selectedGtk && <div className="kep-selected-person"><UserRound size={19}/><div><strong>{selectedGtk.nama}</strong><span>{selectedGtk.nip || "Tanpa NIP"} · {selectedGtk.status || "Non-ASN"}</span></div></div>}
-    </div>
-    <div className="kep-tabs" role="tablist" aria-label="Bagian Kepegawaian">
-      <button className={section === "profile" ? "active" : ""} onClick={() => setSection("profile")}><BriefcaseBusiness size={16}/> Profil</button>
-      <button className={section === "history" ? "active" : ""} onClick={() => setSection("history")}><History size={16}/> Riwayat</button>
-      <button className={section === "rank" ? "active" : ""} onClick={() => setSection("rank")}><Award size={16}/> Pangkat/Golongan</button>
-    </div>
-    {message && <div className="kep-message" role="status"><AlertCircle size={16}/>{message}<button onClick={() => setMessage("")} aria-label="Tutup pesan"><X size={15}/></button></div>}
-    {!selectedGtkId ? <div className="gtk-empty-state">Pilih PTK untuk melihat data Kepegawaiannya.</div> : <>
-      <div className="kep-list-heading"><div><h3>{title}</h3><p>{section === "profile" ? "Satu profil administrasi untuk setiap PTK." : section === "history" ? "Catat setiap perubahan status dan peristiwa kepegawaian." : selectedGtk?.status === "PNS" ? "Riwayat pangkat dan golongan PNS." : "Pencatatan pangkat/golongan PNS tidak berlaku untuk status pegawai ini."}</p></div>
-        <button className="gtk-button primary" onClick={openForm} disabled={section === "rank" && selectedGtk?.status !== "PNS"}><Plus size={16}/> {section === "profile" ? (profiles.length ? "Ubah Profil" : "Tambah Profil") : section === "history" ? "Tambah Riwayat" : "Tambah Pangkat"}</button>
-      </div>
-      {loading ? <div className="gtk-empty-state">Memuat data Kepegawaian...</div> : records.length === 0 ? <div className="kep-empty"><CalendarDays size={27}/><strong>Belum ada {title.toLowerCase()}</strong><span>Tambahkan catatan pertama untuk PTK ini.</span></div> : <div className="kep-record-list">
-        {records.map((item) => <article className="kep-record" key={item.id}>
-          <div className="kep-record-icon">{section === "profile" ? <BriefcaseBusiness size={19}/> : section === "history" ? <History size={19}/> : <Award size={19}/>}</div>
-          <div className="kep-record-body">
-            {section === "profile" ? <><strong>{item.jenisPegawai} · {item.statusAdministrasi || "Status belum diisi"}</strong><span>TMT: {dateLabel(item.tmt)} · SK: {item.nomorSKPengangkatan || "—"}</span><small>{item.instansi || "Instansi belum diisi"} {item.unitKerja ? `· ${item.unitKerja}` : ""}</small></> : section === "history" ? <><strong>{item.jenisPeristiwa}</strong><span>{dateLabel(item.tanggalPeristiwa)} · Efektif: {dateLabel(item.tanggalEfektif)}</span><small>{item.uraian} {item.nomorSK ? `· SK ${item.nomorSK}` : ""}</small></> : <><strong>{item.pangkat} · {item.golongan}</strong><span>TMT: {dateLabel(item.tmtPangkat)}</span><small>{item.nomorSK ? `SK ${item.nomorSK}` : "Nomor SK belum diisi"}</small></>}
+
+      <div className="kep-ptk-picker">
+        <div className="kep-picker-controls">
+          <label className="kep-picker-search-label" htmlFor="kep-search">
+            Cari PTK
+            <div className="gtk-search-box">
+              <Search size={17} />
+              <input
+                id="kep-search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari nama atau NIP..."
+              />
+            </div>
+          </label>
+
+          <label htmlFor="kep-select-ptk">
+            Pilih PTK
+            <select
+              id="kep-select-ptk"
+              value={selectedGtkId}
+              onChange={(event) => setSelectedGtkId(event.target.value)}
+              aria-label="Pilih PTK"
+            >
+              <option value="">Pilih PTK</option>
+              {filteredGtk.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nama} — {item.status || "Non-ASN"}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label htmlFor="kep-select-sk">
+            Pilih SK
+            <select
+              id="kep-select-sk"
+              value={selectedSkType}
+              onChange={(event) => setSelectedSkType(event.target.value)}
+              aria-label="Pilih SK"
+            >
+              <option value="">Pilih SK</option>
+              <option value={ALL_SK}>Semua SK</option>
+              {SK_OPTIONS.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {selectedGtk && (
+          <div className="kep-selected-person">
+            <UserRound size={19} />
+            <div>
+              <strong>{selectedGtk.nama}</strong>
+              <span>{selectedGtk.nip || "Tanpa NIP"} · {selectedGtk.status || "Non-ASN"}</span>
+            </div>
           </div>
-          <button className="gtk-delete-button" onClick={() => archive(section === "profile" ? COLLECTIONS.profile : section === "history" ? COLLECTIONS.history : COLLECTIONS.rank, item.id)} title="Arsipkan catatan" aria-label="Arsipkan catatan"><Trash2 size={16}/></button>
-        </article>)}
-      </div>}
-    </>}
-    {showForm && <div className="gtk-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowForm(false); }}><form className="gtk-modal kep-modal" onSubmit={handleSave}>
-      <div className="gtk-modal-heading"><div><h2>{section === "profile" ? (profiles.length ? "Ubah Profil Kepegawaian" : "Tambah Profil Kepegawaian") : section === "history" ? "Tambah Catatan SK/Riwayat Kepegawaian" : "Tambah Pangkat & Golongan"}</h2><p>{selectedGtk?.nama}</p></div><button type="button" className="gtk-icon-button" onClick={() => setShowForm(false)} aria-label="Tutup"><X size={18}/></button></div>
-      {section === "profile" && <div className="kep-form-grid">
-        <label>Jenis Pegawai<select value={profileForm.jenisPegawai} onChange={(e) => setProfileForm({...profileForm, jenisPegawai:e.target.value})}><option>PNS</option><option>PPPK</option><option>Non-ASN</option></select></label>
-        <label>Status Administrasi<select value={profileForm.statusAdministrasi} onChange={(e) => setProfileForm({...profileForm, statusAdministrasi:e.target.value})}><option>Aktif</option><option>Nonaktif</option><option>Pensiun</option><option> diberhentikan</option></select></label>
-        <label>Nomor SK Pengangkatan<input value={profileForm.nomorSKPengangkatan} onChange={(e) => setProfileForm({...profileForm, nomorSKPengangkatan:e.target.value})}/></label>
-        <label>Tanggal SK Pengangkatan<input type="date" value={profileForm.tanggalSKPengangkatan} onChange={(e) => setProfileForm({...profileForm, tanggalSKPengangkatan:e.target.value})}/></label>
-        <label>TMT Pengangkatan<input type="date" value={profileForm.tmt} onChange={(e) => setProfileForm({...profileForm, tmt:e.target.value})}/></label>
-        <label>Instansi<input value={profileForm.instansi} onChange={(e) => setProfileForm({...profileForm, instansi:e.target.value})}/></label>
-        <label className="full">Unit Kerja<input value={profileForm.unitKerja} onChange={(e) => setProfileForm({...profileForm, unitKerja:e.target.value})}/></label>
-      </div>}
-      {section === "history" && <div className="kep-form-grid">
-        <label>Jenis Peristiwa<select value={historyForm.jenisPeristiwa} onChange={(e) => setHistoryForm({...historyForm, jenisPeristiwa:e.target.value})}>{["SK Pengangkatan Awal","SK Mutasi","SK Kenaikan Gaji Berkala (KGB)","SK Kenaikan Pangkat","SK Perubahan Status","SK Pemberhentian","SK Pensiun","Peristiwa Kepegawaian Lainnya"].map((v)=><option key={v}>{v}</option>)}</select></label>
-        <label>Tanggal Peristiwa<input required type="date" value={historyForm.tanggalPeristiwa} onChange={(e) => setHistoryForm({...historyForm, tanggalPeristiwa:e.target.value})}/></label>
-        <label>Tanggal Efektif<input type="date" value={historyForm.tanggalEfektif} onChange={(e) => setHistoryForm({...historyForm, tanggalEfektif:e.target.value})}/></label>
-        <label>Nomor SK<input value={historyForm.nomorSK} onChange={(e) => setHistoryForm({...historyForm, nomorSK:e.target.value})}/></label>
-        <label>Tanggal SK<input type="date" value={historyForm.tanggalSK} onChange={(e) => setHistoryForm({...historyForm, tanggalSK:e.target.value})}/></label>
-        <label className="full">Uraian Peristiwa<textarea required rows="3" value={historyForm.uraian} onChange={(e) => setHistoryForm({...historyForm, uraian:e.target.value})}/></label>
-      </div>}
-      {section === "rank" && <div className="kep-form-grid">
-        <label>Pangkat<input required value={rankForm.pangkat} onChange={(e) => setRankForm({...rankForm, pangkat:e.target.value})} placeholder="Contoh: Penata"/></label>
-        <label>Golongan/Ruang<input required value={rankForm.golongan} onChange={(e) => setRankForm({...rankForm, golongan:e.target.value})} placeholder="Contoh: III/c"/></label>
-        <label>TMT Pangkat<input required type="date" value={rankForm.tmtPangkat} onChange={(e) => setRankForm({...rankForm, tmtPangkat:e.target.value})}/></label>
-        <label>Nomor SK<input value={rankForm.nomorSK} onChange={(e) => setRankForm({...rankForm, nomorSK:e.target.value})}/></label>
-        <label>Tanggal SK<input type="date" value={rankForm.tanggalSK} onChange={(e) => setRankForm({...rankForm, tanggalSK:e.target.value})}/></label>
-        <label className="full">Keterangan<textarea rows="2" value={rankForm.uraian} onChange={(e) => setRankForm({...rankForm, uraian:e.target.value})}/></label>
-      </div>}
-      <div className="gtk-modal-actions"><button type="button" className="gtk-button secondary" onClick={() => setShowForm(false)}>Batal</button><button type="submit" className="gtk-button primary" disabled={saving}><Save size={16}/>{saving ? "Menyimpan..." : "Simpan Data"}</button></div>
-    </form></div>}
-  </section>;
+        )}
+      </div>
+
+      {message && (
+        <div className="kep-message" role="status">
+          <AlertCircle size={16} />
+          <span>{message}</span>
+          <button onClick={() => setMessage("")} aria-label="Tutup pesan">
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {!selectedGtkId ? (
+        <div className="gtk-empty-state">Pilih PTK untuk melihat daftar SK kepegawaiannya.</div>
+      ) : !selectedSkType ? (
+        <div className="kep-empty kep-empty-prompt">
+          <Filter size={27} />
+          <strong>Pilih jenis SK terlebih dahulu</strong>
+          <span>Daftar dokumen yang sudah diinput akan ditampilkan sesuai jenis SK yang dipilih.</span>
+        </div>
+      ) : (
+        <>
+          <div className="kep-list-heading">
+            <div>
+              <h3>{selectedSkType === ALL_SK ? "Semua SK" : selectedSkType}</h3>
+              <p>
+                {visibleRecords.length} dokumen tersimpan untuk {selectedGtk?.nama || "PTK terpilih"}.
+              </p>
+            </div>
+            <button className="gtk-button primary" onClick={openForm}>
+              <Plus size={16} /> Tambah SK
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="gtk-empty-state">Memuat data SK...</div>
+          ) : visibleRecords.length === 0 ? (
+            <div className="kep-empty">
+              <CalendarDays size={27} />
+              <strong>Belum ada dokumen untuk jenis SK ini</strong>
+              <span>Gunakan tombol Tambah SK untuk mencatat dokumen pertama.</span>
+            </div>
+          ) : (
+            <div className="kep-record-list">
+              {visibleRecords.map((item) => (
+                <article className="kep-record" key={item.id}>
+                  <div className="kep-record-icon"><FileBadge size={19} /></div>
+                  <div className="kep-record-body">
+                    <strong>{item.nomorSK || "Nomor SK belum diisi"}</strong>
+                    <span>
+                      Tanggal SK: {dateLabel(item.tanggalSK || item.tanggalPeristiwa)}
+                      {item.tanggalEfektif ? ` · Berlaku: ${dateLabel(item.tanggalEfektif)}` : ""}
+                    </span>
+                    {item.pejabatPenerbit && <small>Penerbit: {item.pejabatPenerbit}</small>}
+                    {item.uraian && <small>{item.uraian}</small>}
+                  </div>
+                  <button
+                    className="gtk-delete-button"
+                    onClick={() => archive(item.id)}
+                    title="Arsipkan catatan SK"
+                    aria-label={`Arsipkan ${item.nomorSK || "catatan SK"}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {showForm && createPortal((
+        <div
+          className="gtk-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowForm(false);
+          }}
+        >
+          <form className="gtk-modal kep-modal" onSubmit={handleSave}>
+            <div className="gtk-modal-heading">
+              <div>
+                <h2>Tambah Dokumen SK</h2>
+                <p>{selectedGtk?.nama} · {form.jenisSK || "Pilih jenis SK"}</p>
+              </div>
+              <button
+                type="button"
+                className="gtk-icon-button"
+                onClick={() => setShowForm(false)}
+                aria-label="Tutup"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="kep-form-grid">
+              <label className="full">
+                Jenis SK
+                <select
+                  required
+                  value={form.jenisSK}
+                  onChange={(event) => setForm({ ...form, jenisSK: event.target.value })}
+                  disabled={selectedSkType !== ALL_SK}
+                >
+                  <option value="">Pilih jenis SK</option>
+                  {SK_OPTIONS.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Nomor SK <b aria-hidden="true">*</b>
+                <input
+                  required
+                  value={form.nomorSK}
+                  onChange={(event) => setForm({ ...form, nomorSK: event.target.value })}
+                  placeholder="Masukkan nomor SK"
+                />
+              </label>
+              <label>
+                Tanggal SK <b aria-hidden="true">*</b>
+                <input
+                  required
+                  type="date"
+                  value={form.tanggalSK}
+                  onChange={(event) => setForm({ ...form, tanggalSK: event.target.value })}
+                />
+              </label>
+              <label>
+                TMT / Tanggal Berlaku
+                <input
+                  type="date"
+                  value={form.tanggalEfektif}
+                  onChange={(event) => setForm({ ...form, tanggalEfektif: event.target.value })}
+                />
+              </label>
+              <label>
+                Pejabat / Instansi Penerbit
+                <input
+                  value={form.pejabatPenerbit}
+                  onChange={(event) => setForm({ ...form, pejabatPenerbit: event.target.value })}
+                  placeholder="Nama pejabat atau instansi"
+                />
+              </label>
+              <label className="full">
+                Uraian / Keterangan <b aria-hidden="true">*</b>
+                <textarea
+                  required
+                  rows="3"
+                  value={form.uraian}
+                  onChange={(event) => setForm({ ...form, uraian: event.target.value })}
+                  placeholder="Tuliskan ringkasan isi atau keterangan dokumen SK..."
+                />
+              </label>
+            </div>
+
+            <div className="kep-sk-upload-field">
+              <div className="kep-sk-upload-heading">
+                <strong><FileText size={17} /> Lampiran Dokumen SK (PDF) <b>*</b></strong>
+                <span>Wajib diunggah sebelum data disimpan.</span>
+              </div>
+              <input
+                id="kep-sk-pdf-input"
+                className="kep-sk-file-input"
+                style={{ display: "none" }}
+                type="file"
+                accept=".pdf,application/pdf"
+                onChange={async (event) => {
+                  const file = event.target.files?.[0] || null;
+                  if (!file) {
+                    setSelectedPdf(null);
+                    return;
+                  }
+                  if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+                    setSelectedPdf(null);
+                    setModalNotice({ type: "error", text: "Format file tidak sesuai. Silakan pilih dokumen PDF." });
+                    event.target.value = "";
+                    return;
+                  }
+                  if (file.size > MAX_PDF_SIZE) {
+                    setSelectedPdf(null);
+                    setModalNotice({ type: "error", text: "Ukuran file PDF maksimal 20 MB." });
+                    event.target.value = "";
+                    return;
+                  }
+                  const signature = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+                  if (new TextDecoder().decode(signature) !== "%PDF-") {
+                    setSelectedPdf(null);
+                    setModalNotice({ type: "error", text: "Isi file tidak valid sebagai dokumen PDF." });
+                    event.target.value = "";
+                    return;
+                  }
+                  setSelectedPdf(file);
+                  setModalNotice({ type: "info", text: `PDF dipilih: ${file.name}` });
+                }}
+              />
+              <label
+                className="kep-sk-upload-button"
+                htmlFor="kep-sk-pdf-input"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 9,
+                  width: "fit-content",
+                  maxWidth: "100%",
+                  padding: "11px 16px",
+                  borderRadius: 10,
+                  border: "1px solid #b8ddc6",
+                  background: "linear-gradient(120deg, #e8f8ed, #fff8e7)",
+                  color: "#176b49",
+                  fontWeight: 700,
+                  fontSize: 13,
+                  cursor: "pointer",
+                  marginTop: 10,
+                }}
+              >
+                <FileUp size={17} /> Pilih / Upload SK (PDF)
+              </label>
+              {selectedPdf && (
+                <div className="kep-sk-selected-file">
+                  <FileText size={15} />
+                  <span>{selectedPdf.name} · {(selectedPdf.size / 1024 / 1024).toFixed(2)} MB</span>
+                </div>
+              )}
+            </div>
+
+            {modalNotice && (
+              <div
+                className={`kep-sk-modal-notice ${modalNotice.type}`}
+                role="status"
+                aria-live="polite"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 9,
+                  marginTop: 14,
+                  padding: "11px 13px",
+                  borderRadius: 10,
+                  border: "1px solid",
+                  borderColor: modalNotice.type === "success" ? "#a9d9b9" : modalNotice.type === "error" ? "#efc0b8" : "#d6e6dc",
+                  background: modalNotice.type === "success" ? "linear-gradient(110deg, #eaf9ef, #fff9e8)" : modalNotice.type === "error" ? "#fff0ed" : "#f2f8f4",
+                  color: modalNotice.type === "success" ? "#126a48" : modalNotice.type === "error" ? "#a33d37" : "#315f49",
+                  fontSize: 12,
+                  lineHeight: 1.55,
+                }}
+              >
+                {modalNotice.type === "success" ? <CheckCircle2 size={18} /> :
+                  modalNotice.type === "loading" ? <LoaderCircle size={18} className="kep-sk-spin" /> :
+                  modalNotice.type === "error" ? <AlertCircle size={18} /> : <FileText size={18} />}
+                <span>{modalNotice.text}</span>
+              </div>
+            )}
+
+            <div className="gtk-modal-actions">
+              <button type="button" className="gtk-button secondary" onClick={() => {
+                if (!saving) {
+                  setShowForm(false);
+                  setModalNotice(null);
+                }
+              }} disabled={saving}>
+                Batal
+              </button>
+              <button type="submit" className="gtk-button primary" disabled={saving}>
+                {saving ? <LoaderCircle size={16} className="kep-sk-spin" /> : <Save size={16} />}
+                {saving ? "Menyimpan..." : "Simpan SK"}
+              </button>
+            </div>
+          </form>
+        </div>
+      ), document.body)}
+    </section>
+  );
 }
