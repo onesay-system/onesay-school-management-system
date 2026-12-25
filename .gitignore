@@ -36,3 +36,15 @@ firestore.rules.backup-*
 src/debug/
 public/debug/
 src/*.backup-*
+
+# Python - ONESAY Support Tools
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
