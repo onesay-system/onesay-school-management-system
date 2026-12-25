@@ -528,31 +528,36 @@ export default function AdminSchoolProfilePage({ schoolId, onBack }) {
                   </div>
                   <div className="spa-form-grid">
                     {group.fields.map(([key, label, type, required]) => (
-                      <label className={`spa-field ${type === "textarea" ? "is-wide" : ""}`} key={key}>
-                        <span>{label}{required && " *"}</span>
-                        {type === "textarea" && group.id === "about" ? (
+                      type === "textarea" && group.id === "about" ? (
+                        <div className="spa-field is-wide" key={key}>
+                          <span>{label}{required && " *"}</span>
                           <RichTextEditor
                             label={label}
                             value={form[key]}
                             onChange={(value) => change(key, value)}
                             placeholder={`Tuliskan ${label.toLowerCase()}...`}
                           />
-                        ) : type === "textarea" ? (
-                          <textarea
-                            rows={key === "sejarah" || key === "sambutan" ? 5 : 3}
-                            value={form[key]}
-                            onChange={(e) => change(key, e.target.value)}
-                            placeholder={`Tuliskan ${label.toLowerCase()}...`}
-                          />
-                        ) : (
-                          <input
-                            type={type}
-                            value={form[key]}
-                            onChange={(e) => change(key, e.target.value)}
-                            placeholder={`Masukkan ${label.toLowerCase()}`}
-                          />
-                        )}
-                      </label>
+                        </div>
+                      ) : (
+                        <label className={`spa-field ${type === "textarea" ? "is-wide" : ""}`} key={key}>
+                          <span>{label}{required && " *"}</span>
+                          {type === "textarea" ? (
+                            <textarea
+                              rows={key === "sejarah" || key === "sambutan" ? 5 : 3}
+                              value={form[key]}
+                              onChange={(e) => change(key, e.target.value)}
+                              placeholder={`Tuliskan ${label.toLowerCase()}...`}
+                            />
+                          ) : (
+                            <input
+                              type={type}
+                              value={form[key]}
+                              onChange={(e) => change(key, e.target.value)}
+                              placeholder={`Masukkan ${label.toLowerCase()}`}
+                            />
+                          )}
+                        </label>
+                      )
                     ))}
                   </div>
                 </section>
