@@ -1,0 +1,142 @@
+/* =========================================================
+   ONESAY — PENDIDIKAN, SERTIFIKASI & KOMPETENSI
+   CSS terisolasi; tidak mengubah gtk.css.
+========================================================= */
+.pendidikan-panel {
+  --pend-emerald:#087b59; --pend-deep:#075344; --pend-mint:#20bd8b;
+  --pend-gold:#c99a27; --pend-text:#173f32; --pend-muted:#71877c;
+  --pend-border:#dcebe2;
+  position:relative; overflow:hidden;
+  border:1px solid rgba(196,222,205,.85); border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,251,247,.96) 55%,rgba(255,251,237,.9));
+  box-shadow:0 12px 34px rgba(20,75,49,.055);
+}
+.pendidikan-panel::before {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:radial-gradient(ellipse 32% 35% at 100% 0%,rgba(225,195,103,.13),transparent 75%),radial-gradient(ellipse 30% 30% at 0% 100%,rgba(44,192,135,.10),transparent 75%);
+}
+.pendidikan-panel > * {position:relative;z-index:1}
+.pendidikan-heading {align-items:flex-start}
+.pendidikan-heading h2 {color:#123d30}
+.pendidikan-heading p {max-width:760px;line-height:1.7}
+.pendidikan-eyebrow,.pendidikan-modal-kicker {display:block;margin-bottom:7px;color:#658777;font-size:9px;font-weight:850;letter-spacing:1.5px}
+.pendidikan-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
+.pendidikan-stat {display:flex;align-items:center;gap:13px;min-width:0;padding:16px;border:1px solid #deebe2;border-radius:15px;text-align:left;background:linear-gradient(130deg,#fff,#f5fbf6);cursor:pointer;transition:.2s ease}
+.pendidikan-stat:hover,.pendidikan-stat.active {border-color:#9bcdb0;box-shadow:0 7px 18px rgba(12,105,69,.09);transform:translateY(-1px)}
+.pendidikan-stat-icon {width:43px;height:43px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;color:#087b59;background:linear-gradient(135deg,#e0f5e8,#fff6dc)}
+.pendidikan-stat small,.pendidikan-stat strong,.pendidikan-stat em {display:block}
+.pendidikan-stat small {color:#547366;font-size:11px;font-weight:750}
+.pendidikan-stat strong {margin:2px 0;color:#164532;font-size:25px;line-height:1.2}
+.pendidikan-stat em {color:#91a398;font-size:9px;font-style:normal}
+.pendidikan-picker {padding:17px;border:1px solid #d8e9dc;border-radius:15px;background:linear-gradient(115deg,rgba(231,248,236,.78),rgba(255,250,231,.72))}
+.pendidikan-picker-grid {display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1fr) minmax(180px,1fr);gap:12px}
+.pendidikan-picker-grid label {display:grid;gap:7px;color:#426653;font-size:11px;font-weight:800}
+.pendidikan-picker-grid select,.pendidikan-input-icon {width:100%;min-width:0;min-height:42px;padding:0 12px;border:1px solid #dce8df;border-radius:10px;background:#fff;color:#345a46;font:inherit;font-size:12px}
+.pendidikan-input-icon {display:flex;align-items:center;gap:9px;color:#7b9a88}
+.pendidikan-input-icon input {width:100%;min-width:0;border:0;outline:0;background:transparent;color:#345a46;font:inherit}
+.pendidikan-selected-person {display:flex;align-items:center;gap:10px;margin-top:13px;color:#16734f}
+.pendidikan-selected-person span,.pendidikan-selected-person strong,.pendidikan-selected-person small {display:block}
+.pendidikan-selected-person strong {color:#28523d;font-size:12px}
+.pendidikan-selected-person small {margin-top:2px;color:#819488;font-size:10px}
+.pendidikan-page-notice {display:flex;align-items:center;gap:9px;margin:14px 0;padding:12px;border:1px solid #f0d0c8;border-radius:10px;background:#fff4f1;color:#9b493f;font-size:12px}
+.pendidikan-page-notice button {margin-left:auto;border:0;background:transparent;color:inherit;cursor:pointer}
+.pendidikan-list-heading {display:flex;align-items:center;justify-content:space-between;gap:15px;margin:18px 0 13px;padding:14px 15px;border:1px solid #e1ebdc;border-radius:14px;background:linear-gradient(110deg,#f1faf3,#fff9e8)}
+.pendidikan-list-heading h3 {margin:0;color:#174631;font-size:16px}
+.pendidikan-list-heading p {margin:5px 0 0;color:#819387;font-size:10px}
+.pendidikan-add-actions {display:flex;gap:7px;flex-wrap:wrap}
+.pendidikan-add-actions .gtk-button {min-height:37px;padding:0 12px;font-size:10px;background:linear-gradient(120deg,#087b59,#20a879);box-shadow:0 4px 12px rgba(8,123,89,.15)}
+.pendidikan-record-list {display:grid;gap:10px}
+.pendidikan-record {display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid #e1ebe4;border-radius:14px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(27,77,49,.025)}
+.pendidikan-record-icon {width:43px;height:43px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;color:#087b59;background:#e7f6eb}
+.pendidikan-record-icon.sertifikasi {color:#98701b;background:#fff4d8}
+.pendidikan-record-icon.kompetensi {color:#397d9a;background:#e8f5f8}
+.pendidikan-record-body {flex:1;min-width:0}
+.pendidikan-record-top {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pendidikan-record-body strong {color:#234b37;font-size:12px;overflow-wrap:anywhere}
+.pendidikan-record-body>span {display:block;margin-top:4px;color:#668174;font-size:11px}
+.pendidikan-record-body small {display:block;margin-top:4px;color:#8b9d91;font-size:10px;line-height:1.5}
+.pendidikan-category-tag {padding:4px 8px;border-radius:20px;color:#087b59;background:#eaf7ed;font-size:9px;font-weight:800}
+.pendidikan-category-tag.sertifikasi {color:#8b6719;background:#fff5dc}
+.pendidikan-category-tag.kompetensi {color:#34758c;background:#eaf6f8}
+.pendidikan-record-actions {display:flex;gap:5px;flex:0 0 auto}
+.pendidikan-record-actions button {width:33px;height:33px;display:grid;place-items:center;border:1px solid #dcebe2;border-radius:9px;color:#17734f;background:#f7fcf8;cursor:pointer;transition:.18s ease}
+.pendidikan-record-actions button:hover {transform:translateY(-2px);color:white;background:#087b59}
+.pendidikan-record-actions button.danger {color:#b54d43;border-color:#f0d9d4;background:#fff8f6}
+.pendidikan-record-actions button.danger:hover {color:#fff;background:#b94c42}
+.pendidikan-empty {min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:25px;border:1px dashed #d5e6da;border-radius:14px;color:#7c9687;background:rgba(255,255,255,.65);text-align:center}
+.pendidikan-empty strong {color:#315c45;font-size:13px}
+.pendidikan-empty span {max-width:430px;color:#8b9c91;font-size:11px;line-height:1.6}
+.pendidikan-backdrop {position:fixed;inset:0;z-index:100100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,35,26,.58);backdrop-filter:blur(6px)}
+.pendidikan-modal,.pendidikan-confirm-modal,.pendidikan-view-modal {width:min(700px,calc(100vw - 32px));max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.85);border-radius:21px;background:linear-gradient(145deg,#fff,#f7fbf8 72%,#fffaf0);box-shadow:0 28px 90px rgba(5,35,22,.3)}
+.pendidikan-modal-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:22px 25px 17px;border-bottom:1px solid #e1eee5;background:radial-gradient(circle at 100% 0%,rgba(222,192,103,.17),transparent 42%),linear-gradient(110deg,#eaf8ef,#f7fbf4)}
+.pendidikan-modal-heading h2 {margin:0;color:#153f2e;font-size:20px;letter-spacing:-.4px}
+.pendidikan-modal-heading p {margin:6px 0 0;color:#718a7b;font-size:11px}
+.pendidikan-close {width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;border:1px solid #dce9df;border-radius:10px;color:#587665;background:#fff;cursor:pointer}
+.pendidikan-modal-content {overflow-y:auto;padding:20px 25px}
+.pendidikan-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pendidikan-form-grid label {display:grid;align-content:start;gap:7px;min-width:0;color:#42624f;font-size:11px;font-weight:800}
+.pendidikan-form-grid label>b {display:inline;color:#bd8c25}
+.pendidikan-form-grid input,.pendidikan-form-grid select,.pendidikan-form-grid textarea {width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #dce9df;border-radius:10px;outline:0;color:#315641;background:#fff;font:inherit;font-size:12px}
+.pendidikan-form-grid textarea {resize:vertical;min-height:82px}
+.pendidikan-form-grid input:focus,.pendidikan-form-grid select:focus,.pendidikan-form-grid textarea:focus {border-color:#75b994;box-shadow:0 0 0 3px rgba(22,145,91,.09)}
+.pendidikan-full {grid-column:1/-1}
+.pendidikan-upload {display:grid;gap:10px;margin-top:18px;padding:15px;border:1px dashed #b9d9c4;border-radius:13px;background:#f5fbf6}
+.pendidikan-upload strong {display:flex;align-items:center;gap:8px;color:#24573d;font-size:12px}
+.pendidikan-upload small {display:block;margin-top:5px;color:#819589;font-size:10px;line-height:1.55}
+.pendidikan-upload input[type=file] {width:100%;max-width:100%;color:#52715f;font-size:11px}
+.pendidikan-file-chip {display:flex;align-items:center;gap:7px;overflow-wrap:anywhere;color:#28714d;font-size:10px}
+.pendidikan-modal-notice {display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px 13px;border:1px solid;border-radius:10px;font-size:11px;line-height:1.6}
+.pendidikan-modal-notice.success {border-color:#b5dfc1;color:#176a48;background:#ebf8ef}
+.pendidikan-modal-notice.error {border-color:#efc7c0;color:#a13e36;background:#fff1ee}
+.pendidikan-modal-notice.loading,.pendidikan-modal-notice.info {border-color:#d5e6da;color:#416b52;background:#f2f8f3}
+.pendidikan-modal-footer {display:flex;justify-content:flex-end;gap:9px;padding:14px 25px;border-top:1px solid #e4eee6;background:rgba(248,252,248,.94)}
+.pendidikan-button {min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 15px;border:1px solid transparent;border-radius:10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.pendidikan-button.primary {color:white;background:linear-gradient(115deg,#075344,#0b956c);box-shadow:0 5px 13px rgba(8,123,89,.16)}
+.pendidikan-button.secondary {border-color:#dce9df;color:#587665;background:#fff}
+.pendidikan-button.danger {color:white;background:linear-gradient(115deg,#ad493f,#d16b56)}
+.pendidikan-button:disabled {opacity:.55;cursor:not-allowed}
+.pendidikan-confirm-modal {width:min(450px,calc(100vw - 30px));padding:25px;text-align:center}
+.pendidikan-confirm-icon {width:56px;height:56px;display:grid;place-items:center;margin:0 auto 14px;border-radius:17px;color:#ae5044;background:#fff0ec}
+.pendidikan-confirm-icon.download {color:#16734f;background:#eaf7ed}
+.pendidikan-confirm-modal h2 {margin:0 0 8px;color:#174631;font-size:20px}
+.pendidikan-confirm-modal p {margin:0;color:#71877b;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.pendidikan-confirm-modal .pendidikan-modal-footer {margin:20px -25px -25px;padding:14px 25px 18px}
+.pendidikan-view-modal {width:min(950px,calc(100vw - 32px));padding:0 20px 16px}
+.pendidikan-view-modal .pendidikan-modal-heading {margin:0 -20px 12px}
+.pendidikan-pdf-frame {width:100%;height:min(67vh,700px);min-height:280px;border:1px solid #dce9df;border-radius:12px;background:#f5f8f6}
+.pendidikan-pdf-empty {min-height:260px;display:grid;place-items:center;border:1px dashed #d5e6da;border-radius:12px;color:#82978a;background:#f6faf7;font-size:12px}
+.pendidikan-view-modal .pendidikan-modal-footer {margin:12px -20px -16px}
+.pendidikan-spin {animation:pendidikanSpin 1s linear infinite}
+@keyframes pendidikanSpin {to{transform:rotate(360deg)}}
+@media(max-width:900px) {
+ .pendidikan-picker-grid {grid-template-columns:1fr 1fr}
+ .pendidikan-picker-grid label:first-child {grid-column:1/-1}
+ .pendidikan-add-actions {justify-content:flex-end}
+}
+@media(max-width:640px) {
+ .pendidikan-stats {grid-template-columns:1fr;gap:8px}
+ .pendidikan-stat {padding:11px 13px}
+ .pendidikan-stat strong {font-size:21px}
+ .pendidikan-picker-grid {grid-template-columns:1fr}
+ .pendidikan-picker-grid label:first-child {grid-column:auto}
+ .pendidikan-list-heading {align-items:stretch;flex-direction:column}
+ .pendidikan-add-actions {display:grid;grid-template-columns:1fr}
+ .pendidikan-record {align-items:flex-start;flex-wrap:wrap}
+ .pendidikan-record-body {width:calc(100% - 58px);flex:1}
+ .pendidikan-record-actions {width:100%;justify-content:flex-end;padding-top:5px}
+ .pendidikan-modal-heading {padding:17px 17px 14px}
+ .pendidikan-modal-heading h2 {font-size:17px}
+ .pendidikan-modal-content {padding:16px 17px}
+ .pendidikan-form-grid {grid-template-columns:1fr;gap:12px}
+ .pendidikan-full {grid-column:auto}
+ .pendidikan-modal-footer {padding:12px 17px}
+ .pendidikan-modal-footer .pendidikan-button {flex:1}
+ .pendidikan-confirm-modal {padding:20px}
+ .pendidikan-confirm-modal .pendidikan-modal-footer {margin:18px -20px -20px;padding:12px 20px 16px}
+ .pendidikan-view-modal {padding:0 12px 12px}
+ .pendidikan-view-modal .pendidikan-modal-heading {margin:0 -12px 10px}
+ .pendidikan-pdf-frame {height:62dvh;min-height:220px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .pendidikan-panel *, .pendidikan-panel::before {transition:none!important;animation:none!important}
+}

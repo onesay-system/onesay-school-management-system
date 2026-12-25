@@ -45,6 +45,7 @@ import {
   FileBadge,
 } from "lucide-react";
 import KepegawaianModule from "./KepegawaianModule";
+import PendidikanModule from "./PendidikanModule";
 import GtkPhotoManager from "./GtkPhotoManager";
 import "./gtk.css";
 
@@ -768,9 +769,10 @@ const [configLoading, setConfigLoading] = useState(false);
         </div>
       </section>}
 
-      {!["dashboard", "data", "dapodik", "kepegawaian"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
+      {!["dashboard", "data", "dapodik", "kepegawaian", "pendidikan"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
 
       {activeSection === "kepegawaian" && <KepegawaianModule gtkData={gtkData} />}
+      {activeSection === "pendidikan" && <PendidikanModule gtkData={gtkData} />}
 
       {activeSection === "dapodik" && <section className="gtk-content-panel"><div className="gtk-panel-heading"><div><h2>Integrasi Dapodik</h2><p>Pengaturan koneksi ONESAY Dapodik Connector.</p></div><button className="gtk-button secondary" onClick={openDapodikSettings}><Settings2 size={16}/> Konfigurasi Connector</button></div><div className="gtk-import-notice"><AlertCircle size={22}/><div><strong>Integrasi data belum aktif</strong><p>Pengujian koneksi Connector tidak sama dengan proses autentikasi dan penarikan data Dapodik. Fungsi tarik data masih berupa simulasi.</p></div></div><div className="gtk-dapodik-actions"><button className="gtk-button secondary" onClick={handleTestConnector} disabled={testingConnector}><RefreshCw size={16}/> {testingConnector ? "Memeriksa..." : "Tes Connector"}</button><span className={`gtk-development-label ${connectorStatus}`}>{connectorStatus === "online" ? "Connector merespons" : connectorStatus === "offline" ? "Connector tidak aktif" : "Status belum diperiksa"}</span></div></section>}
 
