@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getPublishedSchoolProfile, getPublicGtkEntries, getPublishedPublicNews, getPublishedPublicAchievements, getPublishedPublicAcademic, getPublishedPublicSarpras, getPublishedPublicKesiswaan } from "../../services/firestoreService";
+import { getPublishedSchoolProfile, getPublicGtkEntries, getPublishedPublicNews, getPublishedPublicAchievements } from "../../services/firestoreService";
 import {
   ArrowRight,
   BookOpen,
@@ -7,15 +7,11 @@ import {
   CalendarDays,
   ChevronRight,
   GraduationCap,
-  Globe2,
   Images,
   Menu,
-  MapPin,
   Newspaper,
-  Phone,
   School,
   Trophy,
-  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -24,23 +20,20 @@ import "./public-portal.css";
 const navigation = [
   { label: "Beranda", href: "#beranda" },
   { label: "Profil", href: "#profil" },
-  { label: "PTK", href: "#gtk" },
-  { label: "Sarpras", href: "#sarpras" },
-  { label: "Kesiswaan", href: "#kesiswaan" },
-  { label: "Berita", href: "#berita" },
-  { label: "Prestasi", href: "#prestasi" },
   { label: "Akademik", href: "#akademik" },
-  { label: "Galeri", href: "#galeri" },
+  { label: "GTK", href: "#gtk" },
+  { label: "Sarpras", href: "#sarpras" },
+  { label: "Berita", href: "#berita" },
 ];
 
 const services = [
-  { id: "gtk", title: "Pendidik dan Tenaga Kependidikan", description: "Informasi PTK yang telah disetujui untuk ditampilkan kepada publik.", icon: Users, eyebrow: "SUMBER DAYA MANUSIA" },
+  { id: "akademik", title: "Akademik", description: "Informasi kurikulum, kalender pendidikan, dan kegiatan pembelajaran.", icon: BookOpen, eyebrow: "PEMBELAJARAN" },
+  { id: "gtk", title: "Guru dan Tenaga Kependidikan", description: "Informasi GTK yang telah disetujui untuk ditampilkan kepada publik.", icon: Users, eyebrow: "SUMBER DAYA MANUSIA" },
   { id: "sarpras", title: "Sarana dan Prasarana", description: "Informasi fasilitas, ruang, dan lingkungan sekolah.", icon: Building2, eyebrow: "FASILITAS SEKOLAH" },
   { id: "kesiswaan", title: "Kesiswaan", description: "Informasi kegiatan, layanan, dan aktivitas peserta didik.", icon: GraduationCap, eyebrow: "PESERTA DIDIK" },
   { id: "berita", title: "Berita dan Pengumuman", description: "Kabar, agenda, dan pengumuman resmi sekolah.", icon: Newspaper, eyebrow: "INFORMASI TERKINI" },
   { id: "prestasi", title: "Prestasi", description: "Dokumentasi pencapaian dan penghargaan sekolah maupun peserta didik.", icon: Trophy, eyebrow: "CAPAIAN SEKOLAH" },
-  { id: "akademik", title: "Informasi Akademik", description: "Informasi kurikulum, kalender pendidikan, dan kegiatan pembelajaran.", icon: BookOpen, eyebrow: "PEMBELAJARAN" },
-  { id: "galeri", title: "Galeri Publik", description: "Dokumentasi foto dan kegiatan sekolah yang dipublikasikan.", icon: Images, eyebrow: "DOKUMENTASI" },
+  { id: "galeri", title: "Galeri", description: "Dokumentasi foto dan kegiatan sekolah yang dipublikasikan.", icon: Images, eyebrow: "DOKUMENTASI" },
 ];
 
 function ContentPlaceholder({ title }) {
@@ -62,9 +55,6 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
   const [publicGtk, setPublicGtk] = useState([]);
   const [publicNews, setPublicNews] = useState([]);
   const [publicAchievements, setPublicAchievements] = useState([]);
-  const [publicAcademic, setPublicAcademic] = useState([]);
-  const [publicSarpras, setPublicSarpras] = useState([]);
-  const [publicKesiswaan, setPublicKesiswaan] = useState([]);
   const [publicAlbums, setPublicAlbums] = useState([]);
   const [activeAlbum, setActiveAlbum] = useState(null);
   const [albumPhotos, setAlbumPhotos] = useState([]);
@@ -73,8 +63,8 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getPublishedSchoolProfile(), getPublicGtkEntries(), getPublishedPublicNews(), getPublishedPublicAchievements(), getPublishedPublicAcademic(), getPublishedPublicSarpras(), getPublishedPublicKesiswaan().catch(error => { console.error("Gagal memuat informasi kesiswaan publik:", error); return []; }), fetch(`${DRIVE_API}/gallery/public/albums`).then(r => r.ok ? r.json() : { albums: [] }).catch(() => ({ albums: [] }))])
-      .then(([data, gtk, news, achievements, academic, sarpras, kesiswaan, gallery]) => { if (active) { setSchoolProfile(data); setPublicGtk(gtk); setPublicNews(news); setPublicAchievements(achievements); setPublicAcademic(academic); setPublicSarpras(sarpras); setPublicKesiswaan(kesiswaan); setPublicAlbums(gallery.albums || []); } })
+    Promise.all([getPublishedSchoolProfile(), getPublicGtkEntries(), getPublishedPublicNews(), getPublishedPublicAchievements(), fetch(`${DRIVE_API}/gallery/public/albums`).then(r => r.ok ? r.json() : { albums: [] }).catch(() => ({ albums: [] }))])
+      .then(([data, gtk, news, achievements, gallery]) => { if (active) { setSchoolProfile(data); setPublicGtk(gtk); setPublicNews(news); setPublicAchievements(achievements); setPublicAlbums(gallery.albums || []); } })
       .catch((error) => {
         console.error("Gagal memuat profil sekolah publik:", error);
         if (active) setProfileLoadFailed(true);
@@ -149,75 +139,26 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
           <div className="public-hero-bottom"><span>PORTAL DIGITAL SEKOLAH</span><span>INFORMASI · LAYANAN · KOLABORASI</span></div>
         </section>
 
-        <section className="public-profile-section" id="profil">
-          <div className="public-profile-heading">
-            <span className="public-section-kicker">PROFIL RESMI SEKOLAH</span>
-            <h2>Mengenal {schoolProfile?.namaSekolah || "sekolah"} lebih dekat.</h2>
-            <p>Informasi identitas, kepemimpinan, dan arah pengembangan sekolah.</p>
+        <section className="public-intro" id="profil">
+          <div>
+            <span className="public-section-kicker">MENGENAL ONESAY</span>
+            <h2>Satu portal untuk mengenal sekolah lebih dekat.</h2>
           </div>
-
-          {schoolProfile ? (
-            <div className="public-profile-layout">
-              <article className="public-profile-visual">
-                <div
-                  className="public-profile-cover"
-                  style={schoolProfile.coverUrl ? { backgroundImage: `linear-gradient(180deg,rgba(4,49,35,.08),rgba(4,49,35,.72)),url("${schoolProfile.coverUrl}")` } : undefined}
-                >
-                  {schoolProfile.logoUrl ? (
-                    <img
-                      className="public-profile-logo"
-                      src={schoolProfile.logoUrl}
-                      alt={`Logo ${schoolProfile.namaSekolah || "sekolah"}`}
-                      onError={(e) => { e.currentTarget.style.display = "none"; }}
-                    />
-                  ) : (
-                    <div className="public-profile-logo-fallback"><School size={42} /></div>
-                  )}
-                  <div className="public-profile-cover-caption">
-                    <span>IDENTITAS SEKOLAH</span>
-                    <h3>{schoolProfile.namaSekolah}</h3>
-                    {schoolProfile.npsn && <span className="public-profile-npsn">NPSN {schoolProfile.npsn}</span>}
-                  </div>
-                </div>
-                <div className="public-profile-contact">
-                  {schoolProfile.kepalaSekolah && <div><UserRound size={17} /><span><small>Kepala Sekolah</small><strong>{schoolProfile.kepalaSekolah}</strong></span></div>}
-                  {schoolProfile.alamat && <div><MapPin size={17} /><span><small>Alamat</small><strong>{[schoolProfile.alamat, schoolProfile.kecamatan, schoolProfile.kabupaten, schoolProfile.provinsi].filter(Boolean).join(", ")}</strong></span></div>}
-                  {schoolProfile.email && <div><Globe2 size={17} /><span><small>Email</small><a href={`mailto:${schoolProfile.email}`}>{schoolProfile.email}</a></span></div>}
-                  {schoolProfile.telepon && <div><Phone size={17} /><span><small>Telepon</small><a href={`tel:${schoolProfile.telepon.replace(/[^\d+]/g, "")}`}>{schoolProfile.telepon}</a></span></div>}
-                  {schoolProfile.website && <div><ArrowRight size={17} /><span><small>Website</small><a href={schoolProfile.website} target="_blank" rel="noreferrer">{schoolProfile.website}</a></span></div>}
-                </div>
-              </article>
-
-              <div className="public-profile-story">
-                {schoolProfile.sambutan && (
-                  <article className="public-profile-welcome">
-                    <span className="public-profile-label">SAMBUTAN KEPALA SEKOLAH</span>
-                    <p>{schoolProfile.sambutan}</p>
-                  </article>
-                )}
-                {schoolProfile.visi && (
-                  <article className="public-profile-value public-profile-vision">
-                    <span className="public-profile-label">VISI SEKOLAH</span>
-                    <p>{schoolProfile.visi}</p>
-                  </article>
-                )}
-                {schoolProfile.misi && (
-                  <article className="public-profile-value public-profile-mission">
-                    <span className="public-profile-label">MISI SEKOLAH</span>
-                    <p>{schoolProfile.misi}</p>
-                  </article>
-                )}
-                {schoolProfile.sejarah && (
-                  <article className="public-profile-history">
-                    <span className="public-profile-label">SEJARAH SINGKAT</span>
-                    <p>{schoolProfile.sejarah}</p>
-                  </article>
-                )}
+          <div className="public-intro-copy">
+            <p>ONESAY menjadi pintu informasi sekolah bagi masyarakat, orang tua, peserta didik, dan seluruh warga sekolah.</p>
+            {schoolProfile ? <>
+              <p>{schoolProfile.sambutan || `Selamat datang di ${schoolProfile.namaSekolah}. Portal ini menyajikan informasi resmi sekolah.`}</p>
+              <div className="public-school-profile-details">
+                {schoolProfile.kepalaSekolah && <p><strong>Kepala Sekolah:</strong> {schoolProfile.kepalaSekolah}</p>}
+                {schoolProfile.alamat && <p><strong>Alamat:</strong> {schoolProfile.alamat}{schoolProfile.kecamatan ? `, ${schoolProfile.kecamatan}` : ""}{schoolProfile.kabupaten ? `, ${schoolProfile.kabupaten}` : ""}{schoolProfile.provinsi ? `, ${schoolProfile.provinsi}` : ""}</p>}
+                {schoolProfile.email && <p><strong>Email:</strong> {schoolProfile.email}</p>}
+                {schoolProfile.telepon && <p><strong>Telepon:</strong> {schoolProfile.telepon}</p>}
+                {schoolProfile.website && <p><strong>Website:</strong> <a href={schoolProfile.website} target="_blank" rel="noreferrer">{schoolProfile.website}</a></p>}
               </div>
-            </div>
-          ) : (
-            <ContentPlaceholder title={profileLoadFailed ? "profil sekolah (gagal dimuat)" : "profil sekolah"} />
-          )}
+              {schoolProfile.visi && <div className="public-school-vision"><strong>Visi Sekolah</strong><p>{schoolProfile.visi}</p></div>}
+              {schoolProfile.misi && <div className="public-school-vision"><strong>Misi Sekolah</strong><p>{schoolProfile.misi}</p></div>}
+            </> : <ContentPlaceholder title={profileLoadFailed ? "profil sekolah (gagal dimuat)" : "profil sekolah"} />}
+          </div>
         </section>
 
         <section className="public-feature-section" id="jelajahi">
@@ -246,9 +187,23 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
                 <span className="public-content-icon"><Icon size={23} /></span>
                 <div><span className="public-section-kicker">INFORMASI SEKOLAH</span><h2>{title}</h2><p>{description}</p></div>
               </div>
-              {id === "sarpras" ? (publicSarpras.length ? <div className="public-sarpras-grid">{publicSarpras.map(item => <article className="public-sarpras-card" key={item.id}>{item.fotoUrl ? <img src={item.fotoUrl} alt={item.nama} loading="lazy"/> : <div className="public-sarpras-no-image"><Building2 size={34}/><span>Fasilitas Sekolah</span></div>}<div className="public-sarpras-body"><span>{item.kategori || "Fasilitas Sekolah"}</span><h3>{item.nama}</h3><p>{item.deskripsi}</p></div></article>)}</div> : <ContentPlaceholder title="sarana dan prasarana" />) : id === "akademik" ? (publicAcademic.length ? <div className="public-academic-grid">{publicAcademic.map(item => <article className="public-academic-card" key={item.id}>{item.coverUrl && <img src={item.coverUrl} alt="" loading="lazy"/>}<div className="public-academic-body"><span>{item.kategori || "Informasi Akademik"}{item.tahunPelajaran ? ` · ${item.tahunPelajaran}` : ""}{item.semester ? ` · Semester ${item.semester}` : ""}</span><h3>{item.judul}</h3><p>{item.ringkasan}</p><details><summary>Baca selengkapnya</summary><div className="public-academic-full">{item.isi}</div></details>{item.tautan && <a href={item.tautan} target="_blank" rel="noreferrer">Buka dokumen / tautan</a>}</div></article>)}</div> : <ContentPlaceholder title="informasi akademik" />) : id === "gtk" ? (publicGtk.length ? <div className="public-gtk-grid">{publicGtk.map((person) => <article className="public-gtk-card" key={person.id}><div className="public-gtk-photo">{person.fotoUrl ? <img src={person.fotoUrl} alt={`Foto ${person.namaTampil}`} loading="lazy"/> : <Users size={28}/>}</div><div><span>{person.kelompok || "GTK"}</span><h3>{person.namaTampil}</h3><p>{person.jabatanTampil}</p></div></article>)}</div> : <ContentPlaceholder title="GTK" />) : id === "berita" ? (publicNews.length ? <div className="public-news-grid">{publicNews.map((item) => <article className="public-news-card" key={item.id}>{item.coverUrl && <img src={item.coverUrl} alt="" loading="lazy"/>}<div className="public-news-body"><span>{item.kategori || "Berita"}</span><h3>{item.judul}</h3><p>{item.ringkasan}</p><details><summary>Baca selengkapnya</summary><div className="public-news-full">{item.isi}</div></details></div></article>)}</div> : <ContentPlaceholder title="berita dan pengumuman" />) : id === "prestasi" ? (publicAchievements.length ? <div className="public-achievements-grid">{publicAchievements.map((item) => <article className="public-achievement-card" key={item.id}>{item.fotoUrl && <img src={item.fotoUrl} alt={`Dokumentasi ${item.judul}`} loading="lazy"/>}<div className="public-achievement-body"><span>{item.tingkat || "Sekolah"}{item.peringkat ? ` · ${item.peringkat}` : ""}</span><h3>{item.judul}</h3><p>{item.deskripsi}</p><time dateTime={item.tanggal}>{item.tanggal}</time></div></article>)}</div> : <ContentPlaceholder title="prestasi" />) : id === "kesiswaan" ? (publicKesiswaan.length ? <div className="public-academic-grid">{publicKesiswaan.map(item => <article className="public-academic-card" key={item.id}>{item.fotoUrl && <img src={item.fotoUrl} alt={`Dokumentasi ${item.judul}`} loading="lazy" onError={e => { e.currentTarget.style.display = "none"; }}/>}<div className="public-academic-body"><span>{item.kategori || "Informasi Kesiswaan"}</span><h3>{item.judul}</h3><p>{item.deskripsi}</p></div></article>)}</div> : <ContentPlaceholder title="informasi kesiswaan" />) : id === "galeri" ? (publicAlbums.length ? <div className="public-gallery-grid">{publicAlbums.map(album => <button className="public-gallery-card" type="button" key={album.id} onClick={() => openAlbum(album)}><img src={`${DRIVE_API}${album.coverUrl}`} alt={album.judul} loading="lazy"/><span>{album.kategori} · {album.tanggal}</span><strong>{album.judul}</strong><small>{album.photoCount} foto</small></button>)}</div> : <ContentPlaceholder title="galeri kegiatan" />) : <ContentPlaceholder title={title.toLowerCase()} />}
+              {id === "gtk" ? (publicGtk.length ? <div className="public-gtk-grid">{publicGtk.map((person) => <article className="public-gtk-card" key={person.id}><div className="public-gtk-photo">{person.fotoUrl ? <img src={person.fotoUrl} alt={`Foto ${person.namaTampil}`} loading="lazy"/> : <Users size={28}/>}</div><div><span>{person.kelompok || "GTK"}</span><h3>{person.namaTampil}</h3><p>{person.jabatanTampil}</p></div></article>)}</div> : <ContentPlaceholder title="GTK" />) : id === "berita" ? (publicNews.length ? <div className="public-news-grid">{publicNews.map((item) => <article className="public-news-card" key={item.id}>{item.coverUrl && <img src={item.coverUrl} alt="" loading="lazy"/>}<div className="public-news-body"><span>{item.kategori || "Berita"}</span><h3>{item.judul}</h3><p>{item.ringkasan}</p><details><summary>Baca selengkapnya</summary><div className="public-news-full">{item.isi}</div></details></div></article>)}</div> : <ContentPlaceholder title="berita dan pengumuman" />) : id === "prestasi" ? (publicAchievements.length ? <div className="public-achievements-grid">{publicAchievements.map((item) => <article className="public-achievement-card" key={item.id}>{item.fotoUrl && <img src={item.fotoUrl} alt={`Dokumentasi ${item.judul}`} loading="lazy"/>}<div className="public-achievement-body"><span>{item.tingkat || "Sekolah"}{item.peringkat ? ` · ${item.peringkat}` : ""}</span><h3>{item.judul}</h3><p>{item.deskripsi}</p><time dateTime={item.tanggal}>{item.tanggal}</time></div></article>)}</div> : <ContentPlaceholder title="prestasi" />) : id === "galeri" ? (publicAlbums.length ? <div className="public-gallery-grid">{publicAlbums.map(album => <button className="public-gallery-card" type="button" key={album.id} onClick={() => openAlbum(album)}><img src={`${DRIVE_API}${album.coverUrl}`} alt={album.judul} loading="lazy"/><span>{album.kategori} · {album.tanggal}</span><strong>{album.judul}</strong><small>{album.photoCount} foto</small></button>)}</div> : <ContentPlaceholder title="galeri kegiatan" />) : <ContentPlaceholder title={title.toLowerCase()} />}
             </section>
           ))}
+        </section>
+
+        <section className="public-facebook-section" aria-labelledby="public-facebook-title">
+          <div className="public-facebook-card">
+            <span className="public-facebook-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" focusable="false"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4Z" /></svg></span>
+            <div className="public-facebook-copy">
+              <span className="public-section-kicker">MEDIA SOSIAL RESMI</span>
+              <h2 id="public-facebook-title">Ikuti ONESAY di Facebook</h2>
+              <p>Dapatkan informasi, kabar, dan dokumentasi kegiatan sekolah melalui halaman Facebook resmi ONESAY.</p>
+            </div>
+            <a className="public-facebook-link" href="https://www.facebook.com/onesay.386137" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi Facebook ONESAY (membuka tab baru)">
+              Kunjungi Facebook <ArrowRight size={17} />
+            </a>
+          </div>
         </section>
 
         {activeAlbum && <div className="public-gallery-modal" role="dialog" aria-modal="true" aria-label={`Album ${activeAlbum.judul}`} onClick={closeAlbum}><div className="public-gallery-modal-panel" onClick={e => e.stopPropagation()}><button className="public-gallery-close" type="button" onClick={closeAlbum} aria-label="Tutup">×</button><span>{activeAlbum.kategori} · {activeAlbum.tanggal}</span><h2>{activeAlbum.judul}</h2>{activeAlbum.deskripsi && <p>{activeAlbum.deskripsi}</p>}{galleryError && <p>{galleryError}</p>}<div className="public-gallery-photo-grid">{albumPhotos.map(photo => <img key={photo.id} src={`${DRIVE_API}${photo.url}`} alt={activeAlbum.judul} loading="lazy" />)}</div>{!albumPhotos.length && !galleryError && <p>Memuat foto album...</p>}</div></div>}

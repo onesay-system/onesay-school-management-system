@@ -2354,3 +2354,100 @@
     font-size: 8px;
   }
 }
+
+
+/* ONESAY — Tautan Facebook resmi setelah Galeri Publik */
+.public-facebook-section {
+  padding: clamp(30px, 4vw, 52px) clamp(20px, 7vw, 100px);
+  background:
+    radial-gradient(ellipse at 12% 20%, rgba(151, 224, 176, .16), transparent 34%),
+    radial-gradient(ellipse at 90% 80%, rgba(222, 194, 119, .14), transparent 32%),
+    linear-gradient(135deg, #f5faf5, #fffdf6);
+}
+
+.public-facebook-card {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 34px);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border: 1px solid rgba(16, 111, 73, .13);
+  border-radius: 22px;
+  background: linear-gradient(125deg, rgba(255,255,255,.98), rgba(239,248,241,.96));
+  box-shadow: 0 14px 36px rgba(12, 76, 49, .07), inset 0 1px rgba(255,255,255,.95);
+}
+
+.public-facebook-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(24, 119, 242, .18);
+  border-radius: 18px;
+  color: #1877f2;
+  background: linear-gradient(145deg, #edf5ff, #e5f0ff);
+  box-shadow: 0 8px 20px rgba(24, 119, 242, .10);
+}
+
+.public-facebook-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.public-facebook-copy .public-section-kicker { color: #a1843e; }
+.public-facebook-copy h2 {
+  margin: 7px 0 6px;
+  color: #07533b;
+  font-size: clamp(19px, 2.2vw, 25px);
+  line-height: 1.25;
+}
+
+.public-facebook-copy p {
+  max-width: 650px;
+  margin: 0;
+  color: #65766f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.public-facebook-link {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(24, 119, 242, .22);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(115deg, #2785f5, #1768cf);
+  box-shadow: 0 8px 20px rgba(24, 119, 242, .18);
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.public-facebook-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(24, 119, 242, .24);
+}
+
+@media (max-width: 680px) {
+  .public-facebook-section { padding: 26px 17px; }
+  .public-facebook-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 17px;
+  }
+  .public-facebook-icon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
+  .public-facebook-copy { flex-basis: calc(100% - 64px); }
+  .public-facebook-copy h2 { font-size: 19px; }
+  .public-facebook-copy p { font-size: 12px; }
+  .public-facebook-link { width: 100%; min-height: 42px; }
+}
