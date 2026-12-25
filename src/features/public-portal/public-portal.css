@@ -2499,3 +2499,179 @@
 @media (max-width: 560px) {
   .public-profile-rich-content { font-size: 13px; line-height: 1.8; }
 }
+
+
+/* ONESAY — Media sosial resmi: Facebook dan Instagram */
+.public-social-section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.public-social-heading {
+  max-width: 760px;
+  margin: 0 auto 24px;
+  text-align: center;
+}
+.public-social-heading h2 {
+  margin: 8px 0;
+  color: #07533b;
+  font-size: clamp(23px, 2.8vw, 32px);
+  line-height: 1.2;
+  background: linear-gradient(100deg, #07533b 12%, #12845a 58%, #a1843e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.public-social-heading p {
+  margin: 0;
+  color: #65766f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.public-social-grid {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.public-social-card {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  align-items: center;
+}
+.public-social-card .public-facebook-copy h3 {
+  margin: 0 0 6px;
+  color: #07533b;
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.3;
+}
+.public-instagram-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(193, 68, 126, .20);
+  border-radius: 18px;
+  color: #c13584;
+  background: linear-gradient(145deg, #fff0f5, #fce8ef 52%, #fff3df);
+  box-shadow: 0 8px 20px rgba(193, 68, 126, .11);
+}
+.public-instagram-link {
+  border-color: rgba(193, 68, 126, .22);
+  background: linear-gradient(115deg, #833ab4 0%, #c13584 52%, #e6683c 100%);
+  box-shadow: 0 8px 20px rgba(193, 68, 126, .18);
+}
+.public-instagram-link:hover {
+  box-shadow: 0 12px 25px rgba(193, 68, 126, .25);
+}
+@media (max-width: 900px) {
+  .public-social-grid { gap: 14px; }
+  .public-social-card { flex-wrap: wrap; align-content: flex-start; }
+  .public-social-card .public-facebook-copy { flex-basis: calc(100% - 76px); }
+  .public-social-card .public-facebook-link { width: 100%; }
+}
+@media (max-width: 680px) {
+  .public-social-heading { margin-bottom: 18px; }
+  .public-social-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .public-social-card { padding: 19px; gap: 13px; }
+  .public-social-card .public-facebook-copy { flex-basis: calc(100% - 62px); }
+  .public-social-card .public-facebook-copy h3 { font-size: 18px; }
+  .public-social-card .public-facebook-copy p { font-size: 12px; }
+  .public-instagram-icon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
+}
+
+
+/* ONESAY — Visi dan Misi tepat di bawah identitas sekolah */
+.public-profile-principles {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 20px;
+  background:
+    radial-gradient(ellipse at 8% 10%, rgba(151, 224, 176, .12), transparent 48%),
+    radial-gradient(ellipse at 94% 88%, rgba(222, 194, 119, .11), transparent 45%);
+}
+
+.public-profile-principles .public-profile-value {
+  min-width: 0;
+  padding: 18px 19px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(218, 190, 112, .13), transparent 42%),
+    linear-gradient(140deg, rgba(255,255,255,.99), rgba(238,248,241,.97));
+  box-shadow:
+    0 10px 25px rgba(12, 76, 49, .055),
+    inset 0 1px rgba(255,255,255,.98);
+}
+
+.public-profile-principles .public-profile-vision {
+  border-left: 4px solid #c6a34f;
+}
+
+.public-profile-principles .public-profile-mission {
+  border-left: 4px solid #159568;
+}
+
+.public-profile-principles .public-profile-rich-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .public-profile-principles {
+    gap: 10px;
+    padding: 14px 13px 16px;
+  }
+
+  .public-profile-principles .public-profile-value {
+    padding: 16px;
+  }
+}
+
+
+/* ONESAY Profile — rapikan tinggi kartu dan haluskan aurora */
+.public-profile-layout {
+  align-items: start;
+}
+
+.public-profile-visual {
+  align-self: start;
+  height: fit-content;
+  background:
+    radial-gradient(ellipse at 8% 46%, rgba(155, 226, 181, .13), transparent 43%),
+    radial-gradient(ellipse at 94% 96%, rgba(222, 194, 119, .12), transparent 40%),
+    linear-gradient(155deg, #ffffff 0%, #fbfefb 48%, #f5faf5 100%);
+  box-shadow:
+    0 18px 44px rgba(13, 77, 49, .075),
+    0 2px 8px rgba(13, 77, 49, .035),
+    inset 0 1px 0 rgba(255, 255, 255, .98);
+}
+
+.public-profile-principles {
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(151, 224, 176, .16), transparent 48%),
+    radial-gradient(ellipse at 90% 88%, rgba(222, 194, 119, .14), transparent 46%),
+    linear-gradient(145deg, rgba(250, 254, 250, .96), rgba(246, 250, 244, .96));
+}
+
+.public-profile-principles .public-profile-value {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(226, 202, 132, .16), transparent 43%),
+    radial-gradient(ellipse at 0% 100%, rgba(151, 224, 176, .12), transparent 46%),
+    linear-gradient(140deg, #ffffff 0%, #f8fcf8 58%, #f1f8f2 100%);
+  box-shadow:
+    0 9px 24px rgba(12, 76, 49, .055),
+    inset 0 1px 0 rgba(255, 255, 255, .98);
+}
+
+@media (max-width: 820px) {
+  .public-profile-layout {
+    align-items: start;
+  }
+  .public-profile-visual {
+    height: fit-content;
+  }
+}

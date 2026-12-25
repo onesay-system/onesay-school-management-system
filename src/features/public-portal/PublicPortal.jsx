@@ -246,6 +246,22 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
                   {schoolProfile.telepon && <div><Phone size={17} /><span><small>Telepon</small><a href={`tel:${schoolProfile.telepon.replace(/[^\d+]/g, "")}`}>{schoolProfile.telepon}</a></span></div>}
                   {schoolProfile.website && <div><ArrowRight size={17} /><span><small>Website</small><a href={schoolProfile.website} target="_blank" rel="noreferrer">{schoolProfile.website}</a></span></div>}
                 </div>
+                {(schoolProfile.visi || schoolProfile.misi) && (
+                  <div className="public-profile-principles" aria-label="Visi dan misi sekolah">
+                    {schoolProfile.visi && (
+                      <article className="public-profile-value public-profile-vision">
+                        <span className="public-profile-label">VISI SEKOLAH</span>
+                        <RichProfileContent className="public-profile-rich-content" value={schoolProfile.visi} />
+                      </article>
+                    )}
+                    {schoolProfile.misi && (
+                      <article className="public-profile-value public-profile-mission">
+                        <span className="public-profile-label">MISI SEKOLAH</span>
+                        <RichProfileContent className="public-profile-rich-content" value={schoolProfile.misi} />
+                      </article>
+                    )}
+                  </div>
+                )}
               </article>
 
               <div className="public-profile-story">
@@ -253,18 +269,6 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
                   <article className="public-profile-welcome">
                     <span className="public-profile-label">SAMBUTAN KEPALA SEKOLAH</span>
                     <RichProfileContent className="public-profile-rich-content" value={schoolProfile.sambutan} />
-                  </article>
-                )}
-                {schoolProfile.visi && (
-                  <article className="public-profile-value public-profile-vision">
-                    <span className="public-profile-label">VISI SEKOLAH</span>
-                    <RichProfileContent className="public-profile-rich-content" value={schoolProfile.visi} />
-                  </article>
-                )}
-                {schoolProfile.misi && (
-                  <article className="public-profile-value public-profile-mission">
-                    <span className="public-profile-label">MISI SEKOLAH</span>
-                    <RichProfileContent className="public-profile-rich-content" value={schoolProfile.misi} />
                   </article>
                 )}
                 {schoolProfile.sejarah && (
@@ -311,17 +315,33 @@ export default function PublicPortal({ onNavigate, basePath = "" }) {
           ))}
         </section>
 
-        <section className="public-facebook-section" aria-labelledby="public-facebook-title">
-          <div className="public-facebook-card">
-            <span className="public-facebook-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" focusable="false"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4Z" /></svg></span>
-            <div className="public-facebook-copy">
-              <span className="public-section-kicker">MEDIA SOSIAL RESMI</span>
-              <h2 id="public-facebook-title">Ikuti ONESAY di Facebook</h2>
-              <p>Dapatkan informasi, kabar, dan dokumentasi kegiatan sekolah melalui halaman Facebook resmi ONESAY.</p>
-            </div>
-            <a className="public-facebook-link" href="https://www.facebook.com/onesay.386137" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi Facebook ONESAY (membuka tab baru)">
-              Kunjungi Facebook <ArrowRight size={17} />
-            </a>
+        <section className="public-facebook-section public-social-section" aria-labelledby="public-social-title">
+          <div className="public-social-heading">
+            <span className="public-section-kicker">TERHUBUNG DENGAN ONESAY</span>
+            <h2 id="public-social-title">Media Sosial Resmi</h2>
+            <p>Ikuti kanal resmi sekolah untuk mendapatkan informasi dan dokumentasi kegiatan terbaru.</p>
+          </div>
+          <div className="public-social-grid">
+            <article className="public-facebook-card public-social-card">
+              <span className="public-facebook-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" focusable="false"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4Z" /></svg></span>
+              <div className="public-facebook-copy">
+                <h3>Facebook ONESAY</h3>
+                <p>Dapatkan informasi, kabar, dan dokumentasi kegiatan sekolah melalui halaman Facebook resmi ONESAY.</p>
+              </div>
+              <a className="public-facebook-link" href="https://www.facebook.com/onesay.386137" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi Facebook ONESAY (membuka tab baru)">
+                Kunjungi Facebook <ArrowRight size={17} />
+              </a>
+            </article>
+            <article className="public-facebook-card public-social-card public-instagram-card">
+              <span className="public-instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
+              <div className="public-facebook-copy">
+                <h3>Instagram SMPN 1 Sayan</h3>
+                <p>Lihat dokumentasi visual, aktivitas, dan momen kegiatan sekolah melalui akun Instagram resmi.</p>
+              </div>
+              <a className="public-facebook-link public-instagram-link" href="https://www.instagram.com/smpn1sayan/" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi Instagram SMPN 1 Sayan (membuka tab baru)">
+                Kunjungi Instagram <ArrowRight size={17} />
+              </a>
+            </article>
           </div>
         </section>
 
