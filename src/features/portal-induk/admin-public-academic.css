@@ -5,3 +5,41 @@
 /* ONESAY Emerald Light Premium responsive finish */
 @media (max-width: 900px){.apg-layout,.aptk-layout,.apn-layout,.apa-layout,.apach-layout{grid-template-columns:minmax(0,1fr)!important}.apg-form,.aptk-form,.apn-form,.apa-form,.apach-form{position:static!important;width:100%;min-width:0}.apg-list,.aptk-list,.apn-list,.apa-list,.apach-list{min-width:0;width:100%}}
 @media (max-width: 640px){.apg-heading,.aptk-heading,.apn-heading,.apa-heading,.apach-heading{gap:12px;align-items:flex-start;flex-direction:column}.apg-row,.aptk-row,.apn-row,.apa-row,.apach-row{flex-wrap:wrap;min-width:0}.apg-row-info,.aptk-row-info,.apn-row-info,.apa-row-info,.apach-row-info{min-width:0;flex:1 1 100%}.apg-actions,.aptk-actions,.apn-actions,.apa-actions,.apach-actions{flex-wrap:wrap}.apg-actions button,.aptk-actions button,.apn-actions button,.apa-actions button,.apach-actions button{flex:1 1 auto}}
+
+/* Rich text editor — Informasi Akademik */
+.apa-field{display:flex;flex-direction:column;gap:7px;margin-top:15px;font-size:13px;font-weight:700;color:#426254;min-width:0}
+.apa-field-wide{grid-column:1/-1}
+.apa-rich-editor{width:100%;min-width:0;overflow:hidden;border:1px solid #d5e5da;border-radius:13px;background:#fff;box-shadow:0 8px 22px rgba(23,91,59,.045);transition:border-color .18s ease,box-shadow .18s ease}
+.apa-rich-editor:focus-within{border-color:#62a982;box-shadow:0 0 0 4px rgba(29,153,100,.10),0 10px 28px rgba(23,91,59,.07)}
+.apa-editor-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 10px;border-bottom:1px solid #e1ebe4;background:linear-gradient(110deg,#effaf3 0%,#fffaf0 100%)}
+.apa-editor-control-group{display:flex;align-items:center;gap:3px;min-width:0}
+.apa-editor-control-group select{height:31px;max-width:145px;padding:4px 7px;border:1px solid #d7e5da;border-radius:7px;background:#fff;color:#315b47;font:600 11px Arial,sans-serif;outline:none}
+.apa-editor-control-group select:focus{border-color:#70ad88;box-shadow:0 0 0 2px rgba(29,153,100,.10)}
+.apa-editor-tool{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:#416653;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.apa-editor-tool:hover,.apa-editor-tool:focus-visible{border-color:#cce4d3;background:#e5f5e9;color:#126344;outline:none}
+.apa-editor-divider{width:1px;height:23px;flex:0 0 1px;background:#dce8df}
+.apa-editor-spacing{gap:8px}
+.apa-editor-spacing label{display:flex;align-items:center;gap:4px;margin:0;color:#71847a;font-size:10px;font-weight:750}
+.apa-editor-spacing select{max-width:78px}
+.apa-rich-editor-content{min-height:190px;padding:14px 15px;color:#244638;background:#fff;font:14px/1.5 Arial,sans-serif;outline:none;overflow-wrap:anywhere;white-space:normal}
+.apa-rich-editor-content:empty::before{content:attr(data-placeholder);color:#a0b0a6;pointer-events:none}
+.apa-rich-editor-content p{margin:0 0 10px}
+.apa-rich-editor-content ul,.apa-rich-editor-content ol{padding-left:27px;margin:7px 0}
+.apa-rich-editor-content li{padding-left:2px;margin:3px 0}
+.apa-rich-editor-content sup{font-size:.75em;vertical-align:super}
+@media(max-width:720px){
+ .apa-editor-toolbar{gap:6px;padding:8px}
+ .apa-editor-divider{display:none}
+ .apa-editor-control-group{flex-wrap:wrap}
+ .apa-editor-control-group select{max-width:125px}
+ .apa-rich-editor-content{min-height:160px;padding:12px;font-size:14px}
+}
+@media(max-width:420px){
+ .apa-editor-toolbar{align-items:flex-start}
+ .apa-editor-control-group{width:100%}
+ .apa-editor-control-group select{flex:1;max-width:none}
+ .apa-editor-spacing label{flex:1}
+ .apa-editor-spacing select{flex:1}
+ .apa-rich-editor-content{min-height:140px}
+}
+

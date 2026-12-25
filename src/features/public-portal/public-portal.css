@@ -200,7 +200,15 @@
 .public-academic-body{padding:20px}
 .public-academic-body>span{font-size:11px;font-weight:800;letter-spacing:.04em;color:#9a762a}
 .public-academic-body h3{margin:9px 0;color:#174d3b;font-size:19px}
-.public-academic-body p,.public-academic-full{color:#63796c;line-height:1.65;white-space:pre-wrap}
+.public-academic-body p{color:#63796c;line-height:1.65}
+.public-academic-full{margin-top:12px;color:#63796c;font-size:14px;line-height:1.7;overflow-wrap:anywhere;white-space:normal}
+.public-academic-full p,.public-academic-full div{margin-top:0;margin-bottom:12px}
+.public-academic-full ol,.public-academic-full ul{margin:8px 0 14px;padding-left:26px}
+.public-academic-full li{margin:0 0 5px;padding-left:2px}
+.public-academic-full blockquote{margin:10px 0 14px 20px;padding-left:12px;border-left:3px solid #b99a4c}
+.public-academic-full sup{font-size:.75em;vertical-align:super;line-height:0}
+.public-academic-full sub{font-size:.75em;vertical-align:sub;line-height:0}
+.public-academic-full a{color:#176d4b;text-decoration:underline;overflow-wrap:anywhere}
 .public-academic-body details{margin-top:12px;color:#176348}
 .public-academic-body summary{cursor:pointer;font-weight:700}
 .public-academic-body>a{display:inline-block;margin-top:12px;color:#176348;font-weight:700;text-decoration:underline}
