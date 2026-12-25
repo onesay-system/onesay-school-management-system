@@ -2299,3 +2299,58 @@
     max-height: min(108vw, 420px);
   }
 }
+
+/* ONESAY — Footer typography khusus tablet dan HP */
+@media (max-width: 900px) {
+  .public-footer-bottom {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    text-align: center;
+    font-size: 9px;
+  }
+
+  .public-footer-bottom strong {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .025em;
+    color: #f2dfa0;
+    text-shadow:
+      0 0 5px rgba(242, 223, 160, .48),
+      0 0 13px rgba(226, 198, 112, .34);
+  }
+
+  .public-footer-bottom span {
+    font-size: 9px;
+    font-weight: 350;
+    letter-spacing: .015em;
+    color: #d5f0dc;
+    text-shadow:
+      0 0 5px rgba(190, 241, 205, .38),
+      0 0 12px rgba(150, 225, 177, .25);
+  }
+
+  .public-footer-bottom a {
+    font-size: inherit;
+    font-weight: 450;
+    color: #f4dda0;
+    text-shadow:
+      0 0 5px rgba(244, 221, 160, .52),
+      0 0 13px rgba(226, 198, 112, .34);
+  }
+}
+
+@media (max-width: 680px) {
+  .public-footer-bottom {
+    gap: 4px;
+    font-size: 8px;
+    line-height: 1.55;
+  }
+
+  .public-footer-bottom strong,
+  .public-footer-bottom span,
+  .public-footer-bottom a {
+    font-size: 8px;
+  }
+}
