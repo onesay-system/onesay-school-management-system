@@ -648,6 +648,83 @@ service cloud.firestore {
           ]);
     }
 
+
+    // ==========================================
+    // VALIDASI RIWAYAT PENDIDIKAN, SERTIFIKASI,
+    // DAN PENGEMBANGAN KOMPETENSI PTK
+    // ==========================================
+
+    function validGtkPendidikanBase(data) {
+      return data.keys().hasAll([
+          'gtkId', 'kategori', 'schoolId', 'isDeleted',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
+          'pdfFileId', 'pdfFileName', 'pdfOriginalName',
+          'pdfMimeType', 'pdfSize'
+        ])
+        && data.keys().hasOnly([
+          'gtkId', 'kategori',
+          'jenjang', 'programStudi', 'namaInstitusi',
+          'tahunMasuk', 'tahunLulus', 'nomorIjazah', 'gelar',
+          'jenisSertifikasi', 'nomorSertifikat', 'namaSertifikasi',
+          'penerbit', 'tanggalTerbit', 'tanggalBerlaku',
+          'jenisKegiatan', 'namaKegiatan', 'penyelenggara',
+          'tanggalMulai', 'tanggalSelesai', 'jumlahJam', 'keterangan',
+          'pdfFileId', 'pdfFileName', 'pdfOriginalName', 'pdfMimeType',
+          'pdfSize', 'schoolId', 'isDeleted', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt', 'deletedAt', 'deletedBy'
+        ])
+        && data.gtkId is string
+        && data.gtkId.size() > 0
+        && data.kategori in ['pendidikan', 'sertifikasi', 'kompetensi']
+        && data.schoolId == currentSchoolId()
+        && data.isDeleted is bool
+        && data.createdBy is string
+        && data.updatedBy is string
+        && data.pdfFileId is string
+        && data.pdfFileId.size() > 0
+        && data.pdfFileName is string
+        && data.pdfOriginalName is string
+        && data.pdfMimeType == 'application/pdf'
+        && data.pdfSize is number
+        && data.pdfSize > 0
+        && data.pdfSize <= 20971520
+        && exists(/databases/$(database)/documents/gtk/$(data.gtkId))
+        && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.schoolId == currentSchoolId()
+        && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.isDeleted == false;
+    }
+
+    function validGtkPendidikanCreate() {
+      return validGtkPendidikanBase(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && !request.resource.data.keys().hasAny(['deletedAt', 'deletedBy']);
+    }
+
+    function validGtkPendidikanUpdate() {
+      return resource.data.isDeleted == false
+        && validGtkPendidikanBase(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.gtkId == resource.data.gtkId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'kategori', 'jenjang', 'programStudi', 'namaInstitusi',
+          'tahunMasuk', 'tahunLulus', 'nomorIjazah', 'gelar',
+          'jenisSertifikasi', 'nomorSertifikat', 'namaSertifikasi',
+          'penerbit', 'tanggalTerbit', 'tanggalBerlaku',
+          'jenisKegiatan', 'namaKegiatan', 'penyelenggara',
+          'tanggalMulai', 'tanggalSelesai', 'jumlahJam', 'keterangan',
+          'pdfFileId', 'pdfFileName', 'pdfOriginalName', 'pdfMimeType',
+          'pdfSize', 'updatedAt', 'updatedBy'
+        ]);
+    }
+
     function validGtkChildSoftDelete() {
       return resource.data.isDeleted == false
         && request.resource.data.isDeleted == true
@@ -661,6 +738,27 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['isDeleted', 'deletedAt', 'deletedBy', 'updatedAt', 'updatedBy']);
+    }
+
+
+    // Riwayat pendidikan, sertifikasi, dan kompetensi setiap PTK.
+    match /gtk_pendidikan_sertifikasi_kompetensi/{docId} {
+      allow get, list: if canAccessGtk()
+        && sameSchool(resource.data);
+
+      allow create: if canAccessGtk()
+        && validGtkPendidikanCreate();
+
+      allow update: if canAccessGtk()
+        && sameSchool(resource.data)
+        && sameSchool(request.resource.data)
+        && (
+          validGtkPendidikanUpdate()
+          || validGtkChildSoftDelete()
+        );
+
+      // Penghapusan permanen tidak diperbolehkan.
+      allow delete: if false;
     }
 
     match /gtk_kepegawaian/{docId} {
