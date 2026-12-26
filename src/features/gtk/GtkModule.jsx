@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import KepegawaianModule from "./KepegawaianModule";
 import PendidikanModule from "./PendidikanModule";
+import GtkPersonalArchiveModule from "./GtkPersonalArchiveModule";
 import GtkPhotoManager from "./GtkPhotoManager";
 import "./gtk.css";
 
@@ -198,7 +199,7 @@ const [configLoading, setConfigLoading] = useState(false);
 
       setGtkData(formattedData);
     } catch (error) {
-      console.error("Gagal memuat data GTK:", error);
+      console.error("Gagal memuat data PTK:", error);
       setNotice(error.message || "Gagal mengambil data PTK dari Firestore.");
     } finally {
       setLoadingData(false);
@@ -314,11 +315,11 @@ const [configLoading, setConfigLoading] = useState(false);
       setEditingId(null);
       setNotice("Data PTK berhasil diperbarui di Firestore.");
     } catch (error) {
-      console.error("Gagal menyimpan GTK:", error);
+      console.error("Gagal menyimpan data PTK:", error);
       const code = error?.code || "";
       let message = error?.message || "Terjadi kesalahan saat menyimpan data PTK.";
       if (code === "permission-denied" || /insufficient permissions/i.test(message)) {
-        message = "Firestore menolak perubahan. Pastikan akun memiliki role admin_induk/admin_gtk, Custom Claims gtk aktif, dan schoolId akun sama dengan schoolId dokumen. Data jabatan juga harus berupa pilihan resmi. Tidak ada perubahan yang disimpan.";
+        message = "Firestore menolak perubahan. Pastikan akun memiliki role admin_induk/admin_gtk, Custom Claims modul PTK aktif, dan schoolId akun sama dengan schoolId dokumen. Data jabatan juga harus berupa pilihan resmi. Tidak ada perubahan yang disimpan.";
       } else if (code === "failed-precondition") {
         message = `Firestore belum dapat menyelesaikan perubahan: ${message}. Periksa indeks atau kondisi transaksi.`;
       } else if (code === "unavailable" || code === "deadline-exceeded") {
@@ -506,15 +507,15 @@ const [configLoading, setConfigLoading] = useState(false);
   ];
   const activeLabel = navGroups.flatMap(group => group.items).find(item => item.id === activeSection)?.label || "Dashboard";
   const sectionScopes = {
-    dashboard: "Ringkasan jumlah PTK, komposisi status kepegawaian, dan akses cepat ke pengelolaan GTK.",
+    dashboard: "Ringkasan jumlah PTK, komposisi status kepegawaian, dan akses cepat ke pengelolaan PTK.",
     data: "Identitas dan data induk PTK. Data master yang sudah ada tetap dipertahankan sebagai sumber identitas seluruh modul.",
     kepegawaian: "Pencatatan SK Pengangkatan Awal, SK Mutasi, SK Kenaikan Gaji Berkala, SK Kenaikan Pangkat, status kepegawaian, TMT, dan riwayat administrasi lainnya.",
     pendidikan: "Riwayat pendidikan dan ijazah, sertifikasi pendidik, serta pelatihan, Bimtek, MGMP, seminar, dan pengembangan kompetensi. Kategori data tetap dipisahkan.",
-    dokumen: "Pusat pencarian, penayangan, dan pengunduhan dokumen PTK dari seluruh modul berdasarkan PTK, kategori, dan jenis dokumen.",
+    dokumen: "Pusat pengelolaan dokumen administrasi pribadi PTK untuk kebutuhan ASN dan Non-ASN.",
     kehadiran: "Pencatatan kehadiran, ketidakhadiran, izin, cuti, serta alur persetujuan dan riwayatnya.",
     dapodik: "Pengaturan dan pemeriksaan koneksi ONESAY Dapodik Connector. Penarikan data belum dianggap aktif sebelum alur sinkronisasi diuji.",
     laporan: "Rekapitulasi dan laporan data PTK berdasarkan kategori dan periode.",
-    pengaturan: "Pengaturan operasional Modul GTK dan preferensi pengelolaan data."
+    pengaturan: "Pengaturan operasional Modul PTK dan preferensi pengelolaan data."
   };
   const activeScope = sectionScopes[activeSection] || "Ruang lingkup fitur ini akan ditetapkan sebelum tombol dan formulir diaktifkan.";
 
@@ -769,10 +770,11 @@ const [configLoading, setConfigLoading] = useState(false);
         </div>
       </section>}
 
-      {!["dashboard", "data", "dapodik", "kepegawaian", "pendidikan"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
+      {!["dashboard", "data", "dapodik", "kepegawaian", "pendidikan", "dokumen"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
 
       {activeSection === "kepegawaian" && <KepegawaianModule gtkData={gtkData} />}
       {activeSection === "pendidikan" && <PendidikanModule gtkData={gtkData} />}
+      {activeSection === "dokumen" && <GtkPersonalArchiveModule gtkData={gtkData} />}
 
       {activeSection === "dapodik" && <section className="gtk-content-panel"><div className="gtk-panel-heading"><div><h2>Integrasi Dapodik</h2><p>Pengaturan koneksi ONESAY Dapodik Connector.</p></div><button className="gtk-button secondary" onClick={openDapodikSettings}><Settings2 size={16}/> Konfigurasi Connector</button></div><div className="gtk-import-notice"><AlertCircle size={22}/><div><strong>Integrasi data belum aktif</strong><p>Pengujian koneksi Connector tidak sama dengan proses autentikasi dan penarikan data Dapodik. Fungsi tarik data masih berupa simulasi.</p></div></div><div className="gtk-dapodik-actions"><button className="gtk-button secondary" onClick={handleTestConnector} disabled={testingConnector}><RefreshCw size={16}/> {testingConnector ? "Memeriksa..." : "Tes Connector"}</button><span className={`gtk-development-label ${connectorStatus}`}>{connectorStatus === "online" ? "Connector merespons" : connectorStatus === "offline" ? "Connector tidak aktif" : "Status belum diperiksa"}</span></div></section>}
 
@@ -1279,7 +1281,7 @@ const [configLoading, setConfigLoading] = useState(false);
             <div className="gtk-modal-heading">
               <div>
                 <h2 id="gtk-import-title">Integrasi Dapodik</h2>
-                <p>Persiapan pengambilan data GTK dari Dapodik.</p>
+                <p>Persiapan pengambilan data PTK dari Dapodik.</p>
               </div>
               <button
                 className="gtk-modal-close"

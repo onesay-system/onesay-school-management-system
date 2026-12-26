@@ -741,6 +741,98 @@ service cloud.firestore {
     }
 
 
+    // ==========================================
+    // ARSIP ADMINISTRASI PRIBADI GTK
+    // ==========================================
+    // Hak akses hanya admin_induk dan admin_gtk pada sekolah aktif yang sama.
+    function validGtkPersonalArchiveBase(data) {
+      return data.keys().hasAll([
+          'gtkId', 'statusKepegawaian', 'kategori', 'jenisDokumen',
+          'nomorDokumen', 'tanggalTerbit', 'tanggalBerlaku', 'keterangan',
+          'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'gtkId', 'statusKepegawaian', 'kategori', 'jenisDokumen',
+          'nomorDokumen', 'tanggalTerbit', 'tanggalBerlaku', 'keterangan',
+          'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
+          'revisions', 'deletedAt', 'deletedBy'
+        ])
+        && data.gtkId is string && data.gtkId.size() > 0
+        && data.statusKepegawaian in ['PNS', 'PPPK', 'Non-ASN']
+        && data.kategori in ['identitas', 'pajak', 'jaminan', 'kedinasan']
+        && data.jenisDokumen in [
+          'KTP', 'Kartu Keluarga (KK)', 'Akta Kelahiran',
+          'Buku Nikah / Akta Perkawinan', 'Pasfoto Terbaru', 'NPWP',
+          'BPJS Kesehatan', 'BPJS Ketenagakerjaan', 'Kartu Taspen',
+          'Dokumen Pendukung Kepesertaan Jaminan Sosial',
+          'Kartu ASN', 'Kartu Pegawai (Karpeg)', 'Kartu Identitas Non-ASN', 'NUPTK'
+        ]
+        && data.schoolId == currentSchoolId()
+        && data.isDeleted is bool
+        && data.createdBy is string && data.updatedBy is string
+        && data.nomorDokumen is string && data.tanggalTerbit is string
+        && data.tanggalBerlaku is string && data.keterangan is string
+        && data.fileId is string && data.fileId.size() > 0
+        && data.fileName is string && data.originalName is string
+        && data.mimeType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+        && data.fileSize is number && data.fileSize > 0 && data.fileSize <= 20971520
+        && (!data.keys().hasAny(['revisions']) || (data.revisions is list && data.revisions.size() <= 20))
+        && exists(/databases/$(database)/documents/gtk/$(data.gtkId))
+        && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.schoolId == currentSchoolId()
+        && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.isDeleted == false
+        && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.statusKepegawaian == data.statusKepegawaian
+        && (
+          (data.kategori == 'identitas' && data.jenisDokumen in ['KTP', 'Kartu Keluarga (KK)', 'Akta Kelahiran', 'Buku Nikah / Akta Perkawinan', 'Pasfoto Terbaru'])
+          || (data.kategori == 'pajak' && data.jenisDokumen == 'NPWP')
+          || (data.kategori == 'jaminan' && data.jenisDokumen in ['BPJS Kesehatan', 'BPJS Ketenagakerjaan', 'Kartu Taspen', 'Dokumen Pendukung Kepesertaan Jaminan Sosial'])
+          || (data.kategori == 'kedinasan' && data.jenisDokumen in ['Kartu ASN', 'Kartu Pegawai (Karpeg)', 'Kartu Identitas Non-ASN', 'NUPTK'])
+        )
+        && (
+          (data.statusKepegawaian in ['PNS', 'PPPK'] && data.jenisDokumen != 'Kartu Identitas Non-ASN')
+          || (data.statusKepegawaian == 'Non-ASN' && !(data.jenisDokumen in ['Kartu ASN', 'Kartu Pegawai (Karpeg)', 'Kartu Taspen']))
+        );
+    }
+
+    function validGtkPersonalArchiveCreate() {
+      return validGtkPersonalArchiveBase(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && !request.resource.data.keys().hasAny(['deletedAt', 'deletedBy']);
+    }
+
+    function validGtkPersonalArchiveUpdate() {
+      return resource.data.isDeleted == false
+        && validGtkPersonalArchiveBase(request.resource.data)
+        && request.resource.data.isDeleted == false
+        && request.resource.data.gtkId == resource.data.gtkId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'statusKepegawaian', 'kategori', 'jenisDokumen', 'nomorDokumen',
+          'tanggalTerbit', 'tanggalBerlaku', 'keterangan', 'fileId',
+          'fileName', 'originalName', 'mimeType', 'fileSize', 'revisions',
+          'updatedAt', 'updatedBy'
+        ]);
+    }
+
+    match /gtk_arsip_administrasi_pribadi/{docId} {
+      allow get, list: if canAccessGtk() && sameSchool(resource.data);
+      allow create: if canAccessGtk() && validGtkPersonalArchiveCreate();
+      allow update: if canAccessGtk()
+        && sameSchool(resource.data)
+        && sameSchool(request.resource.data)
+        && (validGtkPersonalArchiveUpdate() || validGtkChildSoftDelete());
+      allow delete: if false;
+    }
+
     // Riwayat pendidikan, sertifikasi, dan kompetensi setiap PTK.
     match /gtk_pendidikan_sertifikasi_kompetensi/{docId} {
       allow get, list: if canAccessGtk()
