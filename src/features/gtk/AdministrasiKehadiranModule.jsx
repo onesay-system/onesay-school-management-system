@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { runTransaction, doc, serverTimestamp } from "firebase/firestore";
+import { runTransaction, doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { auth, db } from "../../config/firebase";
 import {
   createRecord,
@@ -188,6 +188,10 @@ export default function AdministrasiKehadiranModule({ gtkData = [] }) {
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState("");
   const [preview, setPreview] = useState(null);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [editNotes, setEditNotes] = useState("");
+  const [editFile, setEditFile] = useState(null);
+  const [editSaving, setEditSaving] = useState(false);
   const active = useMemo(() => SECTIONS.find((item) => item.id === activeSection) || SECTIONS[0], [activeSection]);
   const ActiveIcon = active.icon;
   const ptkList = useMemo(() => [...gtkData].sort((a, b) => String(a.nama || a.namaLengkap || "").localeCompare(String(b.nama || b.namaLengkap || ""), "id")), [gtkData]);
@@ -233,20 +237,63 @@ export default function AdministrasiKehadiranModule({ gtkData = [] }) {
     finally { setBusyId(""); }
   };
 
+  const openAttendanceEdit = (record) => {
+    setEditingRecord(record);
+    setEditNotes(record.keterangan || "");
+    setEditFile(null);
+    setMessage("");
+  };
+
+  const saveAttendanceEdit = async (event) => {
+    event.preventDefault();
+    if (!editingRecord) return;
+    if (editFile) {
+      try { validateFile(editFile); } catch (error) { setMessage(error.message); return; }
+    }
+    setEditSaving(true);
+    let replacement = null;
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
+      if (editFile) replacement = await uploadFile(editFile);
+      const changes = {
+        keterangan: editNotes.trim(),
+        updatedBy: user.uid,
+        updatedAt: serverTimestamp(),
+      };
+      if (replacement) Object.assign(changes, replacement);
+      await updateDoc(doc(db, ATTENDANCE_COLLECTION, editingRecord.id), changes);
+      setEditingRecord(null);
+      setEditFile(null);
+      await loadData();
+      if (replacement && editingRecord.fileId && editingRecord.fileId !== replacement.fileId) {
+        // The new Firestore reference is saved first; old Drive cleanup is best-effort.
+        try { await removeUploadedFile(editingRecord.fileId); } catch { /* retain the saved replacement */ }
+      }
+      setMessage("Arsip absensi berhasil diperbarui.");
+    } catch (error) {
+      if (replacement?.fileId) {
+        try { await removeUploadedFile(replacement.fileId); } catch { /* preserve primary error */ }
+      }
+      setMessage(error.message || "Perubahan arsip gagal disimpan.");
+    } finally { setEditSaving(false); }
+  };
+
   return <div className="aptk-module">
     <div className="aptk-intro"><div><span className="aptk-eyebrow"><span/> ADMINISTRASI PTK</span><h2>Administrasi Kehadiran & Perizinan PTK</h2><p>Pusat pengarsipan absensi bulanan, tugas belajar, izin belajar, dan surat cuti seluruh Pendidik dan Tenaga Kependidikan.</p></div><div className="aptk-intro-mark"><FolderOpen size={27}/></div></div>
     <div className="aptk-summary-grid"><article className="aptk-summary-card"><span className="aptk-summary-icon attendance"><CalendarDays size={19}/></span><div><strong>Absensi Bulanan</strong><small>1 berkas kolektif per bulan</small></div></article><article className="aptk-summary-card"><span className="aptk-summary-icon study"><GraduationCap size={19}/></span><div><strong>Tugas & Izin Belajar</strong><small>Arsip administrasi pendidikan</small></div></article><article className="aptk-summary-card"><span className="aptk-summary-icon leave"><FileCheck2 size={19}/></span><div><strong>Surat Cuti</strong><small>Arsip dokumen cuti PTK</small></div></article></div>
     <div className="aptk-workspace"><aside className="aptk-section-nav"><div className="aptk-section-nav-title">JENIS ADMINISTRASI</div>{SECTIONS.map((item) => { const Icon = item.icon; return <button key={item.id} type="button" className={activeSection === item.id ? "active" : ""} onClick={() => { setActiveSection(item.id); setSearch(""); }}><Icon size={18}/><span>{item.label}</span><ChevronRight size={15}/></button>; })}</aside>
       <div className="aptk-main-panel"><div className="aptk-content-heading"><div className="aptk-content-title"><span><ActiveIcon size={21}/></span><div><h3>{active.label}</h3><p>{active.description}</p></div></div><label className="aptk-search"><Search size={16}/><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari arsip..." aria-label="Cari arsip"/></label></div>
-        {activeSection === "absensi" && <div className="aptk-rule-note"><ShieldCheck size={19}/><div><strong>Ketentuan arsip absensi</strong><p>Satu sekolah menyimpan satu berkas daftar hadir kolektif untuk setiap bulan. Periode yang sudah memiliki arsip tidak dapat dibuat ulang.</p></div></div>}
+        {activeSection === "absensi" && <div className="aptk-rule-note"><ShieldCheck size={19}/><div><strong>Ketentuan arsip absensi</strong><p>Satu sekolah menyimpan satu berkas daftar hadir kolektif untuk setiap bulan. Periode yang sudah memiliki arsip tidak dapat dibuat ulang; berkas yang ada dapat dilihat, diedit, diganti, diunduh, atau diarsipkan.</p></div></div>}
         <UploadPanel key={activeSection} section={active} ptkList={ptkList} selectedPtkId={selectedPtkId} onSelectPtk={setSelectedPtkId} onSaved={loadData}/>
         {activeSection !== "absensi" && <div className="aptk-personal-scope"><UserRound size={17}/><div><strong>{selectedPtk ? (selectedPtk.nama || selectedPtk.namaLengkap || selectedPtk.name) : "Arsip pribadi per PTK"}</strong><span>{selectedPtk ? `Dokumen ${active.label.toLowerCase()} akan menjadi milik arsip pribadi PTK ini.` : "Pilih PTK terlebih dahulu untuk melihat dan mengelola arsip pribadinya."}</span></div></div>}
         <section className="aptk-archive-list"><div className="aptk-archive-list-head"><div><h3>Daftar Arsip {active.label}</h3><p>{records.length} berkas tersimpan</p></div><button type="button" onClick={loadData} disabled={loading}><RefreshCw size={15}/> {loading ? "Memuat..." : "Muat ulang"}</button></div>
           {message && <div className="aptk-feedback error"><AlertCircle size={16}/><span>{message}</span></div>}
-          {loading ? <div className="aptk-empty-state">Memuat daftar arsip...</div> : visibleRecords.length === 0 ? <div className="aptk-empty-state"><Info size={19}/><span>Belum ada arsip pada bagian ini.</span></div> : <div className="aptk-record-list">{visibleRecords.map((record) => <article className="aptk-record-card" key={record.id}><div className="aptk-record-icon"><FileText size={20}/></div><div className="aptk-record-info"><strong>{activeSection === "absensi" ? record.namaPeriode || monthLabel(record.periode) : record.originalName || record.fileName}</strong><span>{activeSection === "absensi" ? record.originalName : `Nomor ${record.nomorSurat || "—"} · ${dateLabel(record.tanggalSurat)}`}</span><small>{record.originalName} · {(Number(record.fileSize || 0) / 1024 / 1024).toFixed(2)} MB</small></div><div className="aptk-record-actions"><button type="button" title="Pratinjau" aria-label="Pratinjau" disabled={!!busyId} onClick={() => handleFileAction(record, "preview")}><Eye size={16}/></button><button type="button" title="Unduh" aria-label="Unduh" disabled={!!busyId} onClick={() => handleFileAction(record, "download")}><Download size={16}/></button>{activeSection !== "absensi" && <button type="button" title="Arsipkan" aria-label="Arsipkan" disabled={!!busyId} onClick={() => handleArchive(record)}><Trash2 size={16}/></button>}</div></article>)}</div>}
+          {loading ? <div className="aptk-empty-state">Memuat daftar arsip...</div> : visibleRecords.length === 0 ? <div className="aptk-empty-state"><Info size={19}/><span>Belum ada arsip pada bagian ini.</span></div> : <div className="aptk-record-list">{visibleRecords.map((record) => <article className="aptk-record-card" key={record.id}><div className="aptk-record-icon"><FileText size={20}/></div><div className="aptk-record-info"><strong>{activeSection === "absensi" ? record.namaPeriode || monthLabel(record.periode) : record.originalName || record.fileName}</strong><span>{activeSection === "absensi" ? record.originalName : `Nomor ${record.nomorSurat || "—"} · ${dateLabel(record.tanggalSurat)}`}</span><small>{record.originalName} · {(Number(record.fileSize || 0) / 1024 / 1024).toFixed(2)} MB</small></div><div className="aptk-record-actions"><button type="button" title="Pratinjau" aria-label="Pratinjau" disabled={!!busyId} onClick={() => handleFileAction(record, "preview")}><Eye size={16}/></button><button type="button" title="Unduh" aria-label="Unduh" disabled={!!busyId} onClick={() => handleFileAction(record, "download")}><Download size={16}/></button>{activeSection === "absensi" && <button type="button" title="Edit arsip" aria-label="Edit arsip" disabled={!!busyId} onClick={() => openAttendanceEdit(record)}><FileCheck2 size={16}/></button>}<button type="button" title="Hapus" aria-label="Hapus" disabled={!!busyId} onClick={() => handleArchive(record)}><Trash2 size={16}/></button></div></article>)}</div>}
         </section>
       </div>
     </div>
+    {editingRecord && <div className="aptk-preview-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !editSaving) setEditingRecord(null); }}><form className="aptk-edit-modal" onSubmit={saveAttendanceEdit}><div className="aptk-edit-modal-head"><div><strong>Edit Arsip Absensi Bulanan</strong><span>Periode {editingRecord.namaPeriode || monthLabel(editingRecord.periode)} tetap dikunci untuk mencegah duplikasi.</span></div><button type="button" onClick={() => setEditingRecord(null)} disabled={editSaving} aria-label="Tutup"><X size={18}/></button></div><label className="aptk-field"><span>Periode</span><input type="month" value={editingRecord.periode || ""} disabled readOnly/></label><label className="aptk-field"><span>Keterangan</span><textarea rows="3" value={editNotes} onChange={(e) => setEditNotes(e.target.value)} placeholder="Keterangan arsip absensi"/></label><label className="aptk-field"><span>Ganti berkas (opsional)</span><input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(e) => setEditFile(e.target.files?.[0] || null)}/><small>{editFile ? `${editFile.name} · ${(editFile.size / 1024 / 1024).toFixed(2)} MB` : `Berkas saat ini: ${editingRecord.originalName || editingRecord.fileName}. Pilih berkas baru jika ingin menggantinya.`}</small></label>{message && <div className="aptk-feedback error"><AlertCircle size={16}/><span>{message}</span></div>}<div className="aptk-edit-modal-actions"><button type="button" className="aptk-edit-cancel" onClick={() => setEditingRecord(null)} disabled={editSaving}>Batal</button><button type="submit" disabled={editSaving}>{editSaving ? "Menyimpan..." : "Simpan Perubahan"}</button></div></form></div>}
     {preview && <div className="aptk-preview-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { URL.revokeObjectURL(preview.url); setPreview(null); } }}><div className="aptk-preview-modal"><div><strong>{preview.record.originalName}</strong><button type="button" onClick={() => { URL.revokeObjectURL(preview.url); setPreview(null); }} aria-label="Tutup pratinjau"><X size={18}/></button></div>{preview.record.mimeType === "application/pdf" ? <iframe title="Pratinjau dokumen" src={preview.url}/> : <img src={preview.url} alt={preview.record.originalName}/>}</div></div>}
   </div>;
 }

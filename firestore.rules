@@ -913,10 +913,20 @@ service cloud.firestore {
     }
 
     // ==========================================
-    // ADMINISTRASI KEHADIRAN DAN PERIZINAN PTK
+    // 13A. ADMINISTRASI KEHADIRAN & PERIZINAN PTK
     // ==========================================
 
-    function validGtkAttendanceBase(data) {
+    function validKehadiranCreateMeta(data) {
+      return data.schoolId is string
+        && data.schoolId == currentSchoolId()
+        && data.isDeleted == false
+        && data.createdBy == request.auth.uid
+        && data.updatedBy == request.auth.uid
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function validAbsensiBulanan(data) {
       return data.keys().hasAll([
           'periode', 'namaPeriode', 'keterangan',
           'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
@@ -925,35 +935,47 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'periode', 'namaPeriode', 'keterangan',
           'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
-          'schoolId', 'isDeleted', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
-          'deletedAt', 'deletedBy'
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
         ])
         && data.periode is string
         && data.periode.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
         && data.namaPeriode is string
         && data.keterangan is string
-        && data.schoolId == currentSchoolId()
-        && data.isDeleted is bool
-        && data.createdBy is string
-        && data.updatedBy is string
         && data.fileId is string && data.fileId.size() > 0
-        && data.fileName is string && data.originalName is string
+        && data.fileName is string
+        && data.originalName is string
         && data.mimeType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
-        && data.fileSize is number && data.fileSize > 0 && data.fileSize <= 20971520;
+        && data.fileSize is number
+        && data.fileSize > 0 && data.fileSize <= 20971520
+        && validKehadiranCreateMeta(data);
     }
 
-    function validGtkAttendanceCreate(docId) {
-      return validGtkAttendanceBase(request.resource.data)
-        && docId == 'absensi_' + request.resource.data.periode
+    function validAbsensiBulananUpdate() {
+      return resource.data.isDeleted == false
         && request.resource.data.isDeleted == false
-        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.periode == resource.data.periode
+        && request.resource.data.namaPeriode == resource.data.namaPeriode
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && !request.resource.data.keys().hasAny(['deletedAt', 'deletedBy']);
+        && request.resource.data.keterangan is string
+        && request.resource.data.fileId is string
+        && request.resource.data.fileId.size() > 0
+        && request.resource.data.fileName is string
+        && request.resource.data.originalName is string
+        && request.resource.data.mimeType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+        && request.resource.data.fileSize is number
+        && request.resource.data.fileSize > 0
+        && request.resource.data.fileSize <= 20971520
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'keterangan', 'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
+          'updatedAt', 'updatedBy'
+        ]);
     }
 
-    function validGtkAttendanceSoftDelete() {
+    function validAbsensiBulananSoftDelete() {
       return resource.data.isDeleted == false
         && request.resource.data.isDeleted == true
         && request.resource.data.periode == resource.data.periode
@@ -964,71 +986,79 @@ service cloud.firestore {
         && request.resource.data.deletedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['isDeleted', 'deletedAt', 'deletedBy', 'updatedAt', 'updatedBy']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'isDeleted', 'deletedAt', 'deletedBy', 'updatedAt', 'updatedBy'
+        ]);
     }
 
-    function validGtkAttendancePersonalBase(data) {
+    function validAdministrasiKehadiranPribadi(data) {
       return data.keys().hasAll([
-          'gtkId', 'kategori', 'namaPTK', 'nomorSurat', 'tanggalSurat',
-          'mulaiBerlaku', 'berlakuSampai', 'penandatangan', 'diterbitkanOleh',
-          'keterangan', 'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
+          'gtkId', 'kategori', 'namaPTK',
+          'nomorSurat', 'tanggalSurat', 'mulaiBerlaku', 'berlakuSampai',
+          'penandatangan', 'diterbitkanOleh', 'keterangan',
+          'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
           'schoolId', 'isDeleted', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'gtkId', 'kategori', 'namaPTK', 'nomorSurat', 'tanggalSurat',
-          'mulaiBerlaku', 'berlakuSampai', 'penandatangan', 'diterbitkanOleh',
-          'keterangan', 'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
-          'schoolId', 'isDeleted', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
-          'deletedAt', 'deletedBy'
+          'gtkId', 'kategori', 'namaPTK',
+          'nomorSurat', 'tanggalSurat', 'mulaiBerlaku', 'berlakuSampai',
+          'penandatangan', 'diterbitkanOleh', 'keterangan',
+          'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt', 'deletedAt', 'deletedBy'
         ])
         && data.gtkId is string && data.gtkId.size() > 0
         && data.kategori in ['belajar', 'cuti']
         && data.namaPTK is string
         && data.nomorSurat is string && data.nomorSurat.size() > 0
-        && data.tanggalSurat is string && data.tanggalSurat.size() > 0
-        && data.mulaiBerlaku is string && data.mulaiBerlaku.size() > 0
+        && data.tanggalSurat is string
+        && data.mulaiBerlaku is string
         && data.berlakuSampai is string
         && data.penandatangan is string && data.penandatangan.size() > 0
         && data.diterbitkanOleh is string && data.diterbitkanOleh.size() > 0
         && data.keterangan is string
-        && data.schoolId == currentSchoolId()
-        && data.isDeleted is bool
-        && data.createdBy is string && data.updatedBy is string
         && data.fileId is string && data.fileId.size() > 0
-        && data.fileName is string && data.originalName is string
+        && data.fileName is string
+        && data.originalName is string
         && data.mimeType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
-        && data.fileSize is number && data.fileSize > 0 && data.fileSize <= 20971520
+        && data.fileSize is number
+        && data.fileSize > 0 && data.fileSize <= 20971520
+        && validKehadiranCreateMeta(data)
         && exists(/databases/$(database)/documents/gtk/$(data.gtkId))
         && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.schoolId == currentSchoolId()
         && get(/databases/$(database)/documents/gtk/$(data.gtkId)).data.isDeleted == false;
     }
 
-    function validGtkAttendancePersonalCreate() {
-      return validGtkAttendancePersonalBase(request.resource.data)
-        && request.resource.data.isDeleted == false
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time
-        && !request.resource.data.keys().hasAny(['deletedAt', 'deletedBy']);
-    }
-
     match /gtk_absensi_bulanan/{docId} {
       allow get, list: if canAccessGtk() && sameSchool(resource.data);
-      allow create: if canAccessGtk() && validGtkAttendanceCreate(docId);
+      allow create: if canAccessGtk()
+        && validAbsensiBulanan(request.resource.data)
+        && docId == 'absensi_' + request.resource.data.periode;
       allow update: if canAccessGtk()
         && sameSchool(resource.data)
-        && validGtkAttendanceSoftDelete();
+        && sameSchool(request.resource.data)
+        && (validAbsensiBulananUpdate() || validAbsensiBulananSoftDelete());
       allow delete: if false;
     }
 
     match /gtk_administrasi_kehadiran_pribadi/{docId} {
       allow get, list: if canAccessGtk() && sameSchool(resource.data);
-      allow create: if canAccessGtk() && validGtkAttendancePersonalCreate();
+      allow create: if canAccessGtk()
+        && validAdministrasiKehadiranPribadi(request.resource.data);
       allow update: if canAccessGtk()
         && sameSchool(resource.data)
-        && validGtkChildSoftDelete();
+        && sameSchool(request.resource.data)
+        && resource.data.isDeleted == false
+        && request.resource.data.isDeleted == true
+        && request.resource.data.gtkId == resource.data.gtkId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.deletedBy == request.auth.uid
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['isDeleted', 'deletedAt', 'deletedBy', 'updatedAt', 'updatedBy']);
       allow delete: if false;
     }
 
