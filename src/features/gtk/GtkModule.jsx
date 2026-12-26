@@ -47,6 +47,7 @@ import {
 import KepegawaianModule from "./KepegawaianModule";
 import PendidikanModule from "./PendidikanModule";
 import GtkPersonalArchiveModule from "./GtkPersonalArchiveModule";
+import AdministrasiKehadiranModule from "./AdministrasiKehadiranModule";
 import GtkPhotoManager from "./GtkPhotoManager";
 import "./gtk.css";
 
@@ -497,7 +498,7 @@ const [configLoading, setConfigLoading] = useState(false);
     ]},
     { title: "ADMINISTRASI", items: [
       { id: "dokumen", label: "Arsip Dokumen PTK", icon: Folder },
-      { id: "kehadiran", label: "Kehadiran & Cuti", icon: CalendarCheck },
+      { id: "kehadiran", label: "Administrasi Kehadiran & Perizinan PTK", icon: CalendarCheck },
     ]},
     { title: "PENGELOLAAN", items: [
       { id: "dapodik", label: "Integrasi Dapodik", icon: Database },
@@ -512,7 +513,7 @@ const [configLoading, setConfigLoading] = useState(false);
     kepegawaian: "Pencatatan SK Pengangkatan Awal, SK Mutasi, SK Kenaikan Gaji Berkala, SK Kenaikan Pangkat, status kepegawaian, TMT, dan riwayat administrasi lainnya.",
     pendidikan: "Riwayat pendidikan dan ijazah, sertifikasi pendidik, serta pelatihan, Bimtek, MGMP, seminar, dan pengembangan kompetensi. Kategori data tetap dipisahkan.",
     dokumen: "Pusat pengelolaan dokumen administrasi pribadi PTK untuk kebutuhan ASN dan Non-ASN.",
-    kehadiran: "Pencatatan kehadiran, ketidakhadiran, izin, cuti, serta alur persetujuan dan riwayatnya.",
+    kehadiran: "Pusat pengarsipan absensi bulanan, tugas belajar, izin belajar, dan surat cuti seluruh PTK.",
     dapodik: "Pengaturan dan pemeriksaan koneksi ONESAY Dapodik Connector. Penarikan data belum dianggap aktif sebelum alur sinkronisasi diuji.",
     laporan: "Rekapitulasi dan laporan data PTK berdasarkan kategori dan periode.",
     pengaturan: "Pengaturan operasional Modul PTK dan preferensi pengelolaan data."
@@ -770,11 +771,12 @@ const [configLoading, setConfigLoading] = useState(false);
         </div>
       </section>}
 
-      {!["dashboard", "data", "dapodik", "kepegawaian", "pendidikan", "dokumen"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
+      {!["dashboard", "data", "dapodik", "kepegawaian", "pendidikan", "dokumen", "kehadiran"].includes(activeSection) && <section className="gtk-placeholder-panel"><div className="gtk-placeholder-icon"><FileBadge size={30}/></div><h2>{activeLabel}</h2><p>{activeScope}</p><span className="gtk-development-label">Dalam tahap pengembangan</span><button className="gtk-button secondary" onClick={() => setActiveSection("data")}><Users size={16}/> Kembali ke Data PTK</button></section>}
 
       {activeSection === "kepegawaian" && <KepegawaianModule gtkData={gtkData} />}
       {activeSection === "pendidikan" && <PendidikanModule gtkData={gtkData} />}
       {activeSection === "dokumen" && <GtkPersonalArchiveModule gtkData={gtkData} />}
+      {activeSection === "kehadiran" && <AdministrasiKehadiranModule gtkData={gtkData} />}
 
       {activeSection === "dapodik" && <section className="gtk-content-panel"><div className="gtk-panel-heading"><div><h2>Integrasi Dapodik</h2><p>Pengaturan koneksi ONESAY Dapodik Connector.</p></div><button className="gtk-button secondary" onClick={openDapodikSettings}><Settings2 size={16}/> Konfigurasi Connector</button></div><div className="gtk-import-notice"><AlertCircle size={22}/><div><strong>Integrasi data belum aktif</strong><p>Pengujian koneksi Connector tidak sama dengan proses autentikasi dan penarikan data Dapodik. Fungsi tarik data masih berupa simulasi.</p></div></div><div className="gtk-dapodik-actions"><button className="gtk-button secondary" onClick={handleTestConnector} disabled={testingConnector}><RefreshCw size={16}/> {testingConnector ? "Memeriksa..." : "Tes Connector"}</button><span className={`gtk-development-label ${connectorStatus}`}>{connectorStatus === "online" ? "Connector merespons" : connectorStatus === "offline" ? "Connector tidak aktif" : "Status belum diperiksa"}</span></div></section>}
 
