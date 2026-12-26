@@ -1030,14 +1030,26 @@ service cloud.firestore {
     }
 
     match /gtk_absensi_bulanan/{docId} {
-      allow get, list: if canAccessGtk() && sameSchool(resource.data);
+      // Transaksi perlu membaca ID bulan yang belum ada untuk mencegah duplikasi.
+      // Dokumen yang sudah ada tetap hanya dapat dibaca oleh sekolah pemiliknya.
+      allow get: if canAccessGtk()
+        && (
+          !exists(/databases/$(database)/documents/gtk_absensi_bulanan/$(docId))
+          || sameSchool(resource.data)
+        );
+
+      allow list: if canAccessGtk()
+        && sameSchool(resource.data);
+
       allow create: if canAccessGtk()
         && validAbsensiBulanan(request.resource.data)
         && docId == 'absensi_' + request.resource.data.periode;
+
       allow update: if canAccessGtk()
         && sameSchool(resource.data)
         && sameSchool(request.resource.data)
         && (validAbsensiBulananUpdate() || validAbsensiBulananSoftDelete());
+
       allow delete: if false;
     }
 
