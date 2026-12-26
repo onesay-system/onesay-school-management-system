@@ -54,22 +54,10 @@ const NAV_GROUPS = [
     ],
   },
   {
-    title: "INVENTARISASI RUANGAN",
+    title: "PENGELOLAAN INVENTARIS",
     items: [
       { id: "kebutuhan", label: "Kebutuhan Barang per Ruangan", icon: ClipboardList },
-      { id: "penempatan", label: "Penempatan Barang", icon: MapPin },
-      { id: "rekap-ruang", label: "Rekap Inventaris Ruangan", icon: Boxes },
-      { id: "pemeriksaan", label: "Pemeriksaan & Kondisi", icon: ClipboardCheck },
-    ],
-  },
-  {
-    title: "PENGELOLAAN BARANG",
-    items: [
-      { id: "pengadaan", label: "Barang Masuk & Pengadaan", icon: PackagePlus },
-      { id: "mutasi", label: "Mutasi Barang", icon: ArrowLeftRight },
       { id: "peminjaman", label: "Peminjaman & Pengembalian", icon: Handshake },
-      { id: "pemeliharaan", label: "Pemeliharaan & Perbaikan", icon: Wrench, view: "pemeliharaan" },
-      { id: "penghapusan", label: "Penghapusan Barang", icon: Trash2 },
     ],
   },
   {
@@ -77,9 +65,6 @@ const NAV_GROUPS = [
     items: [
       { id: "laporan-inventaris", label: "Laporan Inventaris", icon: FileBarChart },
       { id: "laporan-kebutuhan", label: "Laporan Kebutuhan", icon: ClipboardList },
-      { id: "laporan-kondisi", label: "Laporan Kondisi", icon: ClipboardCheck },
-      { id: "kib", label: "Kartu Inventaris Barang (KIB)", icon: FileText },
-      { id: "dokumen", label: "Dokumen & Bukti Aset", icon: Archive },
     ],
   },
   {
@@ -87,7 +72,6 @@ const NAV_GROUPS = [
     items: [{ id: "pengaturan", label: "Pengaturan Inventaris", icon: Settings }],
   },
 ];
-
 
 
 const EMPTY_ASSET = {
