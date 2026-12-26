@@ -786,3 +786,301 @@
     font-size: 12px !important;
   }
 }
+
+
+/* =========================================================
+   ONESAY SARPRAS — FINAL RESPONSIVE AURORA REFINEMENT
+   Visual-only overrides. Existing JSX, data flow and actions
+   are intentionally preserved.
+========================================================= */
+.sarpras-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse at 92% 4%, rgba(201,154,39,.10), transparent 30%),
+    radial-gradient(ellipse at 12% 90%, rgba(32,189,139,.10), transparent 34%),
+    linear-gradient(145deg,#f5fbf7 0%,#edf7f1 54%,#fffaf0 100%);
+}
+.sarpras-sidebar {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(49,205,145,.25), transparent 38%),
+    radial-gradient(ellipse at 100% 90%, rgba(201,154,39,.12), transparent 34%),
+    linear-gradient(160deg,#063e31 0%,#075344 52%,#08775a 100%);
+}
+.sarpras-brand-mark {
+  background:
+    radial-gradient(circle at 25% 18%,rgba(255,255,255,.38),transparent 42%),
+    linear-gradient(145deg,#e0c36f 0%,#b18a2c 55%,#80621e 100%);
+}
+.sarpras-nav-group > p { color:#b5d8c4; }
+.sarpras-nav-item { min-height:42px; font-size:clamp(11px,.78vw,12px); }
+.sarpras-nav-item.active {
+  border-color:rgba(235,211,143,.38);
+  background:linear-gradient(105deg,rgba(255,255,255,.19),rgba(255,255,255,.055));
+  box-shadow:inset 3px 0 #e0c36f,0 5px 15px rgba(0,0,0,.10);
+}
+.sarpras-main { min-width:0; }
+.sarpras-page {
+  width:100%;
+  max-width:1600px;
+  min-width:0;
+  box-sizing:border-box;
+}
+.sarpras-page *,
+.sarpras-page *::before,
+.sarpras-page *::after { box-sizing:border-box; }
+.sarpras-page-header {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 95% 0%,rgba(201,154,39,.15),transparent 34%),
+    linear-gradient(112deg,rgba(255,255,255,.98),rgba(232,248,238,.96) 62%,rgba(255,249,230,.96)) !important;
+}
+.sarpras-stat-card,
+.sarpras-dashboard-panel,
+.sarpras-workspace,
+.sarpras-placeholder {
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.sarpras-dashboard-panel {
+  border-color:rgba(166,205,181,.58);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(32,189,139,.10),transparent 42%),
+    linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,250,245,.94));
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.sarpras-dashboard-panel:hover {
+  transform:translateY(-2px);
+  border-color:#b5d9c2;
+  box-shadow:0 13px 30px rgba(20,83,57,.10);
+}
+.sarpras-toolbar,
+.sarpras-toolbar-actions,
+.sarpras-form-grid { min-width:0; }
+.sarpras-search { min-width:0; }
+.sarpras-search input { min-width:0; }
+.sarpras-table-wrap {
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.sarpras-table { min-width:720px; }
+.sarpras-page button,
+.sarpras-page input,
+.sarpras-page select,
+.sarpras-page textarea { max-width:100%; }
+.sarpras-page button { touch-action:manipulation; }
+.sarpras-primary,
+.sarpras-secondary,
+.sarpras-refresh { min-height:42px; }
+
+/* Tablet: compact sidebar and two-column content where space allows. */
+@media (max-width:1100px) and (min-width:761px) {
+  .sarpras-shell { --sarpras-side-width:238px; }
+  .sarpras-main { padding:clamp(12px,1.7vw,18px); }
+  .sarpras-page { padding:clamp(12px,1.8vw,22px) !important; }
+  .sarpras-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sarpras-dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sarpras-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Phone and narrow tablet: off-canvas sidebar, fluid cards and controls. */
+@media (max-width:760px) {
+  .sarpras-shell {
+    width:100%;
+    min-width:0;
+    border-radius:14px;
+  }
+  .sarpras-sidebar {
+    width:min(310px,88vw);
+    max-width:88vw;
+    height:100vh;
+    height:100dvh;
+  }
+  .sarpras-main { width:100%; padding:10px; }
+  .sarpras-page {
+    width:100%;
+    padding:12px !important;
+    border-radius:17px;
+  }
+  .sarpras-page-header { padding:17px !important; }
+  .sarpras-heading-row { align-items:flex-start; }
+  .sarpras-heading-row > div:last-child { min-width:0; }
+  .sarpras-heading-row h1 {
+    overflow-wrap:anywhere;
+    font-size:clamp(20px,5.5vw,26px) !important;
+  }
+  .sarpras-subtitle { font-size:12px !important; }
+  .sarpras-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sarpras-dashboard-grid { grid-template-columns:1fr; }
+  .sarpras-toolbar { gap:12px; padding:16px 13px 12px; }
+  .sarpras-toolbar-actions {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    width:100%;
+  }
+  .sarpras-search { grid-column:1 / -1; width:100%; }
+  .sarpras-toolbar-actions .sarpras-primary,
+  .sarpras-toolbar-actions .sarpras-refresh { width:100%; }
+  .sarpras-form { margin:0 10px 14px; padding:14px !important; }
+  .sarpras-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sarpras-form-actions { flex-wrap:wrap; }
+  .sarpras-form-actions button { flex:1 1 130px; }
+  .sarpras-table-wrap { padding:0 10px 14px; }
+  .sarpras-placeholder { margin:16px 0; padding:25px 16px; }
+}
+
+/* Small phones. */
+@media (max-width:480px) {
+  .sarpras-main { padding:7px; }
+  .sarpras-page { padding:9px !important; }
+  .sarpras-heading-row { gap:9px; }
+  .sarpras-heading-icon { width:40px; height:40px; flex:0 0 40px; }
+  .sarpras-heading-row h1 { font-size:20px !important; }
+  .sarpras-eyebrow { font-size:9px !important; letter-spacing:.8px !important; }
+  .sarpras-subtitle { font-size:11px !important; }
+  .sarpras-stat-grid { gap:8px; }
+  .sarpras-stat-card { min-width:0; padding:12px !important; }
+  .sarpras-stat-card span { font-size:11px !important; }
+  .sarpras-stat-card strong { font-size:21px !important; }
+  .sarpras-dashboard-panel { padding:14px; }
+  .sarpras-breakdown { grid-template-columns:1fr; }
+  .sarpras-form-grid { grid-template-columns:1fr; }
+  .sarpras-toolbar-actions { grid-template-columns:1fr; }
+  .sarpras-search { grid-column:auto; }
+  .sarpras-tabs { max-width:100%; overflow-x:auto; }
+  .sarpras-tabs button { flex:0 0 auto; }
+}
+
+/* Respect device accessibility settings. */
+@media (prefers-reduced-motion:reduce) {
+  .sarpras-page::before,
+  .sarpras-page::after { animation:none !important; }
+  .sarpras-dashboard-panel,
+  .sarpras-stat-card,
+  .sarpras-nav-item,
+  .sarpras-sidebar { transition:none !important; }
+}
+
+
+/* =========================================================
+   SARPRAS SIDEBAR — PREVENT BOTTOM MENU CLIPPING
+   Sidebar navigation scrolls independently at any browser zoom.
+   ========================================================= */
+.sarpras-shell {
+  overflow: visible !important;
+  align-items: stretch;
+}
+
+.sarpras-sidebar {
+  height: calc(100vh - 178px) !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 178px) !important;
+  flex: 0 0 var(--sarpras-side-width);
+  overflow: hidden !important;
+}
+
+.sarpras-sidebar-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding-bottom: 22px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sarpras-portal-back,
+.sarpras-sidebar-foot {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 760px) {
+  .sarpras-shell {
+    overflow: visible !important;
+  }
+
+  .sarpras-sidebar {
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .sarpras-sidebar-scroll {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
+
+
+/* =========================================================
+   ONESAY SARPRAS — SIDEBAR FULL-HEIGHT BACKGROUND CORRECTION
+   Sidebar starts below the global top navigation.
+   Do not subtract a fixed 178px from the viewport height.
+   ========================================================= */
+.sarpras-shell {
+  height: auto !important;
+  min-height: calc(100vh - 68px) !important;
+  min-height: calc(100dvh - 68px) !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+}
+
+.sarpras-sidebar {
+  height: auto !important;
+  min-height: calc(100vh - 68px) !important;
+  min-height: calc(100dvh - 68px) !important;
+  max-height: none !important;
+  align-self: stretch !important;
+  flex: 0 0 var(--sarpras-side-width);
+  overflow: hidden !important;
+}
+
+/* Navigation scrolls inside the sidebar; its green background does not end early. */
+.sarpras-sidebar-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sarpras-portal-back,
+.sarpras-sidebar-foot {
+  flex: 0 0 auto !important;
+}
+
+@media (max-width: 760px) {
+  /* Mobile navigation remains an off-canvas panel covering the viewport. */
+  .sarpras-shell {
+    min-height: calc(100dvh - 68px) !important;
+  }
+
+  .sarpras-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .sarpras-sidebar-scroll {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
