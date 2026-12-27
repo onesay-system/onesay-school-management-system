@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Package, Plus, Search, RefreshCw, Pencil, Archive, Eye, Download, X, FileText, LoaderCircle, CheckCircle2, AlertTriangle } from "lucide-react";
 import { auth } from "../../config/firebase";
 import "./barang.css";
@@ -247,13 +248,13 @@ export default function DataBarang({
         </section>
       </div>}
 
-      {preview && <div className="s9-preview-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPreview(null); }}>
+      {preview && createPortal(<div className="s9-preview-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPreview(null); }}>
         <section className="s9-preview-modal" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran barang">
           <header><div><strong>Lampiran Barang</strong><small>{preview.item.namaAset || "Inventaris"} · {preview.files.length} berkas</small></div><button type="button" onClick={() => setPreview(null)} aria-label="Tutup pratinjau"><X size={19}/></button></header>
           <nav className="s9-preview-file-tabs">{preview.files.map((file, index) => <button type="button" key={file.fileId || index} className={index === preview.activeIndex ? "active" : ""} onClick={() => changePreviewFile(index)}><FileText size={14}/>{file.originalName || file.fileName || `Lampiran ${index + 1}`}</button>)}</nav>
           <div className="s9-preview-content">{previewLoading ? <div className="s9-preview-state"><LoaderCircle className="s9-spin"/>Memuat lampiran...</div> : previewError ? <div className="s9-preview-state error">{previewError}</div> : preview.url && (String(preview.files[preview.activeIndex].mimeType || "").startsWith("image/") ? <img src={preview.url} alt={preview.files[preview.activeIndex].originalName || "Gambar lampiran"}/> : <iframe src={preview.url} title={preview.files[preview.activeIndex].originalName || "Dokumen PDF"}/> )}</div>
         </section>
-      </div>}
+      </div>, document.body)}
       <footer className="s9-foot"><span>ONESAY SCHOOL MANAGEMENT SYSTEM</span><span>Data Barang · Terhubung dengan Firestore</span></footer>
     </section>
   );
