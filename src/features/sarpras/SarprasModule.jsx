@@ -31,6 +31,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import DataBarang from "./DataBarang";
+import { auth } from "../../config/firebase";
 import "./sarpras.css";
 
 const NAV_GROUPS = [
@@ -71,12 +72,11 @@ const EMPTY_ASSET = {
   modelPencatatan: "individual",
   kodeInventaris: "",
   namaAset: "",
-  kategori: "Elektronik",
+  kategori: "Peralatan Pendidikan",
   jumlah: "1",
   satuan: "unit",
   kondisi: "Baik",
   statusAset: "Aktif",
-  lokasi: "",
   ruangId: "",
   tanggalPerolehan: "",
   sumberDana: "BOS",
@@ -101,6 +101,46 @@ const EMPTY_MAINTENANCE = {
   biaya: "0",
   statusPemeliharaan: "Diajukan",
 };
+
+const DRIVE_RESOURCE = "sarpras_documents";
+const API_BASE = (import.meta.env.VITE_ONESAY_DRIVE_API_URL || (import.meta.env.PROD ? "https://onesay-api-743d74fe.reverhost.com" : "http://localhost:8080")).replace(/\/$/, "");
+const MAX_ASSET_FILE_SIZE = 20 * 1024 * 1024;
+const ALLOWED_ASSET_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+
+async function uploadAssetDocument(file) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
+  if (!ALLOWED_ASSET_FILE_TYPES.includes(file.type)) throw new Error("Format berkas harus PDF, JPG, PNG, atau WEBP.");
+  if (file.size <= 0 || file.size > MAX_ASSET_FILE_SIZE) throw new Error("Ukuran berkas maksimal 20 MB.");
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+    body,
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.success || !result?.file?.fileId) {
+    throw new Error(result?.message || `Unggah berkas gagal (HTTP ${response.status}).`);
+  }
+  return {
+    fileId: result.file.fileId,
+    fileName: result.file.fileName || file.name,
+    originalName: result.file.originalName || file.name,
+    mimeType: result.file.mimeType || file.type,
+    fileSize: Number(result.file.size || file.size),
+  };
+}
+
+async function removeAssetDocument(fileId) {
+  const user = auth.currentUser;
+  if (!user || !fileId) return;
+  const response = await fetch(`${API_BASE}/files/${DRIVE_RESOURCE}/${encodeURIComponent(fileId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+  });
+  if (!response.ok) throw new Error(`Penghapusan berkas lama gagal (HTTP ${response.status}).`);
+}
 
 const COLLECTIONS = {
   aset: "sarpras_aset",
@@ -146,6 +186,8 @@ function SarprasModule({ onBack }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [assetForm, setAssetForm] = useState(EMPTY_ASSET);
+  const [assetFiles, setAssetFiles] = useState([]);
+  const [assetExistingFiles, setAssetExistingFiles] = useState([]);
   const [roomForm, setRoomForm] = useState(EMPTY_ROOM);
   const [maintenanceForm, setMaintenanceForm] = useState(EMPTY_MAINTENANCE);
 
@@ -186,11 +228,20 @@ function SarprasModule({ onBack }) {
   const filteredAssets = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     if (!keyword) return assets;
-    return assets.filter((item) =>
-      [item.kodeInventaris, item.namaAset, item.kategori, item.lokasi]
-        .some((value) => String(value || "").toLowerCase().includes(keyword))
-    );
-  }, [assets, search]);
+    return assets.filter((item) => {
+      const room = rooms.find((entry) => entry.id === item.ruangId);
+      return [
+        item.kodeInventaris,
+        item.namaAset,
+        item.kategori,
+        item.kondisi,
+        item.sumberDana,
+        room?.kodeRuang,
+        room?.namaRuang,
+        room?.jenisRuang,
+      ].some((value) => String(value || "").toLowerCase().includes(keyword));
+    });
+  }, [assets, rooms, search]);
 
   const filteredRooms = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -212,6 +263,8 @@ function SarprasModule({ onBack }) {
 
   const resetForm = () => {
     setAssetForm(EMPTY_ASSET);
+    setAssetFiles([]);
+    setAssetExistingFiles([]);
     setRoomForm(EMPTY_ROOM);
     setMaintenanceForm(EMPTY_MAINTENANCE);
     setEditingId(null);
@@ -220,11 +273,22 @@ function SarprasModule({ onBack }) {
 
   const startCreate = () => {
     resetForm();
+    setAssetFiles([]);
+    setAssetExistingFiles([]);
+    setNotice("");
+    setError("");
     setShowForm(true);
   };
 
   const startEditAsset = (item) => {
+    setNotice("");
+    setError("");
     setEditingId(item.id);
+    setAssetFiles([]);
+    const savedFiles = Array.isArray(item.attachments) && item.attachments.length
+      ? item.attachments
+      : (item.fileId ? [{ fileId: item.fileId, fileName: item.fileName || item.originalName || "Berkas tersimpan", originalName: item.originalName || item.fileName || "Berkas tersimpan", mimeType: item.mimeType || "", fileSize: item.fileSize || 0 }] : []);
+    setAssetExistingFiles(savedFiles);
     setAssetForm({
       modelPencatatan: item.modelPencatatan || "individual",
       kodeInventaris: item.kodeInventaris || "",
@@ -234,7 +298,6 @@ function SarprasModule({ onBack }) {
       satuan: item.satuan || "unit",
       kondisi: item.kondisi || "Baik",
       statusAset: item.statusAset || "Aktif",
-      lokasi: item.lokasi || "",
       ruangId: item.ruangId || "",
       tanggalPerolehan: item.tanggalPerolehan || "",
       sumberDana: item.sumberDana || "Lainnya",
@@ -275,6 +338,8 @@ function SarprasModule({ onBack }) {
     event.preventDefault();
     setSaving(true);
     setError("");
+    const newlyUploadedAssetFiles = [];
+    let assetRecordSaved = false;
     try {
       let collectionName;
       let payload;
@@ -289,6 +354,9 @@ function SarprasModule({ onBack }) {
           throw new Error("Jumlah aset kelompok minimal 1.");
         }
         collectionName = COLLECTIONS.aset;
+        for (const file of assetFiles) newlyUploadedAssetFiles.push(await uploadAssetDocument(file));
+        const allAttachments = [...assetExistingFiles, ...newlyUploadedAssetFiles];
+        const fileMetadata = allAttachments[0] || {};
         payload = {
           modelPencatatan: assetForm.modelPencatatan,
           kodeInventaris: isIndividual ? assetForm.kodeInventaris.trim() : "",
@@ -298,11 +366,16 @@ function SarprasModule({ onBack }) {
           satuan: assetForm.satuan.trim() || "unit",
           kondisi: assetForm.kondisi,
           statusAset: assetForm.statusAset,
-          lokasi: assetForm.lokasi.trim(),
           ruangId: assetForm.ruangId,
           tanggalPerolehan: assetForm.tanggalPerolehan,
           sumberDana: assetForm.sumberDana,
           keterangan: assetForm.keterangan.trim(),
+          fileId: fileMetadata.fileId || "",
+          fileName: fileMetadata.fileName || "",
+          originalName: fileMetadata.originalName || "",
+          mimeType: fileMetadata.mimeType || "",
+          fileSize: Number(fileMetadata.fileSize || 0),
+          attachments: allAttachments,
         };
       } else if (activeTab === "ruang") {
         if (!roomForm.namaRuang.trim() || !roomForm.kodeRuang.trim()) {
@@ -347,14 +420,30 @@ function SarprasModule({ onBack }) {
 
       if (editingId) {
         await updateRecord(collectionName, editingId, payload);
-        setNotice("Data Sarpras berhasil diperbarui.");
+        if (activeTab === "aset") assetRecordSaved = true;
+        setNotice(activeTab === "aset" ? "Perubahan barang berhasil disimpan." : "Data Sarpras berhasil diperbarui.");
       } else {
         await createRecord(collectionName, payload);
-        setNotice("Data Sarpras berhasil ditambahkan.");
+        if (activeTab === "aset") assetRecordSaved = true;
+        setNotice(activeTab === "aset" ? "Barang baru berhasil ditambahkan." : "Data Sarpras berhasil ditambahkan.");
       }
-      resetForm();
       await loadData();
+      if (activeTab === "aset" && !editingId) {
+        setAssetForm(EMPTY_ASSET);
+        setAssetFiles([]);
+        setAssetExistingFiles([]);
+      } else if (activeTab === "aset" && editingId && newlyUploadedAssetFiles.length) {
+        setAssetExistingFiles((current) => [...current, ...newlyUploadedAssetFiles]);
+        setAssetFiles([]);
+      } else if (activeTab !== "aset") {
+        resetForm();
+      }
     } catch (err) {
+      if (newlyUploadedAssetFiles.length && !assetRecordSaved) {
+        for (const uploaded of newlyUploadedAssetFiles) {
+          try { await removeAssetDocument(uploaded.fileId); } catch (cleanupError) { console.warn("Berkas unggahan gagal dibersihkan:", cleanupError); }
+        }
+      }
       console.error("Gagal menyimpan data Sarpras:", err);
       setError(err?.message || "Gagal menyimpan data Sarpras.");
     } finally {
@@ -458,8 +547,8 @@ function SarprasModule({ onBack }) {
         </div>
       </div>
 
-      {notice && <div className="sarpras-alert success"><CheckCircle2 size={17} />{notice}<button onClick={() => setNotice("")}><X size={16} /></button></div>}
-      {error && <div className="sarpras-alert error"><AlertTriangle size={17} />{error}<button onClick={() => setError("")}><X size={16} /></button></div>}
+      {!(showForm && activeTab === "aset") && notice && <div className="sarpras-alert success"><CheckCircle2 size={17} />{notice}<button onClick={() => setNotice("")}><X size={16} /></button></div>}
+      {!(showForm && activeTab === "aset") && error && <div className="sarpras-alert error"><AlertTriangle size={17} />{error}<button onClick={() => setError("")}><X size={16} /></button></div>}
 
       {activeMenu === "dashboard" && (
         <div className="sarpras-dashboard">
@@ -513,28 +602,98 @@ function SarprasModule({ onBack }) {
           onArchiveCategory={async (id) => { await deleteRecord(COLLECTIONS.kategori, id); await loadData(); }}
         />}
 
-        {showForm && activeTab !== "arsip" && (
-          <form className="sarpras-form" onSubmit={handleSave}>
-            <div className="sarpras-form-heading"><div><h3>{editingId ? "Ubah" : "Tambah"} {activeTab === "aset" ? "Barang" : activeTab === "ruang" ? "Ruangan" : "Pemeliharaan"}</h3><p>Kolom bertanda * wajib diisi.</p></div><button type="button" onClick={resetForm}><X size={19} /></button></div>
-
-            {activeTab === "aset" && <>
-              <div className="sarpras-form-grid">
+        {showForm && activeTab === "aset" && (
+          <div className="s9-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) resetForm(); }}>
+            <form className="s9-asset-modal" onSubmit={handleSave} role="dialog" aria-modal="true" aria-labelledby="s9-asset-modal-title">
+              <div className="s9-asset-modal-header">
+                <div className="s9-asset-modal-mark"><Package size={21} /></div>
+                <div className="s9-asset-modal-heading">
+                  <span>ONESAY · INVENTARIS SEKOLAH</span>
+                  <h2 id="s9-asset-modal-title">{editingId ? "Edit Barang" : "Tambah Barang"}</h2>
+                  <p>Lengkapi informasi barang. Kolom bertanda * wajib diisi.</p>
+                </div>
+                <button type="button" className="s9-icon-button" aria-label="Tutup modal" onClick={resetForm} disabled={saving}><X size={19} /></button>
+              </div>
+              {notice && <div className="s9-modal-message success"><CheckCircle2 size={17} /><span>{notice}</span><button type="button" aria-label="Tutup notifikasi" onClick={() => setNotice("")}><X size={15} /></button></div>}
+              {error && <div className="s9-modal-message error"><AlertTriangle size={17} /><span>{error}</span><button type="button" aria-label="Tutup notifikasi" onClick={() => setError("")}><X size={15} /></button></div>}
+              <div className="s9-asset-modal-body">
+                <div className="s9-asset-section-heading"><strong>Informasi Barang</strong><span>Data identitas, klasifikasi, kondisi, dan penempatan aset.</span></div>
+                <div className="s9-asset-upload-panel s9-multi-upload-panel">
+                  <div className="s9-asset-upload-copy"><strong>Foto atau Dokumen Barang</strong><span>Pilih beberapa gambar dan/atau PDF sekaligus. Maksimal 20 MB per berkas.</span></div>
+                  <label className="s9-asset-dropzone">
+                    <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" disabled={saving} onChange={(event) => { const selected = Array.from(event.target.files || []); setAssetFiles((current) => [...current, ...selected]); event.target.value = ""; setError(""); setNotice(""); }} />
+                    <span className="s9-asset-upload-icon"><Plus size={20}/></span>
+                    <span className="s9-asset-upload-text"><strong>{assetFiles.length ? `${assetFiles.length} berkas baru dipilih` : "Pilih beberapa gambar atau PDF"}</strong><small>{assetExistingFiles.length} berkas tersimpan · {assetFiles.length} berkas baru menunggu unggah</small></span>
+                    <span className="s9-asset-upload-action">Tambah berkas</span>
+                  </label>
+                  {(assetExistingFiles.length > 0 || assetFiles.length > 0) && <div className="s9-asset-file-list">
+                    {assetExistingFiles.map((file, index) => <div className="s9-asset-file-chip" key={`saved-${file.fileId || index}`}><span>{file.originalName || file.fileName || `Lampiran ${index + 1}`}</span><small>Tersimpan</small></div>)}
+                    {assetFiles.map((file, index) => <div className="s9-asset-file-chip pending" key={`new-${index}-${file.name}-${file.size}`}><span>{file.name}</span><small>{(file.size / 1024 / 1024).toFixed(2)} MB · Baru</small><button type="button" onClick={() => setAssetFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))} disabled={saving} aria-label={`Hapus pilihan ${file.name}`}><X size={13}/></button></div>)}
+                  </div>}
+                </div>
+                <div className="sarpras-form-grid s9-asset-fields">
                 <Field label="Model pencatatan" required><select value={assetForm.modelPencatatan} onChange={(e) => setAssetForm({ ...assetForm, modelPencatatan: e.target.value, jumlah: e.target.value === "individual" ? "1" : assetForm.jumlah, kodeInventaris: e.target.value === "kelompok" ? "" : assetForm.kodeInventaris })}><option value="individual">Individual (per barang)</option><option value="kelompok">Kelompok (berdasarkan jumlah)</option></select></Field>
                 <Field label="Nama aset" required><input value={assetForm.namaAset} onChange={(e) => setAssetForm({ ...assetForm, namaAset: e.target.value })} placeholder="Contoh: Laptop Acer" /></Field>
                 <Field label="Kode inventaris" required={assetForm.modelPencatatan === "individual"}><input value={assetForm.kodeInventaris} disabled={assetForm.modelPencatatan === "kelompok"} onChange={(e) => setAssetForm({ ...assetForm, kodeInventaris: e.target.value })} placeholder={assetForm.modelPencatatan === "kelompok" ? "Tidak diperlukan untuk kelompok" : "Contoh: INV-2026-0001"} /></Field>
-                <Field label="Kategori"><select value={assetForm.kategori} onChange={(e) => setAssetForm({ ...assetForm, kategori: e.target.value })}>{Array.from(new Set([assetForm.kategori, ...categories.map((item) => item.namaKategori).filter(Boolean)])).map((v) => <option key={v}>{v}</option>)}</select></Field>
+                <Field label="Kategori"><select value={assetForm.kategori} onChange={(e) => setAssetForm({ ...assetForm, kategori: e.target.value })}>{[
+                  "Perabot",
+                  "Peralatan Pendidikan",
+                  "Media Pendidikan",
+                  "Buku, Buku Elektronik, dan Repositori",
+                  "Sarana Teknologi Informasi dan Komunikasi",
+                  "Instrumentasi Eksperimen",
+                  "Sarana Olahraga",
+                  "Sarana Berkesenian",
+                  "Sarana Fasilitas Umum",
+                  "Bahan Habis Pakai",
+                  "Sarana Pemeliharaan, Keselamatan, dan Keamanan",
+                  ...(assetForm.kategori && ![
+                    "Perabot", "Peralatan Pendidikan", "Media Pendidikan",
+                    "Buku, Buku Elektronik, dan Repositori",
+                    "Sarana Teknologi Informasi dan Komunikasi",
+                    "Instrumentasi Eksperimen", "Sarana Olahraga",
+                    "Sarana Berkesenian", "Sarana Fasilitas Umum",
+                    "Bahan Habis Pakai",
+                    "Sarana Pemeliharaan, Keselamatan, dan Keamanan",
+                  ].includes(assetForm.kategori) ? [assetForm.kategori] : []),
+                ].map((v) => <option key={v} value={v}>{v}</option>)}</select></Field>
                 <Field label="Jumlah" required><input type="number" min="1" value={assetForm.modelPencatatan === "individual" ? 1 : assetForm.jumlah} disabled={assetForm.modelPencatatan === "individual"} onChange={(e) => setAssetForm({ ...assetForm, jumlah: e.target.value })} /></Field>
                 <Field label="Satuan"><input value={assetForm.satuan} onChange={(e) => setAssetForm({ ...assetForm, satuan: e.target.value })} placeholder="unit / buah / set" /></Field>
                 <Field label="Kondisi"><select value={assetForm.kondisi} onChange={(e) => setAssetForm({ ...assetForm, kondisi: e.target.value })}>{["Baik", "Rusak Ringan", "Rusak Berat"].map((v) => <option key={v}>{v}</option>)}</select></Field>
                 <Field label="Status aset"><select value={assetForm.statusAset} onChange={(e) => setAssetForm({ ...assetForm, statusAset: e.target.value })}>{["Aktif", "Dipinjam", "Dalam Perbaikan", "Tidak Aktif"].map((v) => <option key={v}>{v}</option>)}</select></Field>
-                <Field label="Lokasi"><input value={assetForm.lokasi} onChange={(e) => setAssetForm({ ...assetForm, lokasi: e.target.value })} placeholder="Contoh: Ruang Guru" /></Field>
-                <Field label="Ruangan"><select value={assetForm.ruangId} onChange={(e) => setAssetForm({ ...assetForm, ruangId: e.target.value })}><option value="">Belum ditentukan</option>{rooms.map((room) => <option key={room.id} value={room.id}>{room.kodeRuang} — {room.namaRuang}</option>)}</select></Field>
+                <Field label="Ruangan">
+                  <select
+                    value={assetForm.ruangId}
+                    onChange={(e) => setAssetForm({ ...assetForm, ruangId: e.target.value })}
+                  >
+                    <option value="">Belum ditentukan</option>
+                    {rooms.map((room) => (
+                      <option key={room.id} value={room.id}>
+                        {room.jenisRuang || "Jenis tidak ditentukan"} — {room.namaRuang}
+                        {room.kodeRuang ? ` (${room.kodeRuang})` : ""}
+                      </option>
+                    ))}
+                    {assetForm.ruangId && !rooms.some((room) => room.id === assetForm.ruangId) && (
+                      <option value={assetForm.ruangId}>Ruangan sebelumnya tidak aktif</option>
+                    )}
+                  </select>
+                </Field>
                 <Field label="Tanggal perolehan"><input type="date" value={assetForm.tanggalPerolehan} onChange={(e) => setAssetForm({ ...assetForm, tanggalPerolehan: e.target.value })} /></Field>
                 <Field label="Sumber dana"><select value={assetForm.sumberDana} onChange={(e) => setAssetForm({ ...assetForm, sumberDana: e.target.value })}>{["BOS", "APBD", "APBN", "Hibah", "Komite", "Lainnya"].map((v) => <option key={v}>{v}</option>)}</select></Field>
                 <Field label="Keterangan"><textarea value={assetForm.keterangan} onChange={(e) => setAssetForm({ ...assetForm, keterangan: e.target.value })} rows="2" /></Field>
+                </div>
               </div>
-            </>}
+              <div className="s9-asset-modal-actions">
+                <button type="button" className="sarpras-secondary" onClick={resetForm} disabled={saving}>Tutup</button>
+                <button type="submit" className="sarpras-primary" disabled={saving}><Save size={16} />{saving ? "Menyimpan..." : editingId ? "Simpan perubahan" : "Simpan barang"}</button>
+              </div>
+            </form>
+          </div>
+        )}
 
+        {showForm && activeTab !== "aset" && activeTab !== "arsip" && (
+          <form className="sarpras-form" onSubmit={handleSave}>
+            <div className="sarpras-form-heading"><div><h3>{editingId ? "Ubah" : "Tambah"} {activeTab === "ruang" ? "Ruangan" : "Pemeliharaan"}</h3><p>Kolom bertanda * wajib diisi.</p></div><button type="button" onClick={resetForm}><X size={19} /></button></div>
             {activeTab === "ruang" && <div className="sarpras-form-grid">
               <Field label="Kode ruang" required><input value={roomForm.kodeRuang} onChange={(e) => setRoomForm({ ...roomForm, kodeRuang: e.target.value })} placeholder="Contoh: R-001" /></Field>
               <Field label="Nama ruang" required><input value={roomForm.namaRuang} onChange={(e) => setRoomForm({ ...roomForm, namaRuang: e.target.value })} placeholder="Contoh: Ruang Kelas VII" /></Field>
@@ -544,7 +703,6 @@ function SarprasModule({ onBack }) {
               <Field label="Kondisi"><select value={roomForm.kondisi} onChange={(e) => setRoomForm({ ...roomForm, kondisi: e.target.value })}>{["Baik", "Rusak Ringan", "Rusak Berat"].map((v) => <option key={v}>{v}</option>)}</select></Field>
               <Field label="Keterangan"><textarea rows="2" value={roomForm.keterangan} onChange={(e) => setRoomForm({ ...roomForm, keterangan: e.target.value })} /></Field>
             </div>}
-
             {activeTab === "pemeliharaan" && <div className="sarpras-form-grid">
               <Field label="Aset" required><select value={maintenanceForm.asetId} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, asetId: e.target.value })}><option value="">Pilih aset</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.namaAset}{item.kodeInventaris ? ` (${item.kodeInventaris})` : ""}</option>)}</select></Field>
               <Field label="Tanggal" required><input type="date" value={maintenanceForm.tanggal} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, tanggal: e.target.value })} /></Field>
@@ -553,7 +711,6 @@ function SarprasModule({ onBack }) {
               <Field label="Status"><select value={maintenanceForm.statusPemeliharaan} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, statusPemeliharaan: e.target.value })}>{["Diajukan", "Diproses", "Selesai", "Ditunda"].map((v) => <option key={v}>{v}</option>)}</select></Field>
               <Field label="Uraian pekerjaan" required><textarea rows="3" value={maintenanceForm.uraian} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, uraian: e.target.value })} /></Field>
             </div>}
-
             <div className="sarpras-form-actions"><button type="button" className="sarpras-secondary" onClick={resetForm}>Batal</button><button type="submit" className="sarpras-primary" disabled={saving}><Save size={16} />{saving ? "Menyimpan..." : "Simpan data"}</button></div>
           </form>
         )}
