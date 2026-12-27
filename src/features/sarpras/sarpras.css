@@ -1278,3 +1278,288 @@
   .s9-room-modal-backdrop, .s9-room-modal { animation: none; }
   .s9-room-modal-close { transition: none; }
 }
+
+
+/* =========================================================
+   ONESAY SARPRAS — ARCHIVE AURORA SIGNATURE
+   Khusus tampilan Arsip Aset; tidak mengubah komponen lain.
+========================================================= */
+.sarpras-archive-view {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(14px, 1.8vw, 22px);
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  overflow: hidden;
+  border: 1px solid rgba(188, 219, 200, .78);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 42% 34% at 0% 0%, rgba(45, 198, 139, .14), transparent 75%),
+    radial-gradient(ellipse 36% 34% at 100% 0%, rgba(223, 190, 101, .16), transparent 76%),
+    linear-gradient(145deg, rgba(255,255,255,.96), rgba(241,250,244,.96) 58%, rgba(255,251,238,.94));
+  box-shadow: 0 12px 34px rgba(21, 83, 57, .07), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.sarpras-archive-view::before,
+.sarpras-archive-view::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.sarpras-archive-view::before {
+  width: 340px;
+  height: 240px;
+  top: -145px;
+  left: 28%;
+  background: radial-gradient(ellipse, rgba(81, 218, 160, .15), transparent 70%);
+  filter: blur(12px);
+  animation: sarprasArchiveAurora 16s ease-in-out infinite alternate;
+}
+.sarpras-archive-view::after {
+  width: 280px;
+  height: 220px;
+  right: -130px;
+  bottom: -135px;
+  background: radial-gradient(ellipse, rgba(224, 190, 99, .17), transparent 70%);
+  filter: blur(10px);
+}
+@keyframes sarprasArchiveAurora {
+  from { transform: translate3d(-10px, 0, 0) scale(.96); opacity: .65; }
+  to { transform: translate3d(22px, 14px, 0) scale(1.08); opacity: 1; }
+}
+.sarpras-archive-intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 25px);
+  overflow: hidden;
+  border: 1px solid rgba(197, 222, 205, .88);
+  border-left: 4px solid #0b946b;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(245, 223, 163, .27), transparent 34%),
+    linear-gradient(112deg, rgba(255,255,255,.98), rgba(233,248,239,.96) 62%, rgba(255,250,233,.96));
+  box-shadow: 0 8px 23px rgba(21, 83, 57, .055), inset 0 1px 0 #fff;
+}
+.sarpras-archive-intro-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 17px;
+  color: #fff;
+  background: radial-gradient(circle at 20% 10%, rgba(255,255,255,.3), transparent 45%), linear-gradient(140deg, #075344, #0b8b68 58%, #20bd8b);
+  box-shadow: 0 8px 20px rgba(8,123,89,.2), 0 0 24px rgba(32,189,139,.13);
+}
+.sarpras-archive-intro-copy { flex: 1; min-width: 0; }
+.sarpras-archive-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: #a17b24;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .15em;
+}
+.sarpras-archive-intro-copy h2 {
+  margin: 0;
+  color: #104b37;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+.sarpras-archive-intro-copy p {
+  max-width: 650px;
+  margin: 6px 0 0;
+  color: #668174;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.sarpras-archive-total {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 0 0 104px;
+  min-height: 82px;
+  padding: 10px;
+  border: 1px solid rgba(206, 182, 112, .35);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(255,247,222,.8));
+  box-shadow: inset 0 1px 0 #fff, 0 5px 14px rgba(120, 91, 25, .055);
+}
+.sarpras-archive-total strong { color: #916d1e; font-size: 27px; line-height: 1.1; }
+.sarpras-archive-total span { margin-top: 4px; color: #8b7950; font-size: 9px; font-weight: 750; letter-spacing: .04em; }
+.sarpras-archive-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.sarpras-archive-stat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(208, 228, 215, .9);
+  border-radius: 15px;
+  background: rgba(255,255,255,.84);
+  box-shadow: 0 6px 18px rgba(21,83,57,.045), inset 0 1px 0 #fff;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.sarpras-archive-stat:hover {
+  transform: translateY(-2px);
+  border-color: #abd7bd;
+  box-shadow: 0 10px 22px rgba(21,100,67,.09);
+}
+.sarpras-archive-stat-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.sarpras-archive-stat-icon.asset { color: #087b59; background: linear-gradient(145deg,#e0f7e9,#f4fbef); }
+.sarpras-archive-stat-icon.room { color: #287b83; background: linear-gradient(145deg,#e1f5f4,#f1fbf8); }
+.sarpras-archive-stat-icon.category { color: #9a7422; background: linear-gradient(145deg,#fff1ce,#fff9e9); }
+.sarpras-archive-stat-icon.maintenance { color: #687a9b; background: linear-gradient(145deg,#e9eef8,#f7f8fc); }
+.sarpras-archive-stat div { min-width: 0; }
+.sarpras-archive-stat small,
+.sarpras-archive-stat strong { display: block; }
+.sarpras-archive-stat small { color: #718b7e; font-size: 10px; line-height: 1.4; }
+.sarpras-archive-stat strong { margin-top: 3px; color: #104b37; font-size: 22px; line-height: 1.15; }
+.sarpras-archive-list-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 2px 0;
+}
+.sarpras-archive-list-heading > div > span {
+  color: #a17b24;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .14em;
+}
+.sarpras-archive-list-heading h3 { margin: 4px 0 0; color: #164b38; font-size: 17px; }
+.sarpras-archive-list-heading p { margin: 4px 0 0; color: #7b9286; font-size: 10px; }
+.sarpras-archive-retention {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 1px solid #cce8d6;
+  border-radius: 999px;
+  color: #08734e;
+  background: linear-gradient(110deg,#f0fbf4,#e8f7ec);
+  font-size: 9px;
+  font-weight: 750;
+}
+.sarpras-archive-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0;
+  border: 1px solid #dcebe2;
+  border-radius: 15px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 8px 22px rgba(21,83,57,.045);
+}
+.sarpras-archive-table { min-width: 690px; }
+.sarpras-archive-table th {
+  color: #527666;
+  background: linear-gradient(105deg,#e7f5ec,#f7f2df);
+}
+.sarpras-archive-table tbody tr { transition: background .18s ease; }
+.sarpras-archive-table tbody tr:hover { background: rgba(235,248,239,.72); }
+.sarpras-archive-table td { vertical-align: middle; }
+.sarpras-archive-table td strong { color: #164b38; }
+.sarpras-archive-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid #d4e9dc;
+  border-radius: 999px;
+  color: #176044;
+  background: #edf8f0;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sarpras-archive-type.ruangan { color: #28727a; border-color: #d2e9e7; background: #edf8f6; }
+.sarpras-archive-type.kategori { color: #8b681b; border-color: #f0e2bc; background: #fff8e8; }
+.sarpras-archive-type.pemeliharaan { color: #64728e; border-color: #dfe5f0; background: #f3f5fa; }
+.sarpras-archive-code {
+  display: inline-block;
+  padding: 4px 7px;
+  border: 1px solid #e2eee6;
+  border-radius: 7px;
+  color: #557565;
+  background: #f8fcf9;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.sarpras-archive-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 205px;
+  padding: 28px 18px;
+  border: 1px dashed #c9e1d1;
+  border-radius: 16px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(47,190,131,.09), transparent 68%),
+    linear-gradient(145deg,rgba(255,255,255,.82),rgba(244,250,245,.86));
+}
+.sarpras-archive-empty-orbit {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 2px;
+  border: 1px solid rgba(181,220,195,.85);
+  border-radius: 18px;
+  color: #0b8b68;
+  background: radial-gradient(circle at 28% 20%,#fff,transparent 65%),linear-gradient(145deg,#e0f6e8,#fff7df);
+  box-shadow: 0 0 0 7px rgba(28,164,111,.045), 0 8px 22px rgba(16,99,66,.08);
+}
+.sarpras-archive-empty > strong { color: #174a37; font-size: 14px; }
+.sarpras-archive-empty > p { max-width: 470px; margin: 0; color: #82988c; font-size: 10px; line-height: 1.7; }
+.sarpras-archive-empty .sarpras-secondary { margin-top: 5px; }
+
+@media (max-width: 900px) {
+  .sarpras-archive-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .sarpras-archive-view { gap: 13px; padding: 11px; border-radius: 16px; }
+  .sarpras-archive-intro { align-items: flex-start; gap: 11px; padding: 14px; }
+  .sarpras-archive-intro-icon { flex-basis: 42px; width: 42px; height: 42px; border-radius: 13px; }
+  .sarpras-archive-intro-copy h2 { font-size: 18px; }
+  .sarpras-archive-intro-copy p { font-size: 10px; }
+  .sarpras-archive-total { flex-basis: 66px; min-height: 64px; padding: 7px 5px; }
+  .sarpras-archive-total strong { font-size: 21px; }
+  .sarpras-archive-total span { font-size: 8px; }
+  .sarpras-archive-stats { gap: 8px; }
+  .sarpras-archive-stat { gap: 8px; padding: 10px; border-radius: 12px; }
+  .sarpras-archive-stat-icon { flex-basis: 32px; width: 32px; height: 32px; border-radius: 10px; }
+  .sarpras-archive-stat small { font-size: 9px; }
+  .sarpras-archive-stat strong { font-size: 19px; }
+  .sarpras-archive-list-heading { align-items: flex-start; flex-direction: column; }
+  .sarpras-archive-retention { padding: 7px 9px; }
+}
+@media (max-width: 380px) {
+  .sarpras-archive-intro { flex-wrap: wrap; }
+  .sarpras-archive-intro-copy { flex-basis: calc(100% - 56px); }
+  .sarpras-archive-total { display: flex; align-items: center; justify-content: center; gap: 7px; flex-basis: 100%; min-height: 0; }
+  .sarpras-archive-total strong { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sarpras-archive-view::before { animation: none; }
+  .sarpras-archive-stat { transition: none; }
+}

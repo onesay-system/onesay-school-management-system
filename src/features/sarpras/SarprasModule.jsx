@@ -505,6 +505,30 @@ function SarprasModule({ onBack }) {
   const individualCount = assets.filter((item) => item.modelPencatatan === "individual").length;
   const groupCount = assets.filter((item) => item.modelPencatatan === "kelompok").length;
   const totalUnits = assets.reduce((sum, item) => sum + Number(item.jumlah || 0), 0);
+  const archivedRecords = [
+    ...archivedAssets.map((item) => ({
+      id: `aset-${item.id}`, type: "Aset", name: item.namaAset || "Tanpa nama",
+      code: item.kodeInventaris || "—",
+      detail: `${item.jumlah || 0} ${item.satuan || "unit"} · ${item.modelPencatatan || "—"}`,
+    })),
+    ...archivedRooms.map((item) => ({
+      id: `ruang-${item.id}`, type: "Ruangan", name: item.namaRuang || "Tanpa nama",
+      code: item.kodeRuang || "—", detail: item.jenisRuang || "—",
+    })),
+    ...archivedCategories.map((item) => ({
+      id: `kategori-${item.id}`, type: "Kategori", name: item.namaKategori || "Tanpa nama",
+      code: item.kodeKategori || "—", detail: item.deskripsi || "Tidak ada deskripsi",
+    })),
+    ...archivedMaintenance.map((item) => ({
+      id: `pemeliharaan-${item.id}`, type: "Pemeliharaan", name: item.namaAsetSnapshot || "Aset",
+      code: item.kodeInventarisSnapshot || "—",
+      detail: [item.tanggal, item.jenisPemeliharaan].filter(Boolean).join(" · ") || "—",
+    })),
+  ];
+  const archiveKeyword = search.trim().toLowerCase();
+  const filteredArchivedRecords = archivedRecords.filter((item) =>
+    [item.type, item.name, item.code, item.detail].some((value) => String(value || "").toLowerCase().includes(archiveKeyword))
+  );
 
   const allNavItems = NAV_GROUPS.flatMap((group) => group.items);
   const activeNavItem = allNavItems.find((item) => item.id === activeMenu);
@@ -604,7 +628,7 @@ function SarprasModule({ onBack }) {
         {activeMenu !== "barang" && <div className="sarpras-toolbar">
           <div><h2>{activeMenu === "barang" ? "Data Barang" : activeMenu === "ruang" ? "Data Ruangan" : activeMenu === "pemeliharaan" ? "Pemeliharaan & Perbaikan" : "Arsip Aset"}</h2><p>Data tersimpan pada Firestore sesuai sekolah pengguna.</p></div>
           <div className="sarpras-toolbar-actions">
-            {activeTab !== "arsip" && <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari data..." /></label>}
+            <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={activeTab === "arsip" ? "Cari arsip..." : "Cari data..."} /></label>
             {activeTab === "ruang" && <select
               className="sarpras-room-filter"
               aria-label="Filter jenis ruang"
@@ -779,14 +803,69 @@ function SarprasModule({ onBack }) {
               {filteredMaintenance.map((item) => <tr key={item.id}><td>{item.tanggal}</td><td><strong>{item.namaAsetSnapshot}</strong><small>{item.kodeInventarisSnapshot || "Aset kelompok"}</small></td><td>{item.jenisPemeliharaan}</td><td>{formatCurrency(item.biaya)}</td><td><span className="sarpras-pill">{item.statusPemeliharaan}</span></td><td><div className="sarpras-row-actions"><button title="Edit" onClick={() => startEditMaintenance(item)}><Pencil size={16} /></button><button title="Arsipkan" onClick={() => handleArchive(COLLECTIONS.pemeliharaan, item.id)}><Archive size={16} /></button></div></td></tr>)}
             </tbody></table>}
 
-            {activeTab === "arsip" && <table className="sarpras-table"><thead><tr><th>Jenis data</th><th>Nama / identitas</th><th>Kode / referensi</th><th>Detail</th><th>Status</th></tr></thead><tbody>
-              {archivedAssets.map((item) => <tr key={`aset-${item.id}`}><td>Aset</td><td><strong>{item.namaAset}</strong></td><td>{item.kodeInventaris || "—"}</td><td>{item.jumlah} {item.satuan} · {item.modelPencatatan}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
-              {archivedRooms.map((item) => <tr key={`ruang-${item.id}`}><td>Ruangan</td><td><strong>{item.namaRuang}</strong></td><td>{item.kodeRuang}</td><td>{item.jenisRuang}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
-              {archivedCategories.map((item) => <tr key={`kategori-${item.id}`}><td>Kategori</td><td><strong>{item.namaKategori}</strong></td><td>{item.kodeKategori}</td><td>{item.deskripsi || "—"}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
-              {archivedMaintenance.map((item) => <tr key={`pemeliharaan-${item.id}`}><td>Pemeliharaan</td><td><strong>{item.namaAsetSnapshot}</strong></td><td>{item.kodeInventarisSnapshot || "—"}</td><td>{item.tanggal} · {item.jenisPemeliharaan}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
-            </tbody></table>}
+            {activeTab === "arsip" && (
+              <section className="sarpras-archive-view">
+                <div className="sarpras-archive-intro">
+                  <div className="sarpras-archive-intro-icon"><Archive size={24} /></div>
+                  <div className="sarpras-archive-intro-copy">
+                    <span className="sarpras-archive-kicker">PUSAT RIWAYAT DATA</span>
+                    <h2>Arsip Aset Sekolah</h2>
+                    <p>Seluruh data yang diarsipkan tetap tersimpan dan dapat ditinjau kembali. Pengarsipan tidak menghapus data secara permanen.</p>
+                  </div>
+                  <div className="sarpras-archive-total"><strong>{archivedRecords.length}</strong><span>Total arsip</span></div>
+                </div>
 
-            {((activeTab === "ruang" && filteredRooms.length === 0) || (activeTab === "pemeliharaan" && filteredMaintenance.length === 0) || (activeTab === "arsip" && archivedAssets.length + archivedRooms.length + archivedCategories.length + archivedMaintenance.length === 0)) && <div className="sarpras-empty"><Boxes size={28} /><strong>Belum ada data</strong><span>Tambahkan data pertama untuk mulai mengelola {currentTitle.toLowerCase()}.</span></div>}
+                <div className="sarpras-archive-stats">
+                  <article className="sarpras-archive-stat">
+                    <span className="sarpras-archive-stat-icon asset"><Package size={18} /></span>
+                    <div><small>Aset barang</small><strong>{archivedAssets.length}</strong></div>
+                  </article>
+                  <article className="sarpras-archive-stat">
+                    <span className="sarpras-archive-stat-icon room"><Building2 size={18} /></span>
+                    <div><small>Data ruangan</small><strong>{archivedRooms.length}</strong></div>
+                  </article>
+                  <article className="sarpras-archive-stat">
+                    <span className="sarpras-archive-stat-icon category"><Boxes size={18} /></span>
+                    <div><small>Kategori</small><strong>{archivedCategories.length}</strong></div>
+                  </article>
+                  <article className="sarpras-archive-stat">
+                    <span className="sarpras-archive-stat-icon maintenance"><ClipboardList size={18} /></span>
+                    <div><small>Pemeliharaan</small><strong>{archivedMaintenance.length}</strong></div>
+                  </article>
+                </div>
+
+                <div className="sarpras-archive-list-heading">
+                  <div><span>REKAM JEJAK INVENTARIS</span><h3>Daftar arsip</h3><p>Menampilkan {filteredArchivedRecords.length} dari {archivedRecords.length} data tersimpan.</p></div>
+                  <span className="sarpras-archive-retention"><CheckCircle2 size={15} /> Data tetap terjaga</span>
+                </div>
+
+                {filteredArchivedRecords.length > 0 ? (
+                  <div className="sarpras-table-wrap sarpras-archive-table-wrap">
+                    <table className="sarpras-table sarpras-archive-table">
+                      <thead><tr><th>Jenis data</th><th>Nama / identitas</th><th>Kode / referensi</th><th>Detail</th><th>Status</th></tr></thead>
+                      <tbody>{filteredArchivedRecords.map((item) => (
+                        <tr key={item.id}>
+                          <td><span className={`sarpras-archive-type ${item.type.toLowerCase()}`}>{item.type}</span></td>
+                          <td><strong>{item.name}</strong></td>
+                          <td><span className="sarpras-archive-code">{item.code}</span></td>
+                          <td>{item.detail}</td>
+                          <td><span className="sarpras-pill archived">Diarsipkan</span></td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="sarpras-archive-empty">
+                    <div className="sarpras-archive-empty-orbit"><Archive size={27} /></div>
+                    <strong>{archivedRecords.length ? "Arsip tidak ditemukan" : "Belum ada data arsip"}</strong>
+                    <p>{archivedRecords.length ? "Coba gunakan kata kunci pencarian yang berbeda." : "Data yang diarsipkan dari Data Barang, Data Ruangan, kategori, dan pemeliharaan akan muncul di sini."}</p>
+                    {archiveKeyword && <button type="button" className="sarpras-secondary" onClick={() => setSearch("")}>Hapus pencarian</button>}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {((activeTab === "ruang" && filteredRooms.length === 0) || (activeTab === "pemeliharaan" && filteredMaintenance.length === 0)) && <div className="sarpras-empty"><Boxes size={28} /><strong>Belum ada data</strong><span>Tambahkan data pertama untuk mulai mengelola {currentTitle.toLowerCase()}.</span></div>}
           </div>
         ))}
       </div>}
