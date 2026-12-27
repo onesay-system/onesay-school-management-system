@@ -7,9 +7,11 @@ import {
 } from "lucide-react";
 import { createRecord, getRecords, updateRecord } from "../../services/firestoreService";
 import { jsPDF } from "jspdf";
+import pdfHeaderImage from "../../assets/onesay-pdf-header.jpg";
 import "./kebutuhan-barang-per-ruangan.css";
 
 const NEED_COLLECTION = "sarpras_kebutuhan_ruang";
+const ROOM_TYPE_UNSPECIFIED = "__jenis_belum_diisi__";
 
 // Rekomendasi awal ONESAY berbasis kapasitas/fungsi ruang. Ini bukan standar regulasi.
 const ROOM_SUGGESTIONS = [
@@ -138,16 +140,24 @@ function buildNeedsPdf(plans) {
     return acc;
   }, { target: 0, usable: 0, gap: 0, items: 0, high: 0 });
 
+  const headerHeight = pageWidth * (427 / 1901);
+  const headerTitleBandHeight = 10;
+  const contentStartY = headerHeight + 7;
+
   const drawPageHeader = (continued = false) => {
-    pdf.setFillColor(8, 91, 65);
-    pdf.rect(0, 0, pageWidth, 27, "F");
+    // KOP visual ONESAY menggunakan banner resmi yang diberikan pengguna.
+    pdf.addImage(pdfHeaderImage, "JPEG", 0, 0, pageWidth, headerHeight, "ONESAY_PDF_HEADER", "FAST");
+
+    // Pita hijau gelap menjaga judul laporan tetap terbaca di atas gambar.
+    pdf.setFillColor(4, 70, 52);
+    pdf.rect(0, headerHeight - headerTitleBandHeight, pageWidth, headerTitleBandHeight, "F");
     pdf.setTextColor(255, 255, 255);
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(14);
-    pdf.text("ONESAY | REKAPITULASI KEBUTUHAN BARANG", margin, 11);
+    pdf.setFontSize(10);
+    pdf.text("REKAPITULASI KEBUTUHAN BARANG", margin, headerHeight - 3.7);
     pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(8);
-    pdf.text(continued ? "LANJUTAN LAPORAN" : `Dihasilkan ${dateLabel}`, margin, 19);
+    pdf.setFontSize(7);
+    pdf.text(continued ? "LANJUTAN LAPORAN" : `Dihasilkan ${dateLabel}`, pageWidth - margin, headerHeight - 3.7, { align: "right" });
     pdf.setTextColor(35, 73, 56);
   };
   const drawFooter = (pageNumber) => {
@@ -175,7 +185,7 @@ function buildNeedsPdf(plans) {
   };
 
   drawPageHeader();
-  let y = 35;
+  let y = contentStartY;
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(10);
   pdf.text("RINGKASAN SELURUH RUANGAN", margin, y);
@@ -213,7 +223,7 @@ function buildNeedsPdf(plans) {
   sortedPlans.forEach((plan, planIndex) => {
     const rows = Array.isArray(plan.items) ? plan.items : [];
     if (y > pageHeight - 38) {
-      pdf.addPage(); drawPageHeader(true); y = 35;
+      pdf.addPage(); drawPageHeader(true); y = contentStartY;
     }
     pdf.setFillColor(250, 247, 235);
     pdf.setDrawColor(231, 218, 180);
@@ -248,7 +258,7 @@ function buildNeedsPdf(plans) {
       const wrapped = values.map((value, index) => pdf.splitTextToSize(value, columns[index].width - 4));
       const rowHeight = Math.max(9, ...wrapped.map((lines) => lines.length * 3.2 + 3));
       if (y + rowHeight > pageHeight - 14) {
-        pdf.addPage(); drawPageHeader(true); y = 35;
+        pdf.addPage(); drawPageHeader(true); y = contentStartY;
         pdf.setFont("helvetica", "bold"); pdf.setFontSize(8); pdf.setTextColor(26, 78, 55);
         pdf.text(`Lanjutan: ${String(plan.namaRuangSnapshot || "Ruangan tanpa nama")}`, margin, y);
         y += 5; y = drawTableHeader(y);
@@ -270,7 +280,7 @@ function buildNeedsPdf(plans) {
     if (plan.catatan) {
       const noteLines = pdf.splitTextToSize(`Catatan: ${plan.catatan}`, contentWidth - 6);
       const noteHeight = noteLines.length * 3.4 + 5;
-      if (y + noteHeight > pageHeight - 14) { pdf.addPage(); drawPageHeader(true); y = 35; }
+      if (y + noteHeight > pageHeight - 14) { pdf.addPage(); drawPageHeader(true); y = contentStartY; }
       pdf.setFont("helvetica", "italic"); pdf.setFontSize(7); pdf.setTextColor(91, 111, 98);
       pdf.text(noteLines, margin + 2, y + 4, { baseline: "top" });
       y += noteHeight;
@@ -288,6 +298,7 @@ function buildNeedsPdf(plans) {
 export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, assets = [], rooms = [], loading = false }) {
   const [step, setStep] = useState(1);
   const [selectedRoomId, setSelectedRoomId] = useState("");
+  const [roomTypeFilter, setRoomTypeFilter] = useState("Semua Jenis Ruang");
   const [items, setItems] = useState([]);
   const [planId, setPlanId] = useState("");
   const [planLoading, setPlanLoading] = useState(false);
@@ -300,6 +311,18 @@ export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, asset
   const [pdfLoading, setPdfLoading] = useState("");
 
   const selectedRoom = rooms.find((room) => room.id === selectedRoomId) || null;
+  const roomTypes = useMemo(() => {
+    const types = [...new Set(rooms
+      .map((room) => String(room.jenisRuang || "").trim())
+      .filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
+    if (rooms.some((room) => !String(room.jenisRuang || "").trim())) types.push(ROOM_TYPE_UNSPECIFIED);
+    return types;
+  }, [rooms]);
+  const filteredRooms = useMemo(() => {
+    if (roomTypeFilter === "Semua Jenis Ruang") return rooms;
+    if (roomTypeFilter === ROOM_TYPE_UNSPECIFIED) return rooms.filter((room) => !String(room.jenisRuang || "").trim());
+    return rooms.filter((room) => String(room.jenisRuang || "").trim() === roomTypeFilter);
+  }, [rooms, roomTypeFilter]);
   const roomAssets = useMemo(() => assets.filter((asset) => asset.ruangId === selectedRoomId), [assets, selectedRoomId]);
   const filteredItems = useMemo(() => {
     const keyword = normalize(search);
@@ -499,9 +522,9 @@ export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, asset
       {(error || notice) && <div className={`kbr-feedback ${error ? "is-error" : "is-success"}`} role="status">{error ? <TriangleAlert size={18}/> : <CheckCircle2 size={18}/>}<span>{error || notice}</span><button type="button" onClick={() => { setError(""); setNotice(""); }} aria-label="Tutup pemberitahuan">×</button></div>}
 
       {step === 1 && <section className="kbr-panel">
-        <div className="kbr-panel-heading"><div><span className="kbr-eyebrow">TAHAP 01 · IDENTIFIKASI</span><h2>Pilih ruangan yang akan direncanakan</h2><p>Data diambil dari Data Ruangan sekolah yang sedang aktif.</p></div><span className="kbr-count"><Building2 size={16}/> {rooms.length} ruangan</span></div>
+        <div className="kbr-panel-heading"><div><span className="kbr-eyebrow">TAHAP 01 · IDENTIFIKASI</span><h2>Pilih ruangan yang akan direncanakan</h2><p>Data diambil dari Data Ruangan sekolah yang sedang aktif.</p></div><div className="kbr-room-heading-tools"><label className="kbr-room-filter-label" htmlFor="kbr-room-type-filter">Jenis Ruang</label><select id="kbr-room-type-filter" className="kbr-room-filter-select" value={roomTypeFilter} onChange={(event) => setRoomTypeFilter(event.target.value)}><option value="Semua Jenis Ruang">Semua Jenis Ruang</option>{roomTypes.map((type) => <option key={type} value={type}>{type === ROOM_TYPE_UNSPECIFIED ? "Belum ditentukan" : type}</option>)}</select><span className="kbr-count"><Building2 size={16}/> {filteredRooms.length} dari {rooms.length} ruangan</span></div></div>
         {loading ? <div className="kbr-empty"><LoaderCircle className="kbr-spin"/><strong>Memuat data ruangan…</strong></div> : rooms.length === 0 ? <div className="kbr-empty"><DoorOpen size={30}/><strong>Belum ada data ruangan aktif</strong><span>Tambahkan ruangan terlebih dahulu melalui Data Ruangan.</span><button className="kbr-button kbr-button-primary" onClick={() => onNavigate({ id: "ruang", view: "ruang" })}>Buka Data Ruangan</button></div> : <>
-          <div className="kbr-room-grid">{rooms.map((room) => <button type="button" key={room.id} className={`kbr-room-card ${selectedRoomId === room.id ? "is-selected" : ""}`} onClick={() => chooseRoom(room.id)}><span className="kbr-room-card-icon"><DoorOpen size={21}/></span><span className="kbr-room-code">{room.kodeRuang || "Tanpa kode"}</span><strong>{room.namaRuang}</strong><small>{room.jenisRuang || "Jenis ruang belum diisi"}</small><span className="kbr-room-meta">Kapasitas <b>{formatNumber(room.kapasitas)} orang</b></span>{selectedRoomId === room.id && <span className="kbr-selected-mark"><Check size={14}/></span>}</button>)}</div>
+          {filteredRooms.length > 0 ? <div className="kbr-room-grid">{filteredRooms.map((room) => <button type="button" key={room.id} className={`kbr-room-card ${selectedRoomId === room.id ? "is-selected" : ""}`} onClick={() => chooseRoom(room.id)}><span className="kbr-room-card-icon"><DoorOpen size={21}/></span><span className="kbr-room-code">{room.kodeRuang || "Tanpa kode"}</span><strong>{room.namaRuang}</strong><small>{room.jenisRuang || "Jenis ruang belum diisi"}</small><span className="kbr-room-meta">Kapasitas <b>{formatNumber(room.kapasitas)} orang</b></span>{selectedRoomId === room.id && <span className="kbr-selected-mark"><Check size={14}/></span>}</button>)}</div> : <div className="kbr-empty kbr-room-filter-empty"><DoorOpen size={27}/><strong>Tidak ada ruangan untuk jenis ini</strong><span>Pilih jenis ruang lainnya atau tampilkan semua ruangan.</span></div>}
           {selectedRoom && <div className="kbr-selected-summary"><div><span>RUANGAN TERPILIH</span><strong>{selectedRoom.namaRuang}</strong><small>{selectedRoom.kodeRuang} · {selectedRoom.jenisRuang} · {formatNumber(selectedRoom.kapasitas)} orang</small></div><button className="kbr-button kbr-button-primary" onClick={() => goToStep(2)}>Lanjut petakan inventaris <ArrowRight size={16}/></button></div>}
         </>}
       </section>}

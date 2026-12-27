@@ -46,3 +46,13 @@
 .kbr-report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;min-width:0;padding:18px 20px;border:1px solid rgba(185,215,196,.82);border-radius:18px;background:linear-gradient(112deg,rgba(255,255,255,.94),rgba(235,249,240,.96) 58%,rgba(255,250,235,.96));box-shadow:0 10px 26px rgba(17,78,53,.055),inset 0 1px 0 #fff}
 .kbr-report-copy{display:grid;gap:4px;min-width:0}.kbr-report-copy>strong{color:#174a37;font-size:1rem;font-weight:850}.kbr-report-copy>p{margin:0;color:#71897b;font-size:.76rem;line-height:1.5}.kbr-report-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}.kbr-report-actions .kbr-button:disabled{opacity:.62;cursor:wait;transform:none}
 @media(max-width:620px){.kbr-report-toolbar{align-items:stretch;flex-direction:column;padding:16px}.kbr-report-actions{display:grid;grid-template-columns:1fr 1fr}.kbr-report-actions .kbr-button{width:100%;padding:10px 9px;font-size:.72rem}}
+
+
+/* Filter jenis ruang — tahap identifikasi */
+.kbr-room-heading-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0;flex:0 1 auto;}
+.kbr-room-filter-label{color:#426b57;font-size:.7rem;font-weight:850;white-space:nowrap;}
+.kbr-room-filter-select{width:min(230px,24vw);min-width:155px;min-height:39px;padding:8px 30px 8px 11px;border:1px solid #cfe3d6;border-radius:10px;color:#315d4b;background:linear-gradient(145deg,#fff,#f4fbf6);font:600 .72rem "Plus Jakarta Sans",system-ui,sans-serif;outline:0;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease;}
+.kbr-room-filter-select:focus{border-color:#79bd9d;box-shadow:0 0 0 3px rgba(24,154,104,.11);}
+.kbr-room-filter-empty{min-height:145px;border:1px dashed #cfe3d6;border-radius:14px;background:rgba(248,252,249,.72);}
+@media(max-width:760px){.kbr-panel-heading:has(.kbr-room-heading-tools){align-items:flex-start;flex-direction:column;}.kbr-room-heading-tools{width:100%;justify-content:flex-start;flex-wrap:wrap;}.kbr-room-filter-select{width:auto;max-width:100%;}}
+@media(max-width:480px){.kbr-room-heading-tools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;}.kbr-room-filter-select{width:100%;min-width:0;}.kbr-room-heading-tools .kbr-count{grid-column:1/-1;justify-self:start;}}
