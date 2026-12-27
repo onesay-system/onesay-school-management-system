@@ -11,7 +11,6 @@ import {
   Building2,
   Package,
   DoorOpen,
-  Wrench,
   Archive,
   Plus,
   Search,
@@ -23,20 +22,15 @@ import {
   CheckCircle2,
   AlertTriangle,
   LayoutDashboard,
-  Tags,
   ClipboardList,
-  MapPin,
   ClipboardCheck,
-  PackagePlus,
-  ArrowLeftRight,
   Handshake,
-  Trash2,
   FileBarChart,
-  FileText,
   Settings,
   Menu,
   ChevronRight,
 } from "lucide-react";
+import DataBarang from "./DataBarang";
 import "./sarpras.css";
 
 const NAV_GROUPS = [
@@ -48,7 +42,6 @@ const NAV_GROUPS = [
     title: "DATA MASTER",
     items: [
       { id: "ruang", label: "Data Ruangan", icon: DoorOpen, view: "ruang" },
-      { id: "kategori", label: "Kategori Barang", icon: Tags },
       { id: "barang", label: "Data Barang", icon: Package, view: "aset" },
       { id: "arsip", label: "Arsip Aset", icon: Archive, view: "arsip" },
     ],
@@ -112,6 +105,7 @@ const EMPTY_MAINTENANCE = {
 const COLLECTIONS = {
   aset: "sarpras_aset",
   ruang: "sarpras_ruang",
+  kategori: "sarpras_kategori",
   pemeliharaan: "sarpras_pemeliharaan",
 };
 
@@ -138,9 +132,11 @@ function SarprasModule({ onBack }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [assets, setAssets] = useState([]);
   const [rooms, setRooms] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [maintenance, setMaintenance] = useState([]);
   const [archivedAssets, setArchivedAssets] = useState([]);
   const [archivedRooms, setArchivedRooms] = useState([]);
+  const [archivedCategories, setArchivedCategories] = useState([]);
   const [archivedMaintenance, setArchivedMaintenance] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -157,19 +153,23 @@ function SarprasModule({ onBack }) {
     setLoading(true);
     setError("");
     try {
-      const [assetRows, roomRows, maintenanceRows, archivedRows, archivedRoomRows, archivedMaintenanceRows] = await Promise.all([
+      const [assetRows, roomRows, categoryRows, maintenanceRows, archivedRows, archivedRoomRows, archivedCategoryRows, archivedMaintenanceRows] = await Promise.all([
         getRecords(COLLECTIONS.aset),
         getRecords(COLLECTIONS.ruang),
+        getRecords(COLLECTIONS.kategori),
         getRecords(COLLECTIONS.pemeliharaan),
         getArchivedRecords(COLLECTIONS.aset),
         getArchivedRecords(COLLECTIONS.ruang),
+        getArchivedRecords(COLLECTIONS.kategori),
         getArchivedRecords(COLLECTIONS.pemeliharaan),
       ]);
       setAssets(assetRows);
       setRooms(roomRows);
+      setCategories(categoryRows);
       setMaintenance(maintenanceRows);
       setArchivedAssets(archivedRows);
       setArchivedRooms(archivedRoomRows);
+      setArchivedCategories(archivedCategoryRows);
       setArchivedMaintenance(archivedMaintenanceRows);
     } catch (err) {
       console.error("Gagal memuat data Sarpras:", err);
@@ -257,6 +257,7 @@ function SarprasModule({ onBack }) {
     setShowForm(true);
   };
 
+
   const startEditMaintenance = (item) => {
     setEditingId(item.id);
     setMaintenanceForm({
@@ -307,13 +308,21 @@ function SarprasModule({ onBack }) {
         if (!roomForm.namaRuang.trim() || !roomForm.kodeRuang.trim()) {
           throw new Error("Kode dan nama ruangan wajib diisi.");
         }
+        const luas = Number(roomForm.luas || 0);
+        const kapasitas = Number(roomForm.kapasitas || 0);
+        if (!Number.isFinite(luas) || luas < 0) {
+          throw new Error("Luas ruangan harus berupa angka nol atau lebih.");
+        }
+        if (!Number.isSafeInteger(kapasitas) || kapasitas < 0) {
+          throw new Error("Kapasitas harus berupa bilangan bulat nol atau lebih.");
+        }
         collectionName = COLLECTIONS.ruang;
         payload = {
           kodeRuang: roomForm.kodeRuang.trim(),
           namaRuang: roomForm.namaRuang.trim(),
           jenisRuang: roomForm.jenisRuang,
-          luas: Number(roomForm.luas || 0),
-          kapasitas: Number(roomForm.kapasitas || 0),
+          luas,
+          kapasitas,
           kondisi: roomForm.kondisi,
           keterangan: roomForm.keterangan.trim(),
         };
@@ -351,6 +360,23 @@ function SarprasModule({ onBack }) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const saveCategory = async (payload, itemId = null) => {
+    const kodeKategori = String(payload.kodeKategori || "").trim();
+    const namaKategori = String(payload.namaKategori || "").trim();
+    if (!kodeKategori || !namaKategori) throw new Error("Kode dan nama kategori wajib diisi.");
+    if (kodeKategori.length > 30 || namaKategori.length > 80) throw new Error("Kode kategori maksimal 30 karakter dan nama kategori maksimal 80 karakter.");
+    const duplicate = categories.some((item) => item.id !== itemId && (
+      String(item.kodeKategori || "").toLowerCase() === kodeKategori.toLowerCase() ||
+      String(item.namaKategori || "").toLowerCase() === namaKategori.toLowerCase()
+    ));
+    if (duplicate) throw new Error("Kode atau nama kategori sudah digunakan.");
+    const categoryData = { kodeKategori, namaKategori, deskripsi: String(payload.deskripsi || "").trim() };
+    if (itemId) await updateRecord(COLLECTIONS.kategori, itemId, categoryData);
+    else await createRecord(COLLECTIONS.kategori, categoryData);
+    setNotice(itemId ? "Kategori berhasil diperbarui." : "Kategori berhasil ditambahkan.");
+    await loadData();
   };
 
   const handleArchive = async (collectionName, itemId) => {
@@ -465,25 +491,38 @@ function SarprasModule({ onBack }) {
 
       {showWorkspace && <div className="sarpras-workspace">
 
-        <div className="sarpras-toolbar">
+        {activeMenu !== "barang" && <div className="sarpras-toolbar">
           <div><h2>{activeMenu === "barang" ? "Data Barang" : activeMenu === "ruang" ? "Data Ruangan" : activeMenu === "pemeliharaan" ? "Pemeliharaan & Perbaikan" : "Arsip Aset"}</h2><p>Data tersimpan pada Firestore sesuai sekolah pengguna.</p></div>
           <div className="sarpras-toolbar-actions">
             {activeTab !== "arsip" && <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari data..." /></label>}
             <button className="sarpras-refresh" onClick={loadData} disabled={loading}><RefreshCw size={17} /> Muat ulang</button>
             {activeTab !== "arsip" && <button className="sarpras-primary" onClick={startCreate}><Plus size={17} /> Tambah data</button>}
           </div>
-        </div>
+        </div>}
+
+        {activeMenu === "barang" && <DataBarang
+          data={assets}
+          categories={categories}
+          rooms={rooms}
+          loading={loading}
+          onAdd={startCreate}
+          onEdit={startEditAsset}
+          onArchive={(id) => handleArchive(COLLECTIONS.aset, id)}
+          onRefresh={loadData}
+          onSaveCategory={saveCategory}
+          onArchiveCategory={async (id) => { await deleteRecord(COLLECTIONS.kategori, id); await loadData(); }}
+        />}
 
         {showForm && activeTab !== "arsip" && (
           <form className="sarpras-form" onSubmit={handleSave}>
-            <div className="sarpras-form-heading"><div><h3>{editingId ? "Ubah" : "Tambah"} {activeTab === "aset" ? "Aset" : activeTab === "ruang" ? "Ruangan" : "Pemeliharaan"}</h3><p>Kolom bertanda * wajib diisi.</p></div><button type="button" onClick={resetForm}><X size={19} /></button></div>
+            <div className="sarpras-form-heading"><div><h3>{editingId ? "Ubah" : "Tambah"} {activeTab === "aset" ? "Barang" : activeTab === "ruang" ? "Ruangan" : "Pemeliharaan"}</h3><p>Kolom bertanda * wajib diisi.</p></div><button type="button" onClick={resetForm}><X size={19} /></button></div>
 
             {activeTab === "aset" && <>
               <div className="sarpras-form-grid">
                 <Field label="Model pencatatan" required><select value={assetForm.modelPencatatan} onChange={(e) => setAssetForm({ ...assetForm, modelPencatatan: e.target.value, jumlah: e.target.value === "individual" ? "1" : assetForm.jumlah, kodeInventaris: e.target.value === "kelompok" ? "" : assetForm.kodeInventaris })}><option value="individual">Individual (per barang)</option><option value="kelompok">Kelompok (berdasarkan jumlah)</option></select></Field>
                 <Field label="Nama aset" required><input value={assetForm.namaAset} onChange={(e) => setAssetForm({ ...assetForm, namaAset: e.target.value })} placeholder="Contoh: Laptop Acer" /></Field>
                 <Field label="Kode inventaris" required={assetForm.modelPencatatan === "individual"}><input value={assetForm.kodeInventaris} disabled={assetForm.modelPencatatan === "kelompok"} onChange={(e) => setAssetForm({ ...assetForm, kodeInventaris: e.target.value })} placeholder={assetForm.modelPencatatan === "kelompok" ? "Tidak diperlukan untuk kelompok" : "Contoh: INV-2026-0001"} /></Field>
-                <Field label="Kategori"><select value={assetForm.kategori} onChange={(e) => setAssetForm({ ...assetForm, kategori: e.target.value })}>{["Elektronik", "Mebel", "Peralatan", "Kendaraan", "Bangunan", "Perlengkapan", "Lainnya"].map((v) => <option key={v}>{v}</option>)}</select></Field>
+                <Field label="Kategori"><select value={assetForm.kategori} onChange={(e) => setAssetForm({ ...assetForm, kategori: e.target.value })}>{Array.from(new Set([assetForm.kategori, ...categories.map((item) => item.namaKategori).filter(Boolean)])).map((v) => <option key={v}>{v}</option>)}</select></Field>
                 <Field label="Jumlah" required><input type="number" min="1" value={assetForm.modelPencatatan === "individual" ? 1 : assetForm.jumlah} disabled={assetForm.modelPencatatan === "individual"} onChange={(e) => setAssetForm({ ...assetForm, jumlah: e.target.value })} /></Field>
                 <Field label="Satuan"><input value={assetForm.satuan} onChange={(e) => setAssetForm({ ...assetForm, satuan: e.target.value })} placeholder="unit / buah / set" /></Field>
                 <Field label="Kondisi"><select value={assetForm.kondisi} onChange={(e) => setAssetForm({ ...assetForm, kondisi: e.target.value })}>{["Baik", "Rusak Ringan", "Rusak Berat"].map((v) => <option key={v}>{v}</option>)}</select></Field>
@@ -519,12 +558,8 @@ function SarprasModule({ onBack }) {
           </form>
         )}
 
-        {loading ? <div className="sarpras-empty"><RefreshCw className="sarpras-spin" size={24} />Memuat data Sarpras...</div> : (
+        {activeMenu !== "barang" && (loading ? <div className="sarpras-empty"><RefreshCw className="sarpras-spin" size={24} />Memuat data Sarpras...</div> : (
           <div className="sarpras-table-wrap">
-            {activeTab === "aset" && <table className="sarpras-table"><thead><tr><th>Identitas</th><th>Model</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>Aksi</th></tr></thead><tbody>
-              {filteredAssets.map((item) => <tr key={item.id}><td><strong>{item.namaAset}</strong><small>{item.kodeInventaris || "Aset kelompok"} · {item.kategori}</small></td><td><span className="sarpras-pill">{item.modelPencatatan === "individual" ? "Individual" : "Kelompok"}</span></td><td>{item.jumlah} {item.satuan}</td><td><span className={`sarpras-condition ${item.kondisi === "Baik" ? "good" : "warning"}`}>{item.kondisi}</span></td><td>{item.lokasi || "—"}</td><td><div className="sarpras-row-actions"><button title="Edit" onClick={() => startEditAsset(item)}><Pencil size={16} /></button><button title="Arsipkan" onClick={() => handleArchive(COLLECTIONS.aset, item.id)}><Archive size={16} /></button></div></td></tr>)}
-            </tbody></table>}
-
             {activeTab === "ruang" && <table className="sarpras-table"><thead><tr><th>Kode</th><th>Nama ruang</th><th>Jenis</th><th>Luas</th><th>Kapasitas</th><th>Kondisi</th><th>Aksi</th></tr></thead><tbody>
               {filteredRooms.map((item) => <tr key={item.id}><td>{item.kodeRuang}</td><td><strong>{item.namaRuang}</strong></td><td>{item.jenisRuang}</td><td>{item.luas} m²</td><td>{item.kapasitas} orang</td><td>{item.kondisi}</td><td><div className="sarpras-row-actions"><button title="Edit" onClick={() => startEditRoom(item)}><Pencil size={16} /></button><button title="Arsipkan" onClick={() => handleArchive(COLLECTIONS.ruang, item.id)}><Archive size={16} /></button></div></td></tr>)}
             </tbody></table>}
@@ -536,12 +571,13 @@ function SarprasModule({ onBack }) {
             {activeTab === "arsip" && <table className="sarpras-table"><thead><tr><th>Jenis data</th><th>Nama / identitas</th><th>Kode / referensi</th><th>Detail</th><th>Status</th></tr></thead><tbody>
               {archivedAssets.map((item) => <tr key={`aset-${item.id}`}><td>Aset</td><td><strong>{item.namaAset}</strong></td><td>{item.kodeInventaris || "—"}</td><td>{item.jumlah} {item.satuan} · {item.modelPencatatan}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
               {archivedRooms.map((item) => <tr key={`ruang-${item.id}`}><td>Ruangan</td><td><strong>{item.namaRuang}</strong></td><td>{item.kodeRuang}</td><td>{item.jenisRuang}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
+              {archivedCategories.map((item) => <tr key={`kategori-${item.id}`}><td>Kategori</td><td><strong>{item.namaKategori}</strong></td><td>{item.kodeKategori}</td><td>{item.deskripsi || "—"}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
               {archivedMaintenance.map((item) => <tr key={`pemeliharaan-${item.id}`}><td>Pemeliharaan</td><td><strong>{item.namaAsetSnapshot}</strong></td><td>{item.kodeInventarisSnapshot || "—"}</td><td>{item.tanggal} · {item.jenisPemeliharaan}</td><td><span className="sarpras-pill archived">Diarsipkan</span></td></tr>)}
             </tbody></table>}
 
-            {((activeTab === "aset" && filteredAssets.length === 0) || (activeTab === "ruang" && filteredRooms.length === 0) || (activeTab === "pemeliharaan" && filteredMaintenance.length === 0) || (activeTab === "arsip" && archivedAssets.length + archivedRooms.length + archivedMaintenance.length === 0)) && <div className="sarpras-empty"><Boxes size={28} /><strong>Belum ada data</strong><span>Tambahkan data pertama untuk mulai mengelola {currentTitle.toLowerCase()}.</span></div>}
+            {((activeTab === "ruang" && filteredRooms.length === 0) || (activeTab === "pemeliharaan" && filteredMaintenance.length === 0) || (activeTab === "arsip" && archivedAssets.length + archivedRooms.length + archivedCategories.length + archivedMaintenance.length === 0)) && <div className="sarpras-empty"><Boxes size={28} /><strong>Belum ada data</strong><span>Tambahkan data pertama untuk mulai mengelola {currentTitle.toLowerCase()}.</span></div>}
           </div>
-        )}
+        ))}
       </div>}
       {!showWorkspace && activeMenu !== "dashboard" && (
         <section className="sarpras-placeholder">

@@ -310,7 +310,32 @@ service cloud.firestore {
     }
 
     // ==========================================
-    // 5. VALIDASI PEMELIHARAAN SARPRAS
+    // 5. VALIDASI KATEGORI BARANG SARPRAS
+    // ==========================================
+
+    function validSarprasKategori(data) {
+      return data.keys().hasAll([
+          'kodeKategori', 'namaKategori', 'deskripsi',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'kodeKategori', 'namaKategori', 'deskripsi',
+          'schoolId', 'isDeleted', 'createdBy', 'updatedBy',
+          'createdAt', 'updatedAt', 'deletedAt', 'deletedBy'
+        ])
+        && data.kodeKategori is string
+        && data.kodeKategori.size() > 0
+        && data.kodeKategori.size() <= 30
+        && data.namaKategori is string
+        && data.namaKategori.size() > 0
+        && data.namaKategori.size() <= 80
+        && data.deskripsi is string
+        && validSarprasMeta(data);
+    }
+
+    // ==========================================
+    // 6. VALIDASI PEMELIHARAAN SARPRAS
     // ==========================================
 
     function validSarprasPemeliharaan(data) {
@@ -1136,7 +1161,36 @@ service cloud.firestore {
     }
 
     // ==========================================
-    // 16. KOLEKSI SARPRAS - PEMELIHARAAN
+    // 16. KOLEKSI SARPRAS - KATEGORI BARANG
+    // ==========================================
+
+    match /sarpras_kategori/{kategoriId} {
+      allow get, list: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow create: if canAccessSarpras()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && validSarprasKategori(request.resource.data)
+        && validSarprasCreateMeta();
+
+      allow update: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && (
+          (validSarprasKategori(request.resource.data)
+            && validSarprasUpdateMeta()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'kodeKategori', 'namaKategori', 'deskripsi',
+              'updatedAt', 'updatedBy'
+            ]))
+          || validSarprasSoftDelete()
+        );
+
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 17. KOLEKSI SARPRAS - PEMELIHARAAN
     // ==========================================
 
     match /sarpras_pemeliharaan/{pemeliharaanId} {
