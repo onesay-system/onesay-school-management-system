@@ -246,7 +246,8 @@ service cloud.firestore {
           'statusAset', 'lokasi', 'ruangId', 'tanggalPerolehan',
           'sumberDana', 'keterangan', 'schoolId', 'isDeleted',
           'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
-          'deletedAt', 'deletedBy'
+          'fileId', 'fileName', 'originalName', 'mimeType', 'fileSize',
+          'attachments', 'deletedAt', 'deletedBy'
         ])
         && data.modelPencatatan in ['individual', 'kelompok']
         && data.kodeInventaris is string
@@ -266,6 +267,15 @@ service cloud.firestore {
         && data.sumberDana is string
         && data.keterangan is string
         && validSarprasMeta(data)
+        // Metadata lampiran bersifat opsional agar data aset lama tetap valid.
+        && (!data.keys().hasAny(['fileId']) || data.fileId is string)
+        && (!data.keys().hasAny(['fileName']) || data.fileName is string)
+        && (!data.keys().hasAny(['originalName']) || data.originalName is string)
+        && (!data.keys().hasAny(['mimeType']) || data.mimeType is string)
+        && (!data.keys().hasAny(['fileSize'])
+          || ((data.fileSize is int || data.fileSize is float) && data.fileSize >= 0))
+        && (!data.keys().hasAny(['attachments'])
+          || (data.attachments is list && data.attachments.size() <= 20))
         && (
           (data.modelPencatatan == 'individual'
             && data.kodeInventaris.size() > 0
@@ -1122,7 +1132,9 @@ service cloud.firestore {
               'modelPencatatan', 'kodeInventaris', 'namaAset',
               'kategori', 'jumlah', 'satuan', 'kondisi',
               'statusAset', 'lokasi', 'ruangId', 'tanggalPerolehan',
-              'sumberDana', 'keterangan', 'updatedAt', 'updatedBy'
+              'sumberDana', 'keterangan', 'fileId', 'fileName',
+              'originalName', 'mimeType', 'fileSize', 'attachments',
+              'updatedAt', 'updatedBy'
             ]))
           || validSarprasSoftDelete()
         );

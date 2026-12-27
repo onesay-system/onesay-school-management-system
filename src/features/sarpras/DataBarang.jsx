@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Package, Plus, Search, RefreshCw, Pencil, Archive, Eye, Download, X, FileText, LoaderCircle } from "lucide-react";
+import { Package, Plus, Search, RefreshCw, Pencil, Archive, Eye, Download, X, FileText, LoaderCircle, CheckCircle2, AlertTriangle } from "lucide-react";
 import { auth } from "../../config/firebase";
 import "./barang.css";
 
@@ -27,6 +27,13 @@ export default function DataBarang({
   const [preview, setPreview] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
+  const [downloadTarget, setDownloadTarget] = useState(null);
+  const [downloadBusyId, setDownloadBusyId] = useState("");
+  const [downloadMessage, setDownloadMessage] = useState("");
+  const [downloadError, setDownloadError] = useState("");
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const [archiveError, setArchiveError] = useState("");
   const API_BASE = (import.meta.env.VITE_ONESAY_DRIVE_API_URL || (import.meta.env.PROD ? "https://onesay-api-743d74fe.reverhost.com" : "http://localhost:8080")).replace(/\/$/, "");
 
   useEffect(() => () => { if (preview?.url) URL.revokeObjectURL(preview.url); }, [preview]);
@@ -50,31 +57,36 @@ export default function DataBarang({
     finally { setPreviewLoading(false); }
   };
 
-  const downloadAttachments = async (item) => {
-    const files = Array.isArray(item.attachments) && item.attachments.length
-      ? item.attachments
-      : (item.fileId ? [{ fileId: item.fileId, originalName: item.originalName || item.fileName, fileName: item.fileName, mimeType: item.mimeType }] : []);
-    if (!files.length) return;
+  const getItemFiles = (item) => Array.isArray(item.attachments) && item.attachments.length
+    ? item.attachments
+    : (item.fileId ? [{ fileId: item.fileId, originalName: item.originalName || item.fileName, fileName: item.fileName, mimeType: item.mimeType }] : []);
+
+  const downloadSingleAttachment = async (file) => {
+    const fileKey = file.fileId || file.originalName || file.fileName;
+    setDownloadBusyId(fileKey);
+    setDownloadMessage("");
+    setDownloadError("");
     try {
       const user = auth.currentUser;
       if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
-      for (const file of files) {
-        const response = await fetch(`${API_BASE}/files/sarpras_documents/${encodeURIComponent(file.fileId)}`, {
-          headers: { Authorization: `Bearer ${await user.getIdToken()}` },
-        });
-        if (!response.ok) throw new Error(`Unduhan ${file.originalName || file.fileName || "lampiran"} gagal (HTTP ${response.status}).`);
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = file.originalName || file.fileName || "lampiran-barang";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
+      const response = await fetch(`${API_BASE}/files/sarpras_documents/${encodeURIComponent(file.fileId)}`, {
+        headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+      });
+      if (!response.ok) throw new Error(`Unduhan gagal (HTTP ${response.status}).`);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.originalName || file.fileName || "lampiran-barang";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setDownloadMessage(`Berkas “${file.originalName || file.fileName || "lampiran"}” siap diunduh.`);
     } catch (error) {
-      window.alert(error.message || "Lampiran gagal diunduh.");
+      setDownloadError(error.message || "Lampiran gagal diunduh.");
+    } finally {
+      setDownloadBusyId("");
     }
   };
 
@@ -178,9 +190,9 @@ export default function DataBarang({
                   </td>
                   <td><div className="s9-row-actions">
                     <button type="button" title={(item.attachments?.length > 0 || item.fileId) ? "Lihat lampiran" : "Belum ada lampiran"} aria-label="Lihat lampiran" disabled={!(item.attachments?.length > 0 || item.fileId)} onClick={() => openAttachments(item)}><Eye size={15} /></button>
-                    <button type="button" title={(item.attachments?.length > 0 || item.fileId) ? "Unduh lampiran" : "Belum ada lampiran"} aria-label="Unduh lampiran" disabled={!(item.attachments?.length > 0 || item.fileId)} onClick={() => downloadAttachments(item)}><Download size={15} /></button>
+                    <button type="button" title={(item.attachments?.length > 0 || item.fileId) ? "Unduh lampiran" : "Belum ada lampiran"} aria-label="Unduh lampiran" disabled={!(item.attachments?.length > 0 || item.fileId)} onClick={() => { setDownloadTarget({ item, files: getItemFiles(item) }); setDownloadMessage(""); setDownloadError(""); }}><Download size={15} /></button>
                     {!readOnly && <button type="button" title="Ubah barang" onClick={() => onEdit?.(item)}><Pencil size={15} /></button>}
-                    {!readOnly && <button type="button" title="Arsipkan barang" onClick={() => onArchive?.(item.id)}><Archive size={15} /></button>}
+                    {!readOnly && <button type="button" title="Arsipkan barang" onClick={() => { setArchiveTarget(item); setArchiveError(""); }}><Archive size={15} /></button>}
                   </div></td>
                 </tr>;
               })}
@@ -189,6 +201,51 @@ export default function DataBarang({
           </table>
         </div>
       )}
+
+
+      {downloadTarget && <div className="s9-action-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !downloadBusyId) setDownloadTarget(null); }}>
+        <section className="s9-action-modal" role="dialog" aria-modal="true" aria-labelledby="s9-download-title">
+          <header className="s9-action-modal-header">
+            <div className="s9-action-modal-mark download"><Download size={20}/></div>
+            <div><span>ONESAY · DOKUMEN INVENTARIS</span><h2 id="s9-download-title">Unduh Lampiran</h2><p>{downloadTarget.item.namaAset || "Data barang"}</p></div>
+            <button type="button" className="s9-action-close" onClick={() => setDownloadTarget(null)} disabled={!!downloadBusyId} aria-label="Tutup modal"><X size={18}/></button>
+          </header>
+          <div className="s9-action-modal-body">
+            <p className="s9-action-intro">Pilih berkas yang ingin diunduh. Setiap berkas diunduh secara terpisah agar browser tidak memblokir unduhan jamak.</p>
+            <div className="s9-download-list">
+              {downloadTarget.files.map((file, index) => {
+                const fileKey = file.fileId || file.originalName || file.fileName;
+                return <div className="s9-download-item" key={fileKey || index}>
+                  <span className="s9-download-file-icon"><FileText size={17}/></span>
+                  <div className="s9-download-file-info"><strong>{file.originalName || file.fileName || `Lampiran ${index + 1}`}</strong><small>{String(file.mimeType || "Berkas lampiran").replace("application/", "").toUpperCase()}</small></div>
+                  <button type="button" className="s9-button primary s9-download-one" onClick={() => downloadSingleAttachment(file)} disabled={!!downloadBusyId}>
+                    {downloadBusyId === fileKey ? <LoaderCircle className="s9-spin" size={15}/> : <Download size={15}/>}<span>{downloadBusyId === fileKey ? "Menyiapkan" : "Unduh"}</span>
+                  </button>
+                </div>;
+              })}
+            </div>
+            {downloadMessage && <div className="s9-action-feedback success"><CheckCircle2 size={17}/>{downloadMessage}</div>}
+            {downloadError && <div className="s9-action-feedback error"><AlertTriangle size={17}/>{downloadError}</div>}
+          </div>
+          <footer className="s9-action-modal-footer"><button type="button" className="s9-button secondary" onClick={() => setDownloadTarget(null)} disabled={!!downloadBusyId}>Tutup</button></footer>
+        </section>
+      </div>}
+
+      {archiveTarget && <div className="s9-action-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !archiveBusy) setArchiveTarget(null); }}>
+        <section className="s9-action-modal s9-archive-modal" role="dialog" aria-modal="true" aria-labelledby="s9-archive-title">
+          <header className="s9-action-modal-header">
+            <div className="s9-action-modal-mark archive"><Archive size={20}/></div>
+            <div><span>ONESAY · PENGELOLAAN INVENTARIS</span><h2 id="s9-archive-title">Arsipkan Barang?</h2><p>Konfirmasi pemindahan data inventaris</p></div>
+            <button type="button" className="s9-action-close" onClick={() => setArchiveTarget(null)} disabled={archiveBusy} aria-label="Tutup modal"><X size={18}/></button>
+          </header>
+          <div className="s9-action-modal-body">
+            <div className="s9-archive-summary"><strong>{archiveTarget.namaAset || "Barang tanpa nama"}</strong><span>{archiveTarget.kodeInventaris || "Aset kelompok"} · {archiveTarget.kategori || "Tanpa kategori"}</span></div>
+            <p className="s9-action-intro">Barang akan dipindahkan ke menu Arsip Aset dan tidak lagi tampil pada daftar inventaris aktif. Data tidak dihapus permanen.</p>
+            {archiveError && <div className="s9-action-feedback error"><AlertTriangle size={17}/>{archiveError}</div>}
+          </div>
+          <footer className="s9-action-modal-footer"><button type="button" className="s9-button secondary" onClick={() => setArchiveTarget(null)} disabled={archiveBusy}>Batal</button><button type="button" className="s9-button primary s9-archive-confirm" onClick={async () => { setArchiveBusy(true); setArchiveError(""); try { const result = await onArchive?.(archiveTarget.id); if (result === false) throw new Error("Data belum berhasil diarsipkan. Periksa notifikasi pada halaman."); setArchiveTarget(null); } catch (error) { setArchiveError(error.message || "Gagal mengarsipkan barang."); } finally { setArchiveBusy(false); } }} disabled={archiveBusy}>{archiveBusy ? <LoaderCircle className="s9-spin" size={15}/> : <Archive size={15}/>} {archiveBusy ? "Memproses..." : "Ya, Arsipkan"}</button></footer>
+        </section>
+      </div>}
 
       {preview && <div className="s9-preview-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPreview(null); }}>
         <section className="s9-preview-modal" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran barang">

@@ -368,6 +368,9 @@ function SarprasModule({ onBack }) {
           throw new Error("Jumlah aset kelompok minimal 1.");
         }
         collectionName = COLLECTIONS.aset;
+        if (assetExistingFiles.length + assetFiles.length > 20) {
+          throw new Error("Maksimal 20 lampiran untuk satu data barang.");
+        }
         for (const file of assetFiles) newlyUploadedAssetFiles.push(await uploadAssetDocument(file));
         const allAttachments = [...assetExistingFiles, ...newlyUploadedAssetFiles];
         const fileMetadata = allAttachments[0] || {};
@@ -459,7 +462,11 @@ function SarprasModule({ onBack }) {
         }
       }
       console.error("Gagal menyimpan data Sarpras:", err);
-      setError(err?.message || "Gagal menyimpan data Sarpras.");
+      const rawMessage = String(err?.message || "");
+      const permissionMessage = /permission-denied|missing or insufficient permissions/i.test(rawMessage)
+        ? "Firestore menolak penyimpanan data barang atau metadata lampiran. Pastikan Firestore Rules untuk sarpras_aset sudah diperbarui agar mengizinkan metadata lampiran yang tervalidasi."
+        : rawMessage;
+      setError(permissionMessage || "Gagal menyimpan data Sarpras.");
     } finally {
       setSaving(false);
     }
@@ -483,14 +490,14 @@ function SarprasModule({ onBack }) {
   };
 
   const handleArchive = async (collectionName, itemId) => {
-    const confirmed = window.confirm("Arsipkan data ini? Data tidak akan dihapus permanen.");
-    if (!confirmed) return;
     try {
       await deleteRecord(collectionName, itemId);
       setNotice("Data berhasil dipindahkan ke arsip.");
       await loadData();
+      return true;
     } catch (err) {
       setError(err?.message || "Gagal mengarsipkan data.");
+      return false;
     }
   };
 
