@@ -345,6 +345,41 @@ service cloud.firestore {
     }
 
     // ==========================================
+    // VALIDASI RENCANA KEBUTUHAN BARANG PER RUANGAN
+    // ==========================================
+
+    function validSarprasKebutuhanRuangan(data) {
+      return data.keys().hasAll([
+          'ruangId', 'kodeRuangSnapshot', 'namaRuangSnapshot',
+          'jenisRuangSnapshot', 'kapasitasSnapshot', 'metodePenentuan',
+          'items', 'catatan', 'statusRencana', 'schoolId', 'isDeleted',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ruangId', 'kodeRuangSnapshot', 'namaRuangSnapshot',
+          'jenisRuangSnapshot', 'kapasitasSnapshot', 'metodePenentuan',
+          'items', 'catatan', 'statusRencana', 'schoolId', 'isDeleted',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt',
+          'deletedAt', 'deletedBy'
+        ])
+        && data.ruangId is string
+        && data.ruangId.size() > 0
+        && data.kodeRuangSnapshot is string
+        && data.namaRuangSnapshot is string
+        && data.namaRuangSnapshot.size() > 0
+        && data.jenisRuangSnapshot is string
+        && data.kapasitasSnapshot is int
+        && data.kapasitasSnapshot >= 0
+        && data.metodePenentuan == 'standar_dan_manual'
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 100
+        && data.catatan is string
+        && data.statusRencana == 'draf'
+        && validSarprasMeta(data);
+    }
+
+    // ==========================================
     // 6. VALIDASI PEMELIHARAAN SARPRAS
     // ==========================================
 
@@ -1197,6 +1232,33 @@ service cloud.firestore {
             ]))
           || validSarprasSoftDelete()
         );
+
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // RENCANA KEBUTUHAN BARANG PER RUANGAN
+    // ==========================================
+
+    match /sarpras_kebutuhan_ruang/{rencanaId} {
+      allow get, list: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId;
+
+      allow create: if canAccessSarpras()
+        && request.resource.data.schoolId == request.auth.token.schoolId
+        && validSarprasKebutuhanRuangan(request.resource.data)
+        && validSarprasCreateMeta();
+
+      allow update: if canAccessSarpras()
+        && resource.data.schoolId == request.auth.token.schoolId
+        && request.resource.data.schoolId == resource.data.schoolId
+        && validSarprasKebutuhanRuangan(request.resource.data)
+        && validSarprasUpdateMeta()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'ruangId', 'kodeRuangSnapshot', 'namaRuangSnapshot',
+          'jenisRuangSnapshot', 'kapasitasSnapshot', 'metodePenentuan',
+          'items', 'catatan', 'statusRencana', 'updatedAt', 'updatedBy'
+        ]);
 
       allow delete: if false;
     }

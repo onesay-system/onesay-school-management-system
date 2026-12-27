@@ -31,6 +31,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import DataBarang from "./DataBarang";
+import KebutuhanBarangPerRuangan from "./KebutuhanBarangPerRuangan";
 import { auth } from "../../config/firebase";
 import "./sarpras.css";
 
@@ -869,7 +870,10 @@ function SarprasModule({ onBack }) {
           </div>
         ))}
       </div>}
-      {!showWorkspace && activeMenu !== "dashboard" && (
+      {activeMenu === "kebutuhan" && (
+        <KebutuhanBarangPerRuangan onNavigate={handleNavigation} assets={assets} rooms={rooms} loading={loading} />
+      )}
+      {!showWorkspace && activeMenu !== "dashboard" && activeMenu !== "kebutuhan" && (
         <section className="sarpras-placeholder">
           <div className="sarpras-placeholder-icon"><ClipboardList size={29}/></div>
           <span>TAHAP PENGEMBANGAN</span>
