@@ -3,8 +3,10 @@ import {
   ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, ClipboardCheck,
   ClipboardList, DoorOpen, Info, LoaderCircle, Package, Plus, RefreshCw,
   Save, Search, Sparkles, Target, Trash2, TriangleAlert, WandSparkles,
+  Eye, FileDown,
 } from "lucide-react";
 import { createRecord, getRecords, updateRecord } from "../../services/firestoreService";
+import { jsPDF } from "jspdf";
 import "./kebutuhan-barang-per-ruangan.css";
 
 const NEED_COLLECTION = "sarpras_kebutuhan_ruang";
@@ -106,6 +108,183 @@ function getPriority(item) {
   return usable === 0 || (target > 0 && gap / target >= 0.5) ? "Tinggi" : "Sedang";
 }
 
+function buildNeedsPdf(plans) {
+  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 12;
+  const contentWidth = pageWidth - margin * 2;
+  const columns = [
+    { label: "NAMA BARANG", width: 55, field: "namaBarang" },
+    { label: "TARGET", width: 22, field: "target" },
+    { label: "TERCATAT", width: 22, field: "recorded" },
+    { label: "LAYAK", width: 22, field: "usable" },
+    { label: "KEKURANGAN", width: 25, field: "gap" },
+    { label: "PRIORITAS", width: 29, field: "priority" },
+    { label: "ALASAN / CATATAN", width: contentWidth - 175, field: "reason" },
+  ];
+  const dateLabel = new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(new Date());
+  const sortedPlans = [...plans].sort((a, b) => String(a.namaRuangSnapshot || "").localeCompare(String(b.namaRuangSnapshot || ""), "id"));
+  const totals = sortedPlans.reduce((acc, plan) => {
+    (Array.isArray(plan.items) ? plan.items : []).forEach((item) => {
+      const target = toQty(item.targetJumlah);
+      const usable = toQty(item.jumlahLayak);
+      acc.target += target;
+      acc.usable += usable;
+      acc.gap += Math.max(0, target - usable);
+      acc.items += 1;
+      if (target > usable && getPriority(item) === "Tinggi") acc.high += 1;
+    });
+    return acc;
+  }, { target: 0, usable: 0, gap: 0, items: 0, high: 0 });
+
+  const drawPageHeader = (continued = false) => {
+    pdf.setFillColor(8, 91, 65);
+    pdf.rect(0, 0, pageWidth, 27, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(14);
+    pdf.text("ONESAY | REKAPITULASI KEBUTUHAN BARANG", margin, 11);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.text(continued ? "LANJUTAN LAPORAN" : `Dihasilkan ${dateLabel}`, margin, 19);
+    pdf.setTextColor(35, 73, 56);
+  };
+  const drawFooter = (pageNumber) => {
+    pdf.setDrawColor(210, 224, 214);
+    pdf.line(margin, pageHeight - 9, pageWidth - margin, pageHeight - 9);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(7);
+    pdf.setTextColor(105, 125, 113);
+    pdf.text("Dokumen rekapitulasi internal ONESAY · Data berdasarkan rencana yang telah disimpan", margin, pageHeight - 5);
+    pdf.text(`Halaman ${pageNumber}`, pageWidth - margin, pageHeight - 5, { align: "right" });
+  };
+  const drawTableHeader = (y) => {
+    let x = margin;
+    pdf.setFillColor(224, 241, 230);
+    pdf.setDrawColor(194, 216, 200);
+    pdf.rect(margin, y, contentWidth, 8, "FD");
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(7);
+    pdf.setTextColor(24, 77, 53);
+    columns.forEach((column) => {
+      pdf.text(column.label, x + 2, y + 5.2);
+      x += column.width;
+    });
+    return y + 8;
+  };
+
+  drawPageHeader();
+  let y = 35;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10);
+  pdf.text("RINGKASAN SELURUH RUANGAN", margin, y);
+  y += 5;
+  const metricGap = 4;
+  const metricWidth = (contentWidth - metricGap * 3) / 4;
+  const metrics = [
+    ["RUANGAN TEREKAM", formatNumber(sortedPlans.length)],
+    ["JENIS BARANG", formatNumber(totals.items)],
+    ["TOTAL TARGET", formatNumber(totals.target)],
+    ["TOTAL KEKURANGAN", formatNumber(totals.gap)],
+  ];
+  metrics.forEach(([label, value], index) => {
+    const x = margin + index * (metricWidth + metricGap);
+    pdf.setFillColor(246, 250, 247);
+    pdf.setDrawColor(218, 231, 221);
+    pdf.roundedRect(x, y, metricWidth, 17, 2, 2, "FD");
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(100, 123, 108);
+    pdf.text(label, x + 3, y + 6);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(11);
+    pdf.setTextColor(8, 112, 78);
+    pdf.text(value, x + 3, y + 13.2);
+  });
+  y += 25;
+
+  if (!sortedPlans.length) {
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text("Belum ada rencana kebutuhan yang tersimpan.", margin, y + 5);
+  }
+
+  sortedPlans.forEach((plan, planIndex) => {
+    const rows = Array.isArray(plan.items) ? plan.items : [];
+    if (y > pageHeight - 38) {
+      pdf.addPage(); drawPageHeader(true); y = 35;
+    }
+    pdf.setFillColor(250, 247, 235);
+    pdf.setDrawColor(231, 218, 180);
+    pdf.roundedRect(margin, y, contentWidth, 13, 2, 2, "FD");
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(9);
+    pdf.setTextColor(26, 78, 55);
+    pdf.text(`${planIndex + 1}. ${String(plan.namaRuangSnapshot || "Ruangan tanpa nama")}`, margin + 3, y + 5.2);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(7);
+    pdf.setTextColor(104, 119, 103);
+    const roomMeta = [plan.kodeRuangSnapshot, plan.jenisRuangSnapshot, `Kapasitas ${formatNumber(plan.kapasitasSnapshot)} orang`].filter(Boolean).join(" · ");
+    pdf.text(roomMeta || "Informasi ruangan tidak tersedia", margin + 3, y + 10);
+    y += 16;
+    y = drawTableHeader(y);
+
+    rows.forEach((item, rowIndex) => {
+      const target = toQty(item.targetJumlah);
+      const recorded = toQty(item.jumlahTercatat);
+      const usable = toQty(item.jumlahLayak);
+      const gap = Math.max(0, target - usable);
+      const priority = gap ? getPriority(item) : "Terpenuhi";
+      const values = [
+        `${String(item.namaBarang || "-")}\n${String(item.kategori || "Lainnya")}`,
+        `${formatNumber(target)} ${item.satuan || "unit"}`,
+        `${formatNumber(recorded)} ${item.satuan || "unit"}`,
+        `${formatNumber(usable)} ${item.satuan || "unit"}`,
+        `${formatNumber(gap)} ${item.satuan || "unit"}`,
+        priority,
+        String(item.alasan || "-")
+      ];
+      const wrapped = values.map((value, index) => pdf.splitTextToSize(value, columns[index].width - 4));
+      const rowHeight = Math.max(9, ...wrapped.map((lines) => lines.length * 3.2 + 3));
+      if (y + rowHeight > pageHeight - 14) {
+        pdf.addPage(); drawPageHeader(true); y = 35;
+        pdf.setFont("helvetica", "bold"); pdf.setFontSize(8); pdf.setTextColor(26, 78, 55);
+        pdf.text(`Lanjutan: ${String(plan.namaRuangSnapshot || "Ruangan tanpa nama")}`, margin, y);
+        y += 5; y = drawTableHeader(y);
+      }
+      if (rowIndex % 2 === 0) { pdf.setFillColor(249, 252, 249); pdf.rect(margin, y, contentWidth, rowHeight, "F"); }
+      pdf.setDrawColor(226, 235, 228);
+      pdf.line(margin, y + rowHeight, margin + contentWidth, y + rowHeight);
+      let x = margin;
+      wrapped.forEach((lines, index) => {
+        pdf.setFont("helvetica", index === 0 ? "bold" : "normal");
+        pdf.setFontSize(index === 0 ? 7.2 : 7);
+        if (index === 4) pdf.setTextColor(priority === "Tinggi" ? 173 : priority === "Sedang" ? 151 : 35, priority === "Tinggi" ? 55 : priority === "Sedang" ? 105 : 112, priority === "Tinggi" ? 48 : priority === "Sedang" ? 34 : 75);
+        else pdf.setTextColor(49, 71, 57);
+        pdf.text(lines, x + 2, y + 4.2, { baseline: "top" });
+        x += columns[index].width;
+      });
+      y += rowHeight;
+    });
+    if (plan.catatan) {
+      const noteLines = pdf.splitTextToSize(`Catatan: ${plan.catatan}`, contentWidth - 6);
+      const noteHeight = noteLines.length * 3.4 + 5;
+      if (y + noteHeight > pageHeight - 14) { pdf.addPage(); drawPageHeader(true); y = 35; }
+      pdf.setFont("helvetica", "italic"); pdf.setFontSize(7); pdf.setTextColor(91, 111, 98);
+      pdf.text(noteLines, margin + 2, y + 4, { baseline: "top" });
+      y += noteHeight;
+    }
+    y += 7;
+  });
+
+  for (let page = 1; page <= pdf.internal.getNumberOfPages(); page += 1) {
+    pdf.setPage(page);
+    drawFooter(page);
+  }
+  return pdf;
+}
+
 export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, assets = [], rooms = [], loading = false }) {
   const [step, setStep] = useState(1);
   const [selectedRoomId, setSelectedRoomId] = useState("");
@@ -118,6 +297,7 @@ export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, asset
   const [search, setSearch] = useState("");
   const [newItem, setNewItem] = useState({ namaBarang: "", kategori: "Perabot", satuan: "unit", targetJumlah: "1" });
   const [catatan, setCatatan] = useState("");
+  const [pdfLoading, setPdfLoading] = useState("");
 
   const selectedRoom = rooms.find((room) => room.id === selectedRoomId) || null;
   const roomAssets = useMemo(() => assets.filter((asset) => asset.ruangId === selectedRoomId), [assets, selectedRoomId]);
@@ -237,6 +417,41 @@ export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, asset
     }
   };
 
+  const createAllRoomsPdf = async (mode) => {
+    let previewWindow = null;
+    if (mode === "view") {
+      previewWindow = window.open("about:blank", "_blank");
+      if (!previewWindow) {
+        setError("Pratinjau PDF diblokir browser. Izinkan pop-up untuk situs ONESAY, lalu coba kembali.");
+        return;
+      }
+      previewWindow.document.write("<title>Menyiapkan PDF ONESAY...</title><p style='font:16px Arial;padding:24px;color:#17543d'>Menyiapkan laporan PDF...</p>");
+      previewWindow.document.close();
+    }
+    setPdfLoading(mode);
+    setError(""); setNotice("");
+    try {
+      const savedPlans = await getRecords(NEED_COLLECTION);
+      const validPlans = savedPlans.filter((plan) => plan.isDeleted !== true && Array.isArray(plan.items));
+      if (!validPlans.length) throw new Error("Belum ada rencana kebutuhan tersimpan untuk dibuatkan PDF.");
+      const pdf = buildNeedsPdf(validPlans);
+      const fileName = `ONESAY-Rekap-Kebutuhan-Barang-${new Date().toISOString().slice(0, 10)}.pdf`;
+      if (mode === "view") {
+        const blobUrl = URL.createObjectURL(pdf.output("blob"));
+        previewWindow.location.href = blobUrl;
+      } else {
+        pdf.save(fileName);
+        setNotice("PDF rekap seluruh ruangan berhasil disiapkan untuk diunduh.");
+      }
+    } catch (err) {
+      if (previewWindow && !previewWindow.closed) previewWindow.close();
+      console.error("Gagal membuat PDF rekap kebutuhan:", err);
+      setError(err?.message || "PDF belum dapat dibuat. Periksa koneksi dan akses data Firestore.");
+    } finally {
+      setPdfLoading("");
+    }
+  };
+
   const goToStep = (next) => {
     if (!selectedRoom && next > 1) { setError("Selesaikan identifikasi ruang terlebih dahulu."); setStep(1); return; }
     if (next === 3 && !items.length) { setError("Petakan atau tambahkan inventaris terlebih dahulu."); setStep(2); return; }
@@ -260,6 +475,14 @@ export default function KebutuhanBarangPerRuangan({ onNavigate = () => {}, asset
         <div className="kbr-visual" aria-hidden="true"><span className="kbr-orbit kbr-orbit-a"/><span className="kbr-orbit kbr-orbit-b"/><span className="kbr-visual-glow"/><div className="kbr-glass-card"><div className="kbr-glass-top"><span>ONESAY · SPACES</span><span className="kbr-live"><i/> LIVE PLANNING</span></div><div className="kbr-building-mark"><Building2 size={46}/></div><div className="kbr-glass-lines"><i/><i/><i/></div><div className="kbr-glass-caption">ROOM PLANNING <b>•</b> INVENTORY MAPPING</div></div><span className="kbr-spark kbr-spark-a"/><span className="kbr-spark kbr-spark-b"/><span className="kbr-spark kbr-spark-c"/></div>
         <div className="kbr-hero-shine" aria-hidden="true"/>
       </header>
+
+      <section className="kbr-report-toolbar" aria-label="Laporan PDF seluruh ruangan">
+        <div className="kbr-report-copy"><span className="kbr-eyebrow">DOKUMEN REKAPITULASI</span><strong>Rekap kebutuhan seluruh ruangan</strong><p>Gabungkan seluruh rencana tersimpan menjadi satu dokumen PDF ukuran A4.</p></div>
+        <div className="kbr-report-actions">
+          <button type="button" className="kbr-button kbr-button-secondary" onClick={() => createAllRoomsPdf("view")} disabled={Boolean(pdfLoading)} title="Lihat PDF"><Eye size={17}/>{pdfLoading === "view" ? "Menyiapkan…" : "Lihat PDF"}</button>
+          <button type="button" className="kbr-button kbr-button-primary" onClick={() => createAllRoomsPdf("download")} disabled={Boolean(pdfLoading)} title="Unduh PDF"><FileDown size={17}/>{pdfLoading === "download" ? "Menyiapkan…" : "Unduh PDF"}</button>
+        </div>
+      </section>
 
       <div className="kbr-workflow" role="tablist" aria-label="Tahapan perencanaan kebutuhan">
         {[

@@ -1563,3 +1563,82 @@
   .sarpras-archive-view::before { animation: none; }
   .sarpras-archive-stat { transition: none; }
 }
+
+
+/* =========================================================
+   PAGINATION — DATA RUANGAN
+   10 baris per halaman, responsif untuk laptop, tablet, dan HP.
+   ========================================================= */
+.sarpras-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 20px 18px;
+  padding: 13px 15px;
+  border: 1px solid #dcebe2;
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(220, 242, 225, .55), transparent 46%),
+    linear-gradient(120deg, #fbfefc, #f4faf5);
+}
+.sarpras-pagination-info {
+  color: #718b7e;
+  font-size: 11px;
+}
+.sarpras-pagination-info strong,
+.sarpras-page-indicator strong {
+  color: #174a37;
+  font-weight: 800;
+}
+.sarpras-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sarpras-page-button {
+  display: inline-grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border: 1px solid #d5e6dc;
+  border-radius: 9px;
+  color: #356b53;
+  background: linear-gradient(145deg, #fff, #eff8f2);
+  cursor: pointer;
+  transition: .18s ease;
+}
+.sarpras-page-button:hover:not(:disabled) {
+  color: #fff;
+  border-color: #087b59;
+  background: linear-gradient(135deg, #075344, #0e9b70);
+  box-shadow: 0 4px 11px rgba(7, 123, 89, .15);
+  transform: translateY(-1px);
+}
+.sarpras-page-button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.sarpras-page-indicator {
+  min-width: 112px;
+  padding: 0 7px;
+  color: #718b7e;
+  font-size: 11px;
+  text-align: center;
+}
+@media (max-width: 560px) {
+  .sarpras-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    margin: 0 12px 14px;
+    padding: 11px;
+  }
+  .sarpras-pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sarpras-page-indicator {
+    flex: 1;
+    min-width: 0;
+  }
+}

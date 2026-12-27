@@ -28,7 +28,10 @@ import {
   FileBarChart,
   Settings,
   Menu,
+  ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from "lucide-react";
 import DataBarang from "./DataBarang";
 import KebutuhanBarangPerRuangan from "./KebutuhanBarangPerRuangan";
@@ -183,6 +186,8 @@ function SarprasModule({ onBack }) {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [roomTypeFilter, setRoomTypeFilter] = useState("Semua Ruang");
+  const [roomPage, setRoomPage] = useState(1);
+  const ROOM_PAGE_SIZE = 10;
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -266,6 +271,13 @@ function SarprasModule({ onBack }) {
           || codeCollator.compare(String(a.namaRuang || ""), String(b.namaRuang || ""));
       });
   }, [rooms, search, roomTypeFilter]);
+
+  const roomPageCount = Math.max(1, Math.ceil(filteredRooms.length / ROOM_PAGE_SIZE));
+  const safeRoomPage = Math.min(roomPage, roomPageCount);
+  const paginatedRooms = useMemo(() => {
+    const startIndex = (safeRoomPage - 1) * ROOM_PAGE_SIZE;
+    return filteredRooms.slice(startIndex, startIndex + ROOM_PAGE_SIZE);
+  }, [filteredRooms, safeRoomPage]);
 
   const filteredMaintenance = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -629,12 +641,12 @@ function SarprasModule({ onBack }) {
         {activeMenu !== "barang" && <div className="sarpras-toolbar">
           <div><h2>{activeMenu === "barang" ? "Data Barang" : activeMenu === "ruang" ? "Data Ruangan" : activeMenu === "pemeliharaan" ? "Pemeliharaan & Perbaikan" : "Arsip Aset"}</h2><p>Data tersimpan pada Firestore sesuai sekolah pengguna.</p></div>
           <div className="sarpras-toolbar-actions">
-            <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={activeTab === "arsip" ? "Cari arsip..." : "Cari data..."} /></label>
+            <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => { setSearch(e.target.value); setRoomPage(1); }} placeholder={activeTab === "arsip" ? "Cari arsip..." : "Cari data..."} /></label>
             {activeTab === "ruang" && <select
               className="sarpras-room-filter"
               aria-label="Filter jenis ruang"
               value={roomTypeFilter}
-              onChange={(e) => setRoomTypeFilter(e.target.value)}
+              onChange={(e) => { setRoomTypeFilter(e.target.value); setRoomPage(1); }}
             >
               {["Semua Ruang", "Ruang Kelas", "Ruang Guru", "Kepala Sekolah", "Perpustakaan", "Laboratorium", "Toilet", "Gudang", "Aula", "Tata Usaha", "UKS", "Kesenian/Seni", "Lobby", "Pantry/Dapur", "Ibadah", "Lainnya"].map((type) => (
                 <option key={type} value={type}>{type === "Semua Ruang" ? "Pilih Jenis Ruang · Semua Ruang" : type}</option>
@@ -797,8 +809,30 @@ function SarprasModule({ onBack }) {
         {activeMenu !== "barang" && (loading ? <div className="sarpras-empty"><RefreshCw className="sarpras-spin" size={24} />Memuat data Sarpras...</div> : (
           <div className="sarpras-table-wrap">
             {activeTab === "ruang" && <table className="sarpras-table"><thead><tr><th>Kode</th><th>Nama ruang</th><th>Jenis</th><th>Luas</th><th>Kapasitas</th><th>Kondisi</th><th>Aksi</th></tr></thead><tbody>
-              {filteredRooms.map((item) => <tr key={item.id}><td>{item.kodeRuang}</td><td><strong>{item.namaRuang}</strong></td><td>{item.jenisRuang}</td><td>{item.luas} m²</td><td>{item.kapasitas} orang</td><td>{item.kondisi}</td><td><div className="sarpras-row-actions"><button title="Edit" onClick={() => startEditRoom(item)}><Pencil size={16} /></button><button title="Arsipkan" onClick={() => handleArchive(COLLECTIONS.ruang, item.id)}><Archive size={16} /></button></div></td></tr>)}
+              {paginatedRooms.map((item) => <tr key={item.id}><td>{item.kodeRuang}</td><td><strong>{item.namaRuang}</strong></td><td>{item.jenisRuang}</td><td>{item.luas} m²</td><td>{item.kapasitas} orang</td><td>{item.kondisi}</td><td><div className="sarpras-row-actions"><button title="Edit" onClick={() => startEditRoom(item)}><Pencil size={16} /></button><button title="Arsipkan" onClick={() => handleArchive(COLLECTIONS.ruang, item.id)}><Archive size={16} /></button></div></td></tr>)}
             </tbody></table>}
+            {activeTab === "ruang" && filteredRooms.length > 0 && (
+              <div className="sarpras-pagination" aria-label="Navigasi halaman data ruangan">
+                <div className="sarpras-pagination-info">
+                  Menampilkan <strong>{(safeRoomPage - 1) * ROOM_PAGE_SIZE + 1}–{Math.min(safeRoomPage * ROOM_PAGE_SIZE, filteredRooms.length)}</strong> dari <strong>{filteredRooms.length}</strong> ruangan
+                </div>
+                <div className="sarpras-pagination-controls">
+                  <button type="button" className="sarpras-page-button" onClick={() => setRoomPage(1)} disabled={safeRoomPage === 1} aria-label="Halaman pertama" title="Halaman pertama">
+                    <ChevronsLeft size={15} />
+                  </button>
+                  <button type="button" className="sarpras-page-button" onClick={() => setRoomPage((page) => Math.max(1, page - 1))} disabled={safeRoomPage === 1} aria-label="Halaman sebelumnya" title="Halaman sebelumnya">
+                    <ChevronLeft size={15} />
+                  </button>
+                  <span className="sarpras-page-indicator">Halaman <strong>{safeRoomPage}</strong> dari <strong>{roomPageCount}</strong></span>
+                  <button type="button" className="sarpras-page-button" onClick={() => setRoomPage((page) => Math.min(roomPageCount, page + 1))} disabled={safeRoomPage === roomPageCount} aria-label="Halaman berikutnya" title="Halaman berikutnya">
+                    <ChevronRight size={15} />
+                  </button>
+                  <button type="button" className="sarpras-page-button" onClick={() => setRoomPage(roomPageCount)} disabled={safeRoomPage === roomPageCount} aria-label="Halaman terakhir" title="Halaman terakhir">
+                    <ChevronsRight size={15} />
+                  </button>
+                </div>
+              </div>
+            )}
 
             {activeTab === "pemeliharaan" && <table className="sarpras-table"><thead><tr><th>Tanggal</th><th>Aset</th><th>Jenis</th><th>Biaya</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
               {filteredMaintenance.map((item) => <tr key={item.id}><td>{item.tanggal}</td><td><strong>{item.namaAsetSnapshot}</strong><small>{item.kodeInventarisSnapshot || "Aset kelompok"}</small></td><td>{item.jenisPemeliharaan}</td><td>{formatCurrency(item.biaya)}</td><td><span className="sarpras-pill">{item.statusPemeliharaan}</span></td><td><div className="sarpras-row-actions"><button title="Edit" onClick={() => startEditMaintenance(item)}><Pencil size={16} /></button><button title="Arsipkan" onClick={() => handleArchive(COLLECTIONS.pemeliharaan, item.id)}><Archive size={16} /></button></div></td></tr>)}
