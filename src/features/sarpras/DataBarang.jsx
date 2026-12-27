@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Package, Plus, Search, RefreshCw, Pencil, Archive, Eye, X, FileText, LoaderCircle } from "lucide-react";
+import { Package, Plus, Search, RefreshCw, Pencil, Archive, Eye, Download, X, FileText, LoaderCircle } from "lucide-react";
 import { auth } from "../../config/firebase";
 import "./barang.css";
 
@@ -48,6 +48,34 @@ export default function DataBarang({
       setPreview((current) => current ? { ...current, url: URL.createObjectURL(blob) } : current);
     } catch (error) { setPreviewError(error.message || "Gagal membuka lampiran."); }
     finally { setPreviewLoading(false); }
+  };
+
+  const downloadAttachments = async (item) => {
+    const files = Array.isArray(item.attachments) && item.attachments.length
+      ? item.attachments
+      : (item.fileId ? [{ fileId: item.fileId, originalName: item.originalName || item.fileName, fileName: item.fileName, mimeType: item.mimeType }] : []);
+    if (!files.length) return;
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Sesi login berakhir. Silakan login kembali.");
+      for (const file of files) {
+        const response = await fetch(`${API_BASE}/files/sarpras_documents/${encodeURIComponent(file.fileId)}`, {
+          headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+        });
+        if (!response.ok) throw new Error(`Unduhan ${file.originalName || file.fileName || "lampiran"} gagal (HTTP ${response.status}).`);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.originalName || file.fileName || "lampiran-barang";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (error) {
+      window.alert(error.message || "Lampiran gagal diunduh.");
+    }
   };
 
   const changePreviewFile = async (index) => {
@@ -149,16 +177,8 @@ export default function DataBarang({
                     ) : <span>Belum ditentukan</span>}
                   </td>
                   <td><div className="s9-row-actions">
-                    <button
-                      type="button"
-                      className="s9-view-attachment"
-                      title="Lihat lampiran"
-                      aria-label="Lihat lampiran"
-                      disabled={!(item.attachments?.length > 0 || item.fileId)}
-                      onClick={() => openAttachments(item)}
-                    >
-                      <Eye size={15} />
-                    </button>
+                    <button type="button" title={(item.attachments?.length > 0 || item.fileId) ? "Lihat lampiran" : "Belum ada lampiran"} aria-label="Lihat lampiran" disabled={!(item.attachments?.length > 0 || item.fileId)} onClick={() => openAttachments(item)}><Eye size={15} /></button>
+                    <button type="button" title={(item.attachments?.length > 0 || item.fileId) ? "Unduh lampiran" : "Belum ada lampiran"} aria-label="Unduh lampiran" disabled={!(item.attachments?.length > 0 || item.fileId)} onClick={() => downloadAttachments(item)}><Download size={15} /></button>
                     {!readOnly && <button type="button" title="Ubah barang" onClick={() => onEdit?.(item)}><Pencil size={15} /></button>}
                     {!readOnly && <button type="button" title="Arsipkan barang" onClick={() => onArchive?.(item.id)}><Archive size={15} /></button>}
                   </div></td>

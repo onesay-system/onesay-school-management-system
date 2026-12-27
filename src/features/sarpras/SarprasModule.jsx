@@ -181,6 +181,7 @@ function SarprasModule({ onBack }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [roomTypeFilter, setRoomTypeFilter] = useState("Semua Ruang");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -245,12 +246,25 @@ function SarprasModule({ onBack }) {
 
   const filteredRooms = useMemo(() => {
     const keyword = search.trim().toLowerCase();
-    if (!keyword) return rooms;
-    return rooms.filter((item) =>
-      [item.kodeRuang, item.namaRuang, item.jenisRuang]
-        .some((value) => String(value || "").toLowerCase().includes(keyword))
-    );
-  }, [rooms, search]);
+    const codeCollator = new Intl.Collator("id", { numeric: true, sensitivity: "base" });
+
+    return rooms
+      .filter((item) => {
+        const matchesType = roomTypeFilter === "Semua Ruang" || item.jenisRuang === roomTypeFilter;
+        const matchesKeyword = !keyword || [item.kodeRuang, item.namaRuang, item.jenisRuang]
+          .some((value) => String(value || "").toLowerCase().includes(keyword));
+        return matchesType && matchesKeyword;
+      })
+      .sort((a, b) => {
+        const codeA = String(a.kodeRuang || "").trim();
+        const codeB = String(b.kodeRuang || "").trim();
+        // Kode kosong ditempatkan paling akhir; kode campuran diurutkan secara alami (R-2 sebelum R-10).
+        if (!codeA && codeB) return 1;
+        if (codeA && !codeB) return -1;
+        return codeCollator.compare(codeA, codeB)
+          || codeCollator.compare(String(a.namaRuang || ""), String(b.namaRuang || ""));
+      });
+  }, [rooms, search, roomTypeFilter]);
 
   const filteredMaintenance = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -584,6 +598,16 @@ function SarprasModule({ onBack }) {
           <div><h2>{activeMenu === "barang" ? "Data Barang" : activeMenu === "ruang" ? "Data Ruangan" : activeMenu === "pemeliharaan" ? "Pemeliharaan & Perbaikan" : "Arsip Aset"}</h2><p>Data tersimpan pada Firestore sesuai sekolah pengguna.</p></div>
           <div className="sarpras-toolbar-actions">
             {activeTab !== "arsip" && <label className="sarpras-search"><Search size={17} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari data..." /></label>}
+            {activeTab === "ruang" && <select
+              className="sarpras-room-filter"
+              aria-label="Filter jenis ruang"
+              value={roomTypeFilter}
+              onChange={(e) => setRoomTypeFilter(e.target.value)}
+            >
+              {["Semua Ruang", "Ruang Kelas", "Ruang Guru", "Kepala Sekolah", "Perpustakaan", "Laboratorium", "Toilet", "Gudang", "Aula", "Tata Usaha", "UKS", "Kesenian/Seni", "Lobby", "Pantry/Dapur", "Ibadah", "Lainnya"].map((type) => (
+                <option key={type} value={type}>{type === "Semua Ruang" ? "Pilih Jenis Ruang · Semua Ruang" : type}</option>
+              ))}
+            </select>}
             <button className="sarpras-refresh" onClick={loadData} disabled={loading}><RefreshCw size={17} /> Muat ulang</button>
             {activeTab !== "arsip" && <button className="sarpras-primary" onClick={startCreate}><Plus size={17} /> Tambah data</button>}
           </div>
@@ -691,26 +715,49 @@ function SarprasModule({ onBack }) {
           </div>
         )}
 
-        {showForm && activeTab !== "aset" && activeTab !== "arsip" && (
-          <form className="sarpras-form" onSubmit={handleSave}>
-            <div className="sarpras-form-heading"><div><h3>{editingId ? "Ubah" : "Tambah"} {activeTab === "ruang" ? "Ruangan" : "Pemeliharaan"}</h3><p>Kolom bertanda * wajib diisi.</p></div><button type="button" onClick={resetForm}><X size={19} /></button></div>
-            {activeTab === "ruang" && <div className="sarpras-form-grid">
+        {showForm && activeTab === "ruang" && (
+          <div
+            className="s9-room-modal-backdrop"
+            role="presentation"
+            onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) resetForm(); }}
+          >
+            <form className="s9-room-modal" onSubmit={handleSave} role="dialog" aria-modal="true" aria-labelledby="s9-room-modal-title">
+              <div className="s9-room-modal-header">
+                <div className="s9-room-modal-mark"><Building2 size={21} /></div>
+                <div className="s9-room-modal-heading">
+                  <span>ONESAY · MANAJEMEN SARANA PRASARANA</span>
+                  <h2 id="s9-room-modal-title">{editingId ? "Edit Data Ruangan" : "Tambah Data Ruangan"}</h2>
+                  <p>{editingId ? "Perbarui informasi ruangan dengan teliti." : "Lengkapi informasi ruangan untuk inventaris sekolah."}</p>
+                </div>
+                <button type="button" className="s9-room-modal-close" aria-label="Tutup modal" onClick={resetForm} disabled={saving}><X size={19} /></button>
+              </div>
+              <div className="s9-room-modal-body">
+                <div className="sarpras-form-grid">
               <Field label="Kode ruang" required><input value={roomForm.kodeRuang} onChange={(e) => setRoomForm({ ...roomForm, kodeRuang: e.target.value })} placeholder="Contoh: R-001" /></Field>
               <Field label="Nama ruang" required><input value={roomForm.namaRuang} onChange={(e) => setRoomForm({ ...roomForm, namaRuang: e.target.value })} placeholder="Contoh: Ruang Kelas VII" /></Field>
-              <Field label="Jenis ruang"><select value={roomForm.jenisRuang} onChange={(e) => setRoomForm({ ...roomForm, jenisRuang: e.target.value })}>{["Ruang Kelas", "Ruang Guru", "Kepala Sekolah", "Perpustakaan", "Laboratorium", "Toilet", "Gudang", "Aula", "Lainnya"].map((v) => <option key={v}>{v}</option>)}</select></Field>
+              <Field label="Jenis ruang"><select value={roomForm.jenisRuang} onChange={(e) => setRoomForm({ ...roomForm, jenisRuang: e.target.value })}>{["Ruang Kelas", "Ruang Guru", "Kepala Sekolah", "Perpustakaan", "Laboratorium", "Toilet", "Gudang", "Aula", "Tata Usaha", "UKS", "Kesenian/Seni", "Lobby", "Pantry/Dapur", "Ibadah", "Lainnya"].map((v) => <option key={v}>{v}</option>)}</select></Field>
               <Field label="Luas (m²)"><input type="number" min="0" value={roomForm.luas} onChange={(e) => setRoomForm({ ...roomForm, luas: e.target.value })} /></Field>
               <Field label="Kapasitas orang"><input type="number" min="0" value={roomForm.kapasitas} onChange={(e) => setRoomForm({ ...roomForm, kapasitas: e.target.value })} /></Field>
               <Field label="Kondisi"><select value={roomForm.kondisi} onChange={(e) => setRoomForm({ ...roomForm, kondisi: e.target.value })}>{["Baik", "Rusak Ringan", "Rusak Berat"].map((v) => <option key={v}>{v}</option>)}</select></Field>
               <Field label="Keterangan"><textarea rows="2" value={roomForm.keterangan} onChange={(e) => setRoomForm({ ...roomForm, keterangan: e.target.value })} /></Field>
-            </div>}
-            {activeTab === "pemeliharaan" && <div className="sarpras-form-grid">
-              <Field label="Aset" required><select value={maintenanceForm.asetId} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, asetId: e.target.value })}><option value="">Pilih aset</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.namaAset}{item.kodeInventaris ? ` (${item.kodeInventaris})` : ""}</option>)}</select></Field>
-              <Field label="Tanggal" required><input type="date" value={maintenanceForm.tanggal} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, tanggal: e.target.value })} /></Field>
-              <Field label="Jenis pemeliharaan"><select value={maintenanceForm.jenisPemeliharaan} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, jenisPemeliharaan: e.target.value })}>{["Perawatan", "Perbaikan", "Pemeriksaan", "Penggantian"].map((v) => <option key={v}>{v}</option>)}</select></Field>
-              <Field label="Biaya (Rp)"><input type="number" min="0" value={maintenanceForm.biaya} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, biaya: e.target.value })} /></Field>
-              <Field label="Status"><select value={maintenanceForm.statusPemeliharaan} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, statusPemeliharaan: e.target.value })}>{["Diajukan", "Diproses", "Selesai", "Ditunda"].map((v) => <option key={v}>{v}</option>)}</select></Field>
-              <Field label="Uraian pekerjaan" required><textarea rows="3" value={maintenanceForm.uraian} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, uraian: e.target.value })} /></Field>
-            </div>}
+                </div>
+              <div className="sarpras-form-actions s9-room-modal-actions"><button type="button" className="sarpras-secondary" onClick={resetForm} disabled={saving}>Batal</button><button type="submit" className="sarpras-primary" disabled={saving}><Save size={16} />{saving ? "Menyimpan..." : editingId ? "Simpan perubahan" : "Simpan ruangan"}</button></div>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {showForm && activeTab === "pemeliharaan" && (
+          <form className="sarpras-form" onSubmit={handleSave}>
+            <div className="sarpras-form-heading"><div><h3>{editingId ? "Ubah" : "Tambah"} Pemeliharaan</h3><p>Kolom bertanda * wajib diisi.</p></div><button type="button" onClick={resetForm}><X size={19} /></button></div>
+              <div className="sarpras-form-grid">
+                <Field label="Aset" required><select value={maintenanceForm.asetId} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, asetId: e.target.value })}><option value="">Pilih aset</option>{assets.map((item) => <option key={item.id} value={item.id}>{item.namaAset}{item.kodeInventaris ? ` (${item.kodeInventaris})` : ""}</option>)}</select></Field>
+                <Field label="Tanggal" required><input type="date" value={maintenanceForm.tanggal} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, tanggal: e.target.value })} /></Field>
+                <Field label="Jenis pemeliharaan"><select value={maintenanceForm.jenisPemeliharaan} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, jenisPemeliharaan: e.target.value })}>{["Perawatan", "Perbaikan", "Pemeriksaan", "Penggantian"].map((v) => <option key={v}>{v}</option>)}</select></Field>
+                <Field label="Biaya (Rp)"><input type="number" min="0" value={maintenanceForm.biaya} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, biaya: e.target.value })} /></Field>
+                <Field label="Status"><select value={maintenanceForm.statusPemeliharaan} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, statusPemeliharaan: e.target.value })}>{["Diajukan", "Diproses", "Selesai", "Ditunda"].map((v) => <option key={v}>{v}</option>)}</select></Field>
+                <Field label="Uraian pekerjaan" required><textarea rows="3" value={maintenanceForm.uraian} onChange={(e) => setMaintenanceForm({ ...maintenanceForm, uraian: e.target.value })} /></Field>
+              </div>
             <div className="sarpras-form-actions"><button type="button" className="sarpras-secondary" onClick={resetForm}>Batal</button><button type="submit" className="sarpras-primary" disabled={saving}><Save size={16} />{saving ? "Menyimpan..." : "Simpan data"}</button></div>
           </form>
         )}
